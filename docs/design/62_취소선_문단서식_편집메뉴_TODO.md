@@ -128,7 +128,7 @@ java -cp .offline-verify/rich62-server server.service.core.popup.RichText62Serve
 
 **2026-11-28 정정 — 폐쇄망 사진의 취소선 이상은 WPF 실제 팝업:**
 - 사진 1(취소선이 `Noto Sans 32` 기울임·`유앤아이Modern 32` 글자 윗부분에 걸림)은 WPF 실제 팝업, 사진 2(글자 가운데, 정상)는 웹 「실제 크기로 보기」다. 위 후속 기록은 두 사진을 반대로 읽은 것이다.
-- 영향: 웹 미리보기 보정(a497aba·d211d03)은 이 PC에서 잰 1~3.5px 차이를 **WPF의 정상 동작**(글꼴 취소선 값)에 맞춘 것으로 유효하지만, 폐쇄망 사진의 문제(실제 팝업)는 해결하지 않는다. 폐쇄망에서는 미리보기는 정상, 실제 팝업만 이상한 상태가 남는다.
+- 영향: 웹 미리보기 보정(d73f57b·5c7d662)은 이 PC에서 잰 1~3.5px 차이를 **WPF의 정상 동작**(글꼴 취소선 값)에 맞춘 것으로 유효하지만, 폐쇄망 사진의 문제(실제 팝업)는 해결하지 않는다. 폐쇄망에서는 미리보기는 정상, 실제 팝업만 이상한 상태가 남는다.
 - 원인 후보(미확정): WPF는 `TextDecorations.Strikethrough`를 글꼴의 취소선 위치(OS/2 yStrikeoutPosition → `Typeface.StrikethroughPosition`) 그대로 그린다. 이 PC에서는 같은 이름(`Noto Sans` 기울임, YouandiModern Head·TextBold)으로 WPF가 정상(0.3~0.322em)이었으므로, **폐쇄망 PC에 설치된 글꼴 파일의 취소선 값이 비정상**(예: 0.45em 초과 → 글자 윗부분)이거나 폐쇄망에서 다른 서체로 대체되는 경우가 유력하다.
 - 확인 도구: `scripts\list-wpf-font-faces.ps1`에 글꼴별 `Strike`·`StrikeThk`·`Underline`(em)·`Check`(0.15 미만·0.45 초과면 '취소선 위치 이상')·`File` 열 추가. 폐쇄망 PC에서 `-Filter Youandi`, `-Filter Noto`로 실행해 결과를 받는다(PowerShell 5.1 기본, 설치 불필요).
 - ~~다음(결과 확인 후 결정)~~ → 2026-11-28 결정: 폐쇄망 결과를 기다리지 않고 WPF도 범위 밖이면 0.3em으로 보정(아래).

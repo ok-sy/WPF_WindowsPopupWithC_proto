@@ -1,5 +1,19 @@
 # 변경 이력
 
+## 2026-11-29-01 — dev: 62-5·61-23_문서가이드정합_수정
+
+- 이유: TODO62-5(취소선)·TODO61-23(실제 크기 미리보기 표시 모드) 반영 후 문서·가이드 대조에서 누락 확인. 웹 미리보기 취소선 구조가 웹 인터페이스·정합성 문서에 없고, 11-28 취소선 공지가 이후 변경(글꼴 미지정 구간 근사값, WPF 보정)과 맞지 않으며, 관리자 사용 가이드에 「실제 크기로 보기」 설명이 없음. 기존 d211d03(재작성 후 5c7d662)에서 로컬 대조용 사내 글꼴 파일 3개(약 6.5MB)가 저장소에 함께 커밋됨. TODO 문서 커밋 4개는 접두사가 AGENTS 규칙(`dev:`)과 달랐음.
+- 변경:
+  - 이력 재작성(88e2f11 이후 11개 커밋, `git filter-branch`): 글꼴 파일 `docs/design/61_popup_layout_guide/YouandiModernHEB.ttf`·`YouandiModernTR.ttf`·`Youandi_Modern_TextBold.ttf`를 모든 커밋에서 제거(로컬 파일 유지, 참조하는 문서·코드 없음). 같은 작업에서 `doc:` 커밋 4개 메시지를 `dev:` 형식으로 정정 — c60ad52 → 80c1b0f `dev: 62-5_취소선_재귀검증_추가`, 35c9416 → 070dd31 `dev: 61-23_해상도스크롤재귀검증_추가`, 8b20e06 → 918e4e4 `dev: 61-23·62-5_활성작업_수정`, a261b9a → c796eb9 `dev: 61-23·62-5_변경이력_추가`. 나머지 커밋 ID 대응: 4e7b6d3 → 67b5ac0, 7deede3 → 05b423e, b6cf4be → 4da7086, a497aba → d73f57b, d211d03 → 5c7d662, 748d398 → fa2dddb, 70ba3b6 → dbb30c5. 파일 내용은 글꼴 3개 외 동일.
+  - `.gitignore`에 `docs/design/61_popup_layout_guide/*.ttf` 추가. CHANGELOG·TODO62의 기존 커밋 ID 언급을 새 ID로 교체(재작성된 과거 커밋 안의 문서에는 이전 ID가 남음).
+  - `POPUP_PREVIEW_WPF_PARITY.md` 알려진 차이에 취소선 절 추가(`data-rich-strike`·`richStrikeStyle`·`RICH_STRIKE_METRICS`/`RICH_STRIKE_FALLBACK`, WPF 0.15~0.45em 범위 밖 보정, 검증 기준, 미실측 항목).
+  - `ADMIN_POPUP_PREVIEW_COMPONENTS.md` 구성 표에 `PopupRichBlocks.tsx`·`popupRichText.ts` 행 추가(취소선 그리는 방식, 검사 시 `data-rich-strike`로 찾음).
+  - `guide/guideNotices.ts` 2026-11-28 취소선 공지: 글꼴 미지정 구간도 근사값(0.3/0.05em)임을 보완하고, "WPF는 바뀌지 않음" 문구를 같은 날 WPF 보정(범위 밖 → 기준선 위 0.3em) 안내로 정정.
+  - `POPUP_USER_OPTION_GUIDE.md`에 4.5 「실제 크기로 보기」 추가(기준 화면 13종 × 배율 4종, 레이아웃 확인 / 화면 비율 확인, 안내 문구, 물리 크기 오인·브라우저 확대율·글꼴 렌더링 차이 주의).
+- 주요 파일: `.gitignore`, `docs/design/62_취소선_문단서식_편집메뉴_TODO.md`(커밋 ID), `docs/reviews/POPUP_PREVIEW_WPF_PARITY.md`, `docs/interfaces/Web/ADMIN_POPUP_PREVIEW_COMPONENTS.md`, `docs/POPUP_USER_OPTION_GUIDE.md`, `zero-rule-web/main/src/features/PopupcommonComponent/guide/guideNotices.ts`.
+- 검증: guide-registry 653·guide-render 34 통과, `tsc --noEmit` 통과. 문서 내용은 `PopupPreviewDialog.tsx`·`popupRichText.ts`·`PopupRichText.cs` 현행 코드와 정적 대조. 재작성 전후 `git diff --stat` 결과가 글꼴 3개 삭제뿐임을 확인. 재작성 전 상태는 로컬 브랜치 `backup/before-font-history-rewrite-20261129`(70ba3b6)에 보존. 원격 저장소 서버 쪽 캐시·다른 클론에 남은 이전 커밋은 확인 불가.
+- 상태: 커밋 포함. 원격 반영 여부는 Git 이력으로 확인. main 이력이 바뀌었으므로 다른 PC·클론은 `git fetch` 후 `git reset --hard origin/main`으로 맞춰야 한다.
+
 ## 2026-11-28-05 — dev: 62-5_WPF취소선범위밖보정_추가
 
 - 이유: 폐쇄망 WPF 실제 팝업에서 `Noto Sans 32` 기울임·`유앤아이Modern 32` 취소선이 글자 윗부분에 그려져 취소선 역할을 못 함. WPF는 글꼴 파일의 취소선 위치를 그대로 쓰므로, 값이 비정상인 글꼴이면 웹은 정상인데 실제 팝업만 틀어진다. 폐쇄망 글꼴 값 확인 전이라도 범위 밖 값은 보정하기로 결정.
@@ -17,7 +31,7 @@
 - 변경:
   - 기록 정정: TODO62-5(정정 절 추가, 기존 문장은 취소선 표시로 보존), ACTIVE_TASKS, CHANGELOG 2026-11-28-03 후속 문구, 하네스 주석.
   - `scripts/list-wpf-font-faces.ps1`: 글꼴별 `Strike`·`StrikeThk`·`Underline`(em, WPF Typeface 값)·`Check`(0.15 미만·0.45 초과 '취소선 위치 이상')·`File` 열 추가, 넓은 출력.
-- 판단: 웹 보정(a497aba·d211d03)은 이 PC 기준 WPF 정상 동작에 맞춘 것으로 유지. 폐쇄망 실제 팝업 이상은 로컬 미재현(같은 이름 글꼴로 WPF 정상) → 폐쇄망 글꼴 파일 값 비정상 또는 서체 대체 의심, 미확정. WPF 보정은 스크립트 결과 확인 후 결정.
+- 판단: 웹 보정(d73f57b·5c7d662)은 이 PC 기준 WPF 정상 동작에 맞춘 것으로 유지. 폐쇄망 실제 팝업 이상은 로컬 미재현(같은 이름 글꼴로 WPF 정상) → 폐쇄망 글꼴 파일 값 비정상 또는 서체 대체 의심, 미확정. WPF 보정은 스크립트 결과 확인 후 결정.
 - 주요 파일: `scripts/list-wpf-font-faces.ps1`, `docs/design/62_취소선_문단서식_편집메뉴_TODO.md`, `docs/policies/ACTIVE_TASKS.md`, `scripts/verify-strike-62.cjs`, `scripts/verify-strike-62-entry.tsx`, `version-history/CHANGELOG.md`.
 - 검증: 이 PC에서 `list-wpf-font-faces.ps1 -Filter Youandi` 실행 — YouandiModern Head·HeadExtraBold 0.3/0.02, TextBold 0.263/0.05 출력, '이상' 없음. 폐쇄망 실행·WPF 수정 미실행. 제품 코드 변경 없음.
 - 상태: 원격 반영(main 푸시).
@@ -63,10 +77,10 @@
 
 - 이유: 폐쇄망 WPF 실제 팝업과 관리자 「실제 크기로 보기」에서 취소선 위치·본문 스크롤 표현이 달라 보이는 관찰, 고해상도 관리자 화면에서 저해상도 가상 화면을 실제 물리 크기로 오인할 위험을 기존 TODO에 반영.
 - 변경: TODO62-5에 취소선 STR-01~06 측정/재귀 검증 절차, TODO61-23에 승인된 레이아웃 확인/화면 비율 확인 모드·해상도 안내, SCR-01~06·UX-01~05·전 유형 회귀 기준 추가. ACTIVE_TASKS의 해당 진행 상태와 다음 작업 갱신.
-  - 후속: a261b9a에서 CHANGELOG가 이 항목만 남기고 기존 이력 5,619줄이 덮어써져, 88e2f11 시점 전체 이력을 복구하고 이 항목을 기존 형식(`## 날짜-순번 — 제목`, 이유/변경/주요 파일/검증/상태)으로 맨 위에 다시 기록.
+  - 후속: c796eb9에서 CHANGELOG가 이 항목만 남기고 기존 이력 5,619줄이 덮어써져, 88e2f11 시점 전체 이력을 복구하고 이 항목을 기존 형식(`## 날짜-순번 — 제목`, 이유/변경/주요 파일/검증/상태)으로 맨 위에 다시 기록.
 - 주요 파일: `docs/design/62_취소선_문단서식_편집메뉴_TODO.md`, `docs/design/61_관리자_미리보기_컴포넌트화_TODO.md`, `docs/policies/ACTIVE_TASKS.md`, `version-history/CHANGELOG.md`.
 - 검증: main 88e2f11 코드·문서 정적 대조 및 폐쇄망 화면 사진 관찰. 문서 반영만 수행. 타입 검사, 테스트 하네스, Windows 빌드, 로컬 실화면, 원격 DB, 폐쇄망 반입본 검증은 미실행. API·서버·WPF·웹 실행 코드와 정책 변경 없음. 복구 후 88e2f11 대비 diff가 이 항목 추가뿐임을 확인.
-- 상태: TODO 문서 변경은 원격 반영(c60ad52·35c9416·8b20e06·a261b9a). CHANGELOG 복구는 원격 반영(main 푸시). 기존 TODO 완료 표시 변경 없음.
+- 상태: TODO 문서 변경은 원격 반영(80c1b0f·070dd31·918e4e4·c796eb9). CHANGELOG 복구는 원격 반영(main 푸시). 기존 TODO 완료 표시 변경 없음.
 
 ## 2026-11-26-09 — dev: 68_공통코드0101적용경로통일_삭제
 

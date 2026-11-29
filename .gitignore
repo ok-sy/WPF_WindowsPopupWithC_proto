@@ -51,3 +51,6 @@ docs/interfaces/OLD/
 
 # [설계 50 S1] 개발 DB 비밀번호 로컬 파일
 shell/dev-db.local.env
+
+# [TODO62-5] 취소선 값 로컬 대조용 글꼴(사내 글꼴, 저장소 미포함)
+docs/design/61_popup_layout_guide/*.ttf
