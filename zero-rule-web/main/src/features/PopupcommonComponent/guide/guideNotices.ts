@@ -58,10 +58,10 @@ export const NOTICE_STATUS_LABELS: Record<NoticeStatus, string> = {
 export const GUIDE_NOTICES: GuideNotice[] = [
   {
     id: '2026-11-30-preview-fit-fill', date: '2026-11-30', category: 'CHANGED', status: 'DONE', doneDate: '2026-11-30',
-    title: '화면 비율 확인: 작은 해상도도 브라우저를 꽉 채우도록 확대',
+    title: '화면 비율 확인: 가상 화면이 브라우저를 가로·세로 꽉 채우도록 확대·축소',
     body: ['실제 크기 미리보기의 화면 비율 확인 모드가 브라우저보다 작은 가상 화면도 확대해 브라우저를 채웁니다. 예: 2560×1440 모니터에서 1920×1080을 고르면 실제 1920×1080 모니터처럼 화면 전체를 차지합니다(브라우저 F11 전체 화면이면 모니터 전체).',
-      '가장자리 여백(16px)도 없앴습니다. 가로·세로 중 작은 비율 하나로 맞추므로 브라우저 비율이 다르면 한쪽에 남는 영역이 생깁니다. 팝업 크기·줄바꿈·본문 스크롤은 그대로이고, 실제 크기(1:1)는 레이아웃 확인 모드에서 봅니다.',
-      'props·저장 데이터·API 변경은 없습니다. 안내 문구는 확대일 때 "균일 확대", 축소일 때 "균일 축소"로 표시됩니다.'],
+      '가장자리 여백(16px)도 없앴고, 가로·세로를 각각 맞춰 남는 영역 없이 채웁니다. 브라우저 비율이 선택한 화면과 다르면 그만큼 가로나 세로로 늘어나 보입니다(F11 전체 화면이면 모니터 비율과 같아 늘어나지 않음). 팝업 크기·줄바꿈·본문 스크롤은 그대로이고, 실제 크기(1:1)는 레이아웃 확인 모드에서 봅니다.',
+      'props·저장 데이터·API 변경은 없습니다. 안내 문구에 "가로 N% · 세로 N%" 배율을 표시합니다.'],
     components: ['PopupPreviewDialog'],
     action: '호출부 수정은 필요 없습니다. PopupcommonComponent 폴더(PopupPreviewDialog.tsx·popupPreviewDialogLayout.ts) 교체만 반영합니다.',
     tab: 'component',

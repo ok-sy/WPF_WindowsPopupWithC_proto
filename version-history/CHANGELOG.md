@@ -10,6 +10,7 @@
   - 가이드: 2026-11-30 공지 추가, 2026-11-28 공지·컴포넌트 설명·값 목록 문구 정정. 문서: TODO61-23 변경 기록, ACTIVE_TASKS, `POPUP_USER_OPTION_GUIDE.md`, `61_POPUP_LAYOUT_GUIDE.md`, `ADMIN_POPUP_PREVIEW_COMPONENTS.md`.
 - 주요 파일: `zero-rule-web/main/src/features/PopupcommonComponent/popupPreviewDialogLayout.ts`, `PopupPreviewDialog.tsx`, `guide/guideNotices.ts`, `guide/guideData.ts`, `scripts/verify-popup-preview-61.cjs`, 문서 5종.
 - 검증: `tsc --noEmit` 통과, eslint 오류 0. preview-61 344·guide-registry 657·guide-render 34 통과. 2560×1440 실제 모니터·F11 실화면 확인, 폐쇄망 확인은 미실행. WPF·서버·저장 데이터 변경 없음.
+- 후속(가로·세로 각각 채움): 작은 비율 하나로 맞추면 브라우저 비율이 화면과 다를 때 가로에 빈 영역이 남아, `previewFitScale`을 `{ x, y }`(브라우저 폭/화면 폭, 브라우저 높이/화면 높이)로 바꾸고 transform을 `scale(x, y)`로 변경. 기존 '가로·세로 독립 늘이기 금지'를 대체(브라우저 비율이 다르면 그만큼 늘어나 보임, F11이면 왜곡 없음). 안내 문구 '가로 N% · 세로 N%', `data-fit-scale-x/y`·`data-visual-scale-x/y`. 하네스 UX-02(화면 = 브라우저 1000×900)·UX-04(팝업 축별 배율 = 화면)·합성 축척 갱신, 가이드 공지·문서 문구 정정. 검증: preview-61 344·guide-registry 657·guide-render 34 통과, tsc 통과·eslint 오류 0. 2560 실제 모니터·F11 실화면 미실행.
 - 상태: 원격 반영(main 푸시).
 
 ## 2026-11-29-01 — dev: 62-5·61-23_문서가이드정합_수정

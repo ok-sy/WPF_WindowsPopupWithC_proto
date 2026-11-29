@@ -68,7 +68,7 @@ export const PREVIEW_SCREEN_NOTICE = '선택한 해상도·Windows 배율의 가
  *   · 표시 모드(2026-11-27 TODO61-23 후속): 레이아웃 확인(기본) / 화면 비율 확인 토글과 해상도·배율·모드 안내 문구.
  *   · 레이아웃 확인: 화면을 실제 크기로 그리고, 브라우저보다 큰 축에만 스크롤을 둔다(축소하지 않음). 해상도·팝업 크기가 바뀌면 처음 스크롤은 팝업 가운데.
  *     화면이 잘리면 '가상 화면 일부만 보임'을 안내해 팝업 본문 스크롤과 구분한다.
- *   · 화면 비율 확인: 같은 DIP 레이아웃(팝업 크기·줄바꿈·본문 스크롤)을 그대로 두고 가상 화면 전체를 한 축척으로 확대·축소해 브라우저를 채운다(바깥 스크롤 없음).
+ *   · 화면 비율 확인: 같은 DIP 레이아웃(팝업 크기·줄바꿈·본문 스크롤)을 그대로 두고 가상 화면 전체를 가로·세로 각각 확대·축소해 브라우저를 채운다(바깥 스크롤 없음).
  *     2026-11-30부터 브라우저보다 작은 화면도 확대한다: 2560×1440 모니터에서 1920×1080을 고르면 실제 1920×1080 모니터처럼 화면 전체를 차지한다(F11 전체 화면 기준).
  *   선택은 이 모달의 미리보기 상태로만 남고 popup·저장 데이터에 들어가지 않는다.
  *   입력 폼·저장 API에 의존하지 않으며 전달받은 popup을 바꾸지 않는다.
@@ -101,15 +101,15 @@ export default function PopupPreviewDialog({ popup, open, onClose, showPlacehold
   // 배율을 올리면 화면 테두리는 그대로이고 안의 팝업·글자가 커진다(실제 모니터에서 배율을 바꿀 때와 같은 체감). 내 모니터와 같은 해상도·배율이면 1.
   const actualScale = screenScale / pixelRatio;
   const actualScreen = { width: preset.display.width * actualScale, height: preset.display.height * actualScale };
-  // 화면 비율 확인: 1:1 화면 크기에 균일 축척 하나를 곱해 브라우저를 채운다(확대·축소 모두). 팝업 레이아웃(DIP)은 다시 계산하지 않는다.
+  // 화면 비율 확인: 1:1 화면 크기에 가로·세로 축척을 각각 곱해 브라우저를 남김없이 채운다(확대·축소 모두). 팝업 레이아웃(DIP)은 다시 계산하지 않는다.
   const fitMode = displayMode === 'fit';
-  const fitScale = fitMode ? previewFitScale(actualScreen, viewport) : 1;
-  const visualScale = actualScale * fitScale;
-  const shownScreen = { width: actualScreen.width * fitScale, height: actualScreen.height * fitScale };
+  const fitScale = fitMode ? previewFitScale(actualScreen, viewport) : { x: 1, y: 1 };
+  const visualScale = { x: actualScale * fitScale.x, y: actualScale * fitScale.y };
+  const shownScreen = { width: actualScreen.width * fitScale.x, height: actualScreen.height * fitScale.y };
   // 레이아웃 확인에서 브라우저보다 커서 가상 화면 일부만 보이는지(바깥 스크롤 발생).
   const clipped = !fitMode && (actualScreen.width > viewport.width + 0.5 || actualScreen.height > viewport.height + 0.5);
   const notice = fitMode
-    ? `가상 화면 전체를 ${Math.round(fitScale * 100)}%로 균일 ${fitScale > 1 ? '확대' : '축소'}해 브라우저에 맞췄습니다. 원래 크기가 아니라 화면 대비 팝업 비율을 보는 모드입니다(줄바꿈·배치는 선택한 해상도 그대로, 모니터 전체로 보려면 F11).`
+    ? `가상 화면 전체를 가로 ${Math.round(fitScale.x * 100)}% · 세로 ${Math.round(fitScale.y * 100)}%로 맞춰 브라우저를 채웠습니다. 원래 크기가 아니라 화면 대비 팝업 비율을 보는 모드입니다(줄바꿈·배치는 선택한 해상도 그대로, 가로·세로 비율이 다르면 그만큼 늘어나 보임, 모니터 전체로 보려면 F11).`
     : clipped ? '실제 크기(1:1)입니다. 가상 화면이 브라우저보다 커서 일부만 보입니다 — 바깥 스크롤로 이동하며, 팝업 본문 스크롤과는 별개입니다.'
       : '실제 크기(1:1)입니다. 가상 화면 전체가 보입니다.';
 
@@ -200,11 +200,11 @@ export default function PopupPreviewDialog({ popup, open, onClose, showPlacehold
           overflowY: shownScreen.height > viewport.height + 0.5 ? 'auto' : 'hidden', display: 'flex' }}>
         {/* 불투명 가상 데스크톱(작업 영역 흰색, 작업 표시줄 검정): 팝업 뒤에 등록 폼이 비치지 않는다. 경계는 바깥과의 색 차이로만 보인다(점선 테두리 없음).
             바깥 상자는 물리 크기(shownScreen), 안쪽은 DIP 크기로 배치한 뒤 visualScale로 확대·축소한다. */}
-        <Box data-testid="preview-virtual-screen" data-visual-scale={visualScale} data-display-mode={displayMode} data-fit-scale={fitScale}
+        <Box data-testid="preview-virtual-screen" data-visual-scale-x={visualScale.x} data-visual-scale-y={visualScale.y} data-display-mode={displayMode} data-fit-scale-x={fitScale.x} data-fit-scale-y={fitScale.y}
           sx={{ width: shownScreen.width, height: shownScreen.height, position: 'relative', overflow: 'hidden', flexShrink: 0, m: 'auto', background: VIRTUAL_DESKTOP }}>
           <Box data-testid="preview-virtual-desktop"
             sx={{ position: 'absolute', left: 0, top: 0, width: preset.display.width, height: preset.display.height,
-              transform: visualScale === 1 ? undefined : `scale(${visualScale})`, transformOrigin: '0 0' }}>
+              transform: visualScale.x === 1 && visualScale.y === 1 ? undefined : `scale(${visualScale.x}, ${visualScale.y})`, transformOrigin: '0 0' }}>
             {/* 작업 표시줄: 프리셋에서 제외한 높이(표시 해상도 - 작업 영역)만큼 검정. 그 위쪽(작업 영역)은 흰색. */}
             <Box data-testid="preview-virtual-taskbar"
               sx={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: preset.display.height - preset.workArea.height, bgcolor: VIRTUAL_TASKBAR }} />

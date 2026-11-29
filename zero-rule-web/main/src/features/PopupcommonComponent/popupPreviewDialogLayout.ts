@@ -209,10 +209,10 @@ export function previewScreenPreset(key: PreviewScreenKey, scale: PreviewScreenS
  * POL-08-01 : 공통 렌더러
  * ■ 실제 크기 미리보기 표시 모드(TODO61-23 후속, 2026-11-27)
  * - layout: 레이아웃 확인. 가상 화면을 1:1로 그리고 브라우저보다 큰 축은 스크롤(기존 동작).
- * - fit: 화면 비율 확인. 레이아웃을 다시 계산하지 않고 다 그린 가상 화면 전체를 한 축척으로 균일 확대·축소해 브라우저를 꽉 채운다.
+ * - fit: 화면 비율 확인. 레이아웃을 다시 계산하지 않고 다 그린 가상 화면 전체를 가로·세로 각각 확대·축소해 브라우저를 꽉 채운다.
  *   원래 크기 표시가 아니라 화면 전체에서 팝업이 차지하는 비율을 보는 모드다. 저장 데이터에는 넣지 않는다.
- *   (2026-11-30: 2560×1440 모니터에서 1920×1080을 고르면 실제 1920×1080 모니터처럼 화면 전체를 차지해야 하므로 확대 제한·여백을 없앴다.
- *    브라우저 F11 전체 화면이면 모니터 전체, 아니면 브라우저 표시 영역에 비율을 유지해 맞춘다.)
+ *   (2026-11-30: 2560×1440 모니터에서 1920×1080을 고르면 실제 1920×1080 모니터처럼 화면 전체를 차지해야 하므로 확대 제한·여백을 없애고,
+ *    가로·세로를 따로 맞춰 남는 영역 없이 채운다. 브라우저 비율이 화면과 다르면 그만큼 늘어나 보이며, F11 전체 화면이면 모니터 비율과 같아 왜곡이 없다.)
  */
 export type PreviewDisplayMode = 'layout' | 'fit';
 /** 처음 여는 표시 모드. 기존 1:1 동작을 유지한다. */
@@ -222,12 +222,12 @@ export const DEFAULT_PREVIEW_DISPLAY_MODE: PreviewDisplayMode = 'layout';
  * POL-08-01 : 공통 렌더러
  * ■ 화면 비율 확인 축척
  * - in : shown(Size) 1:1로 그린 가상 화면 크기(px) · viewport(Size) 브라우저 표시 영역
- * - out: number 0 초과 축척. 가로·세로 중 작은 비율 하나만 써서 늘이거나 왜곡하지 않는다.
- * - 브라우저보다 작은 화면은 확대, 큰 화면은 축소해 브라우저를 채운다(2026-11-30부터 확대 허용·여백 없음). 크기를 모르면 1.
+ * - out: { x, y } 가로·세로 축척(0 초과). 각 축을 브라우저 크기에 맞춰 남는 영역 없이 채운다.
+ * - 브라우저보다 작은 축은 확대, 큰 축은 축소한다(2026-11-30부터 확대 허용·여백 없음·가로 세로 각각). 크기를 모르면 { x: 1, y: 1 }.
  */
-export function previewFitScale(shown: Size, viewport: Size): number {
-  if (!(shown.width > 0 && shown.height > 0 && viewport.width > 0 && viewport.height > 0)) return 1;
-  return Math.min(viewport.width / shown.width, viewport.height / shown.height);
+export function previewFitScale(shown: Size, viewport: Size): { x: number; y: number } {
+  if (!(shown.width > 0 && shown.height > 0 && viewport.width > 0 && viewport.height > 0)) return { x: 1, y: 1 };
+  return { x: viewport.width / shown.width, y: viewport.height / shown.height };
 }
 
 /**

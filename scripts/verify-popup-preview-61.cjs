@@ -250,7 +250,7 @@ const check = (ok, message) => { if (!ok) throw Error(message); checks++; if (pr
   check(await run(`(()=>{const c=document.querySelector('[data-testid=preview-virtual-scroll]');c.scrollLeft=c.scrollWidth;c.scrollTop=c.scrollHeight;
     const s=document.querySelector('[data-testid=preview-virtual-screen]').getBoundingClientRect(),r=c.getBoundingClientRect();return s.right<=r.right+0.5&&s.bottom<=r.bottom+0.5&&c.scrollLeft>0&&c.scrollTop>0;})()`),
     '[61-23] 2560x1440 can be scrolled to its bottom-right corner on a smaller browser');
-  // ⑦ 표시 모드(2026-11-27 UX-01~05): 레이아웃 확인(1:1+스크롤) ↔ 화면 비율 확인(가상 화면 균일 축소). 팝업 레이아웃(DIP)·본문 배치는 그대로.
+  // ⑦ 표시 모드(2026-11-27 UX-01~05): 레이아웃 확인(1:1+스크롤) ↔ 화면 비율 확인(가상 화면을 가로·세로 각각 맞춰 브라우저 채움). 팝업 레이아웃(DIP)·본문 배치는 그대로.
   const notice = () => run("(document.querySelector('[data-testid=preview-display-notice]')||{}).innerText||''");
   const layoutSig = () => run(`(()=>{const w=document.querySelector('[data-testid=preview-popup-window]');let s=0;w.querySelectorAll('*').forEach(e=>{s+=e.offsetHeight*7+e.offsetWidth;});return s;})()`);
   const chooseMode = async mode => { await run(`document.querySelector('[data-testid=preview-mode-${mode}]').click()`); await pause(400); };
@@ -260,18 +260,18 @@ const check = (ok, message) => { if (!ok) throw Error(message); checks++; if (pr
   const layoutLayout = await layoutSig(), layoutWin = (await virtual()).window;
   for (const [key, display] of [['2560x1440', [2560, 1440]], ['3840x2160', [3840, 2160]], ['1366x768', [1366, 768]]]) {
     await chooseMode('fit'); await chooseScreen(key);
-    const v = await virtual(), scale = display[0] ? v.screen.width / display[0] : 0;
-    check(v.screen.width <= 1000 + 0.5 && v.screen.height <= 900 + 0.5 && (near(v.screen.width, 1000) || near(v.screen.height, 900)) && !v.scroll.x && !v.scroll.y && !(await outerScroll()).page,
-      `[61-23 UX-02] fit mode shows the whole ${key} screen without scrolling: ` + JSON.stringify(v));
-    check(Math.abs(v.screen.height / display[1] - scale) < 0.002 && Math.abs(v.shown.width / v.window.width - scale) < 0.002 && Math.abs(v.shown.height / v.window.height - scale) < 0.002,
-      `[61-23 UX-04] fit mode uses one uniform scale for the screen and the popup (${key}): ` + JSON.stringify({scale, v}));
+    const v = await virtual(), sx = v.screen.width / display[0], sy = v.screen.height / display[1];
+    check(near(v.screen.width, 1000) && near(v.screen.height, 900) && !v.scroll.x && !v.scroll.y && !(await outerScroll()).page,
+      `[61-23 UX-02] fit mode fills the browser with the whole ${key} screen (both axes) without scrolling: ` + JSON.stringify(v));
+    check(Math.abs(v.shown.width / v.window.width - sx) < 0.002 && Math.abs(v.shown.height / v.window.height - sy) < 0.002,
+      `[61-23 UX-04] fit mode scales the popup with the same per-axis scale as the screen (${key}): ` + JSON.stringify({sx, sy, v}));
     n = await notice();
-    check(n.includes('화면 비율 확인 · ' + display.join('×')) && n.includes(Math.round(scale * 100) + '%로 균일 ' + (scale > 1 ? '확대' : '축소')), `[61-23] fit notice names the mode, resolution and scale (${key}): ` + n);
+    check(n.includes('화면 비율 확인 · ' + display.join('×')) && n.includes(`가로 ${Math.round(sx * 100)}% · 세로 ${Math.round(sy * 100)}%`), `[61-23] fit notice names the mode, resolution and per-axis scale (${key}): ` + n);
   }
   await chooseScreen('2560x1440');
   check(await layoutSig() === layoutLayout && JSON.stringify((await virtual()).window) === JSON.stringify(layoutWin),
     '[61-23 UX-05] switching to fit mode does not recompute the popup layout (same DIP sizes and line layout)');
-  check(await run("+document.querySelector('[data-testid=preview-virtual-screen]').dataset.fitScale") < 1 && await run("document.querySelector('[data-testid=preview-mode-fit]').getAttribute('aria-pressed')") === 'true',
+  check(await run("+document.querySelector('[data-testid=preview-virtual-screen]').dataset.fitScaleX") < 1 && await run("document.querySelector('[data-testid=preview-mode-fit]').getAttribute('aria-pressed')") === 'true',
     '[61-23] fit mode is pressed and reports its scale');
   // 모드는 해상도·배율 선택을 유지한 채 바뀌고, 레이아웃 확인으로 돌아오면 다시 1:1 + 스크롤이다.
   await chooseMode('layout'); let back = await virtual();
@@ -279,7 +279,7 @@ const check = (ok, message) => { if (!ok) throw Error(message); checks++; if (pr
   // 브라우저보다 작은 화면은 화면 비율 확인에서 브라우저를 채우도록 확대한다(2026-11-30): 큰 모니터에서 작은 해상도를 골라도 실제 그 모니터처럼 화면 전체를 차지.
   await viewport(1920, 1080, 1920, 1080); await pause(300); await chooseScreen('1366x768'); await chooseMode('fit');
   back = await virtual(); n = await notice();
-  check(near(back.screen.width, 1920) && back.screen.height <= 1080 + 0.5 && n.includes('141%로 균일 확대') && !back.scroll.x && !back.scroll.y,
+  check(near(back.screen.width, 1920) && near(back.screen.height, 1080) && n.includes('가로 141% · 세로 141%') && !back.scroll.x && !back.scroll.y,
     '[61-23 UX-01] fit mode enlarges a screen smaller than the browser to fill it: ' + JSON.stringify(back) + n);
   await chooseScreen('1920x1080'); back = await virtual();
   check(near(back.screen.width, 1920) && near(back.screen.height, 1080) && near(back.shown.width / back.window.width, 1), '[61-23 UX-01] fit mode on the same-size browser fills it 1:1: ' + JSON.stringify(back));
@@ -287,13 +287,13 @@ const check = (ok, message) => { if (!ok) throw Error(message); checks++; if (pr
   await chooseMode('layout'); n = await notice();
   check(n.includes('가상 화면 전체가 보입니다') && !n.includes('일부만'), '[61-23] layout notice without clipping: ' + n);
   await viewport(1000, 900); await pause(300);
-  // 합성 1320×1080(프리셋 아님, UX-01): 1920×1080 브라우저에서는 세로 기준 1(여백 없음), 1000×900에서는 가로 기준(1000/1320) 균일 축소.
-  // 브라우저보다 작은 1320×900은 세로 기준(1080/900) 확대(2026-11-30부터 확대 허용).
-  check(Math.abs(await run('window.previewFitScale({width:1320,height:1080},{width:1920,height:1080})') - 1) < 1e-9
-    && Math.abs(await run('window.previewFitScale({width:1320,height:900},{width:1920,height:1080})') - 1080 / 900) < 1e-9
-    && Math.abs(await run('window.previewFitScale({width:1320,height:1080},{width:1000,height:900})') - 1000 / 1320) < 1e-9
-    && await run('window.previewFitScale({width:0,height:0},{width:1000,height:900})') === 1,
-    '[61-23 UX-01] synthetic 1320x1080: fit scale is uniform, fills the browser both ways, and safe for empty sizes');
+  // 합성 1320×1080(프리셋 아님, UX-01): 가로·세로를 각각 브라우저에 맞춘다(2026-11-30부터 확대 허용·가로 세로 각각).
+  const fit = async (s, v) => JSON.stringify(await run(`window.previewFitScale(${s},${v})`));
+  check(await fit('{width:1320,height:1080}', '{width:1920,height:1080}') === JSON.stringify({x: 1920 / 1320, y: 1})
+    && await fit('{width:1320,height:900}', '{width:1920,height:1080}') === JSON.stringify({x: 1920 / 1320, y: 1080 / 900})
+    && await fit('{width:1320,height:1080}', '{width:1000,height:900}') === JSON.stringify({x: 1000 / 1320, y: 900 / 1080})
+    && await fit('{width:0,height:0}', '{width:1000,height:900}') === JSON.stringify({x: 1, y: 1}),
+    '[61-23 UX-01] synthetic 1320x1080: fit scale fills each axis of the browser and is safe for empty sizes');
   await chooseMode('fit'); await escape();
   // 화면 비율 확인 상태로 닫아도 다시 열면 기본 모드(레이아웃 확인)로 시작한다.
   await openPreview(); n = await notice();
