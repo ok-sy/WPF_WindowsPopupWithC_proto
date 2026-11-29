@@ -1,5 +1,18 @@
 # 변경 이력
 
+## 2026-11-30-05 — dev: 61-23_Demo글자배치비교샘플_추가
+
+- 이유: TEXT 본문 줄 높이 정합(2026-11-30-04) 후 실제 WPF 팝업에서 같은 문장을 바로 띄워 관리자 「실제 크기로 보기」와 비교할 샘플이 필요.
+- 변경:
+  - `DemoPopupDataService.cs`: TEXT 비교 샘플 5종 추가(측정 도구와 같은 문장) — `DEMO-TEXT-PLAIN-LONG` 긴 일반 본문 560×520, `DEMO-TEXT-BODY18` 본문 크기 18 640×560, `DEMO-TEXT-FONTS` 서식 글꼴 6종(미지정·맑은 고딕·굴림·돋움·바탕·Noto Sans KR) 720×640, `DEMO-TEXT-SIZES` 서식 크기 12~32·가운데/오른쪽 정렬·굵게/기울임/밑줄/취소선/색·빈 문단 720×820, `DEMO-TEXT-NARROW` 좁은 창 360×520. 시나리오 전용 판정 `ScenarioFilters`·`MatchesFilter` 추가.
+  - `DemoPopupGateway.cs`·`DemoWindow.Settings.cs`: 시나리오 판정을 위 함수로 통일(새 샘플은 popupId를 필터 값으로 사용, 예전 VIDEO_QUIZ·FOOTER_LINK·SURVEY_PLAIN 유지).
+  - `DemoWindow.xaml`: 시연할 샘플 목록에 5종 추가.
+  - 테스트: PopupWindowTests `CheckTextLayoutDemos61_23`(선택 시 그 샘플만, TEXT 유형 필터 제외, 창 크기·본문 크기/줄 높이·서식 문단 수), PopupWindowTests·BehaviorTests의 `DemoPopups` 필터를 `MatchesFilter`로 교체, BehaviorTests `CheckDemoOptions`의 TEXT 샘플 선택을 `DEMO-TEXT-001`로 고정.
+  - 문서: `WPF_AGENT_SPEC.md` 로컬 Demo 샘플 설명, TODO61-23, ACTIVE_TASKS.
+- 주요 파일: `popup-frameWork/Popup/Services/DemoPopupDataService.cs`, `Services/DemoPopupGateway.cs`, `DemoWindow.Settings.cs`, `DemoWindow.xaml`, `scripts/PopupWindowTests/Program.cs`, `popup-frameWork/Popup.BehaviorTests/Program.cs`.
+- 검증: WPF 빌드 경고·오류 0. PopupWindowTests 715(전체 중 `CheckCloseButtonAfterDisplayChange` 제외 — 변경 전 코드에서도 이 PC 모니터 2561×1393에서 같은 실패, 환경 요인), BehaviorTests 1689, RichTextTests 142, ApiDemoTests 150 통과. Demo 화면 직접 조작·관리자 화면 나란히 비교·폐쇄망은 미실행.
+- 상태: 원격 반영(main 푸시).
+
 ## 2026-11-30-04 — dev: 61-23_TEXT본문줄높이측정·WPF정합_수정
 
 - 이유: 같은 글꼴을 지정해도 미리보기와 실제 팝업(WPF)의 글자 배치가 달라 보여, 줄바꿈·줄 높이 차이를 Windows 배율별로 측정하고 차이가 큰 곳만 맞출 필요. 배율에 따라 차이가 달라지면 고쳐도 의미가 없으므로 배율 100~175%를 함께 측정.

@@ -837,6 +837,8 @@ flowchart LR
 | API Demo | `--demo --api` 또는 `DemoMode=true`+`DemoType=Api` | 실제 API를 화면에서 수동 호출. 실제 전달 건·결과 생성 |
 | 진단용 트레이 | `--tray` 또는 관련 설정 | 상태·진단 화면 접근 |
 
+로컬 Demo 샘플(`DemoPopupDataService`, 12건): 유형별 기본 샘플(텍스트·이미지·동영상·설문·퀴즈)과 선택해서만 띄우는 시나리오 샘플(동영상 + 퀴즈, 푸터 바로가기, 설문 디자인 평가, 2026-11-30 추가 TEXT 글자 배치 비교 5종: 긴 일반 본문·본문 크기 18·서식 글꼴·서식 크기·정렬·좁은 창). 시나리오 샘플은 유형 필터에서 빠지고 `ScenarioFilters`·`MatchesFilter` 한곳에서 판정한다. 글자 배치 샘플은 관리자 「실제 크기로 보기」와 같은 문장으로 줄바꿈·줄 간격을 비교하는 용도다.
+
 실행 인자가 설정보다 우선합니다(`-Demo`는 `DemoType=Api`여도 로컬 Demo, `DemoMode=true`에 `-Api`만 붙이면 API Demo, `-Api` 단독은 무시). `DemoMode=false`인데 `DemoType=Api`이거나 `DemoType`이 모르는 값이면 설정 오류로 시작하지 않습니다(설계 51-11).
 
 API Demo 인증은 **입력 모드**(로그인 요청 JSON 직접 입력)와 **SSO 프로세스 모드**(`Auth.SsoUrl` GET → 사용자 정보 → 로그인 API → 토큰) 두 가지입니다. SSO 주소는 설정값 고정이며 화면에서 바꾸지 않습니다. 401에는 확인한 사용자 정보로 로그인 API만 다시 호출하고, `로그인` 버튼은 SSO부터 다시 호출합니다. 초기 선택은 `Auth.Mode=SsoPrototype`이면 SSO 프로세스 모드, 그 밖에는 입력 모드입니다. 토큰 직접 입력 방식은 없습니다(설계 51-12).

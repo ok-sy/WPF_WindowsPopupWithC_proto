@@ -47,10 +47,7 @@ internal static class Program
 {
     /* POL-14-02 : Demo 모드 — DemoPopupDataService.CreatePopups의 유형 필터를 삭제해 테스트에서 같은 기준(DemoPopupGateway.Candidates와 동일)으로 고른다. */
     private static List<Popup.Dtos.PopupResponseDto> DemoPopups(string type) => DemoPopupDataService.CreatePopups()
-        .Where(p => type == "VIDEO_QUIZ" ? p.PopupId == "DEMO-VIDEO-QUIZ"
-            : type == "FOOTER_LINK" ? p.PopupId == "DEMO-FOOTER-LINK"
-            : type == "SURVEY_PLAIN" ? p.PopupId == "DEMO-SURVEY-PLAIN"
-            : p.PopupType.Equals(type, StringComparison.OrdinalIgnoreCase) && p.PopupId is not ("DEMO-VIDEO-QUIZ" or "DEMO-FOOTER-LINK" or "DEMO-SURVEY-PLAIN"))
+        .Where(p => DemoPopupDataService.MatchesFilter(p, type))
         .ToList();
 
     private static int _checks;
@@ -131,7 +128,46 @@ internal static class Program
         CheckFooterButtonHeight61_18();
         CheckQuizSelectionLimit();
         CheckSameTextOptionIds56();
+        CheckTextLayoutDemos61_23();
         Console.WriteLine($"PASS: {_checks} popup window checks (design 50 A1·B, 43, 44, 52-2, 52-4, 52-5, 53-16, 57, 58, 59, 60, 65·70, 68, 76)");
+    }
+
+    /*
+     * POL-14-02 : Demo 모드 — 글자 배치 비교용 TEXT 샘플(2026-11-30, TODO61-23).
+     * 선택했을 때만 그 샘플이 나오고(TEXT 유형 필터에는 빠짐), 설정한 창 크기·본문 줄 높이(round(크기 × 1.6))·서식 문단 수로 뜬다.
+     */
+    private static void CheckTextLayoutDemos61_23()
+    {
+        var all = DemoPopupDataService.CreatePopups();
+        var ids = new[] { "DEMO-TEXT-PLAIN-LONG", "DEMO-TEXT-BODY18", "DEMO-TEXT-FONTS", "DEMO-TEXT-SIZES", "DEMO-TEXT-NARROW" };
+        Check(ids.All(id => all.Count(p => p.PopupId == id) == 1) && ids.All(id => DemoPopups(id).Single().PopupId == id)
+              && DemoPopups("TEXT").Select(p => p.PopupId).SequenceEqual(new[] { "DEMO-TEXT-001" })
+              && all.Where(p => DemoPopupDataService.MatchesFilter(p, null)).Count() == all.Count,
+            "[61-23 demo] text layout samples are selectable one by one and stay out of the TEXT type filter");
+        var expected = new Dictionary<string, (double w, double h, double font, double line, int paragraphs)>
+        {
+            ["DEMO-TEXT-PLAIN-LONG"] = (560, 520, 15, 24, 0), ["DEMO-TEXT-BODY18"] = (640, 560, 18, 29, 0),
+            ["DEMO-TEXT-FONTS"] = (720, 640, 15, 24, 6), ["DEMO-TEXT-SIZES"] = (720, 820, 15, 24, 9), ["DEMO-TEXT-NARROW"] = (360, 520, 15, 24, 0),
+        };
+        foreach (var (id, e) in expected)
+        {
+            var opened = OpenPopup(id);
+            try
+            {
+                opened.Window.UpdateLayout();
+                var view = (FrameworkElement)opened.Options.Content!;   // 본문 이름은 TextPopupView 이름 범위에 있다.
+                var plain = (TextBlock)view.FindName("PlainTextBlock");
+                var rich = (StackPanel)view.FindName("RichTextPanel");
+                var paragraphs = rich.Children.OfType<TextBlock>().ToList();
+                var body = e.paragraphs == 0 ? new List<TextBlock> { plain } : paragraphs;
+                Check(Math.Abs(opened.Window.Width - e.w) < 0.5 && Math.Abs(opened.Window.Height - e.h) < 0.5
+                      && paragraphs.Count == e.paragraphs && (e.paragraphs == 0 ? plain.IsVisible && plain.Text.Length > 0 : !plain.IsVisible)
+                      && body.All(t => t.FontSize == e.font && t.LineHeight == e.line),
+                    $"[61-23 demo] {id} opens {e.w}x{e.h} with {e.paragraphs} rich paragraphs and body {e.font}/{e.line}: "
+                    + $"{opened.Window.Width}x{opened.Window.Height}, {paragraphs.Count}, {string.Join(",", body.Select(t => t.FontSize + "/" + t.LineHeight))}");
+            }
+            finally { opened.Window.Close(); }
+        }
     }
 
     /* POL-09-02 : 조회 응답 — displayMode는 효과 없는 계약 필드라 WPF가 읽지 않는다. 모르는 값·null이어도 팝업 생성이 실패하지 않는다. */

@@ -22,9 +22,35 @@ namespace Popup.Services
             };
 
         /*
+         * POL-14-02 : Demo 모드
+         * ■ 선택해서만 띄우는 시나리오 샘플(2026-11-30 정리)
+         * - 유형 필터(TEXT·SURVEY 등)에서는 빠지고, Demo 화면에서 그 샘플을 골랐을 때만 나온다. 전체 실행(유형 null)에는 포함된다.
+         * - 예전 필터 이름(VIDEO_QUIZ·FOOTER_LINK·SURVEY_PLAIN)은 그대로 받고, 새 샘플은 popupId 자체를 필터 값으로 쓴다.
+         */
+        public static readonly IReadOnlyDictionary<string, string> ScenarioFilters = new Dictionary<string, string>
+        {
+            ["VIDEO_QUIZ"] = "DEMO-VIDEO-QUIZ", ["FOOTER_LINK"] = "DEMO-FOOTER-LINK", ["SURVEY_PLAIN"] = "DEMO-SURVEY-PLAIN",
+            ["DEMO-TEXT-PLAIN-LONG"] = "DEMO-TEXT-PLAIN-LONG", ["DEMO-TEXT-BODY18"] = "DEMO-TEXT-BODY18", ["DEMO-TEXT-FONTS"] = "DEMO-TEXT-FONTS",
+            ["DEMO-TEXT-SIZES"] = "DEMO-TEXT-SIZES", ["DEMO-TEXT-NARROW"] = "DEMO-TEXT-NARROW",
+        };
+
+        /*
+         * ■ Demo 유형 필터 판정
+         * - in : popup(PopupResponseDto) · popupType(string?) 필터(null = 전체, 유형 이름, ScenarioFilters 키)
+         * - out: bool 이 필터에서 고를 샘플인지
+         * - DemoPopupGateway.Candidates와 테스트가 같은 기준을 쓰도록 한곳에 둔다.
+         */
+        public static bool MatchesFilter(PopupResponseDto popup, string? popupType)
+        {
+            if (popupType == null) return true;
+            if (ScenarioFilters.TryGetValue(popupType, out string? popupId)) return popup.PopupId == popupId;
+            return popup.PopupType.Equals(popupType, StringComparison.OrdinalIgnoreCase) && !ScenarioFilters.Values.Contains(popup.PopupId);
+        }
+
+        /*
          * ■ Demo 샘플 전체 생성
          * - in : 없음
-         * - out: List<PopupResponseDto> 샘플 전체(7건)
+         * - out: List<PopupResponseDto> 샘플 전체(12건)
          * - 유형 필터 매개변수는 두지 않는다. 유형별 선택은 DemoPopupGateway가 후보를 고를 때 한다.
          */
         public static List<PopupResponseDto> CreatePopups()
@@ -670,6 +696,66 @@ namespace Popup.Services
                 ]
                 """);
             demoPopups.Add(plainSurvey);
+
+            // POL-03-02 : 문단·글자 서식 — 글자 배치 비교용 TEXT 샘플(2026-11-30, TODO61-23 줄바꿈·줄 높이 측정과 같은 문장).
+            // 관리자 「실제 크기로 보기」에 같은 값을 넣어 줄바꿈·줄 간격을 나란히 볼 수 있다(측정: scripts/measure-text-wrap-61.cjs).
+            const string notice = "[안내] 2026년 12월 정기 보안 점검이 진행됩니다. 점검 시간(12/15 22:00~24:00)에는 사내 포털과 메일(mail.example.co.kr) 접속이 일시 중단될 수 있으니 업무에 참고하시기 바랍니다. 문의: 정보보안팀 내선 1234, Security-Operations-Center@example.co.kr";
+            const string shortText = "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 참고하시기 바랍니다. VPN·Outlook·Teams 포함.";
+            JsonObject TextSample(string popupId, string title, double width, double height, JsonNode content, int order)
+            {
+                JsonObject sample = demoPopups.First(node => node?["popupId"]?.GetValue<string>() == "DEMO-TEXT-001")!.DeepClone().AsObject();
+                sample["popupId"] = popupId; sample["title"] = title; sample["displayOrder"] = order;
+                sample["sizeMode"] = "FIXED"; sample["width"] = width; sample["height"] = height;
+                sample["minimumWidth"] = 300; sample["minimumHeight"] = 300; sample["maximumWidth"] = 1200; sample["maximumHeight"] = 900;
+                sample["showDoNotShowAgain"] = false; sample["content"] = content;
+                return sample;
+            }
+            JsonObject Run(string text, double? size = null, string? font = null, bool bold = false, bool italic = false, bool underline = false, bool strike = false, string? color = null)
+            {
+                var run = new JsonObject { ["text"] = text };
+                if (size != null) run["size"] = size;
+                if (font != null) run["font"] = font;
+                if (bold) run["bold"] = true;
+                if (italic) run["italic"] = true;
+                if (underline) run["underline"] = true;
+                if (strike) run["strikethrough"] = true;
+                if (color != null) run["color"] = color;
+                return run;
+            }
+            JsonObject Para(string alignment, params JsonObject[] runs) => new() { ["alignment"] = alignment, ["runs"] = new JsonArray(runs) };
+            JsonObject Rich(string plain, params JsonObject[] blocks) => new() { ["showPlainText"] = true, ["plainText"] = plain, ["textBlocks"] = new JsonArray(blocks) };
+
+            // 서식 없는 일반 본문(plainText만): 본문 기본 15 · 줄 높이 24.
+            demoPopups.Add(TextSample("DEMO-TEXT-PLAIN-LONG", "긴 일반 본문 (줄 간격)", 560, 520,
+                new JsonObject { ["showPlainText"] = true, ["plainText"] = notice + "\n\n" + notice }, 20));
+            // 본문 크기 18(관리자 본문 글자 크기): 줄 높이 29 = round(18 × 1.6).
+            JsonObject body18 = TextSample("DEMO-TEXT-BODY18", "본문 크기 18", 640, 560,
+                new JsonObject { ["showPlainText"] = true, ["plainText"] = notice + "\n\n" + shortText }, 21);
+            body18["bodyFontSize"] = 18;
+            demoPopups.Add(body18);
+            // 서식 글꼴: 편집기 기본 4종 + 미지정 + 사용자 지정(Noto Sans KR, 없으면 기본 글꼴) 같은 문장 16px.
+            demoPopups.Add(TextSample("DEMO-TEXT-FONTS", "서식 글꼴 비교", 720, 640, Rich(shortText,
+                Para("LEFT", Run("글꼴 미지정 — ", 16, bold: true), Run(shortText, 16)),
+                Para("LEFT", Run("맑은 고딕 — ", 16, "Malgun Gothic", bold: true), Run(shortText, 16, "Malgun Gothic")),
+                Para("LEFT", Run("굴림 — ", 16, "Gulim", bold: true), Run(shortText, 16, "Gulim")),
+                Para("LEFT", Run("돋움 — ", 16, "Dotum", bold: true), Run(shortText, 16, "Dotum")),
+                Para("LEFT", Run("바탕 — ", 16, "Batang", bold: true), Run(shortText, 16, "Batang")),
+                Para("LEFT", Run("Noto Sans KR — ", 16, "Noto Sans KR", bold: true), Run(shortText, 16, "Noto Sans KR"))), 22));
+            // 서식 크기·정렬·장식: 편집기 크기 8종, 굵게·기울임·밑줄·취소선·색, 가운데·오른쪽 정렬, 빈 문단, 한 줄 안 크기 섞임.
+            demoPopups.Add(TextSample("DEMO-TEXT-SIZES", "서식 크기·정렬 비교", 720, 820, Rich(shortText,
+                Para("LEFT", Run("12px ", 12, bold: true), Run(shortText, 12)),
+                Para("LEFT", Run("14px ", 14, bold: true), Run(shortText, 14)),
+                Para("LEFT", Run("18px ", 18, bold: true), Run(shortText, 18)),
+                Para("LEFT", Run("20px ", 20, bold: true), Run(shortText, 20)),
+                Para("LEFT", Run("28px 제목 줄", 28, bold: true)),
+                Para("LEFT", Run("32px 큰 제목", 32, bold: true)),
+                Para("LEFT"),
+                Para("CENTER", Run("가운데 정렬 섞인 크기 ", 14), Run(shortText, 24, bold: true)),
+                Para("RIGHT", Run("오른쪽 정렬 — ", 16), Run("굵게", 16, bold: true), Run(" · ", 16), Run("기울임", 16, italic: true), Run(" · ", 16),
+                    Run("밑줄", 16, underline: true), Run(" · ", 16), Run("취소선", 16, strike: true), Run(" · ", 16), Run("색상", 16, color: "#2563EB"))), 23));
+            // 좁은 창(360): 긴 영문 주소·메일이 섞인 줄바꿈.
+            demoPopups.Add(TextSample("DEMO-TEXT-NARROW", "좁은 창 줄바꿈", 360, 520,
+                new JsonObject { ["showPlainText"] = true, ["plainText"] = notice }, 24));
 
             /*
              * JSON에 주소를 하드코딩하지 않고 DemoMediaPathService가 정한 주소를 넣는다.

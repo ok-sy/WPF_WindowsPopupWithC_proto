@@ -92,11 +92,9 @@ namespace Popup
 
         private void OpenSelectedPopupButton_Click(object sender, RoutedEventArgs e)
         {
-            string type = SelectedPopupId switch
-            {
-                "DEMO-VIDEO-QUIZ" => "VIDEO_QUIZ", "DEMO-FOOTER-LINK" => "FOOTER_LINK", "DEMO-SURVEY-PLAIN" => "SURVEY_PLAIN",
-                _ => _configuredPopups[SelectedPopupId].PopupType
-            };
+            // 시나리오 전용 샘플은 그 샘플만, 나머지는 유형 필터로 띄운다(DemoPopupDataService.ScenarioFilters).
+            string type = DemoPopupDataService.ScenarioFilters.FirstOrDefault(pair => pair.Value == SelectedPopupId).Key
+                ?? _configuredPopups[SelectedPopupId].PopupType;
             ShowDemoPopups(type);
         }
     }

@@ -85,11 +85,7 @@ namespace Popup.Services
 
         /// <summary>서버와 같은 규칙으로 숨김·완료·재노출 유예 팝업을 제외한 후보(표시 순서). popupType을 주면 그 유형만.</summary>
         private List<PopupResponseDto> Candidates(string? popupType) => _popups.Values
-            .Where(popup => popupType == null || (popupType == "VIDEO_QUIZ" ? popup.PopupId == "DEMO-VIDEO-QUIZ"
-                : popupType == "FOOTER_LINK" ? popup.PopupId == "DEMO-FOOTER-LINK"
-                : popupType == "SURVEY_PLAIN" ? popup.PopupId == "DEMO-SURVEY-PLAIN"
-                : popup.PopupType.Equals(popupType, StringComparison.OrdinalIgnoreCase)
-                    && popup.PopupId is not ("DEMO-VIDEO-QUIZ" or "DEMO-FOOTER-LINK" or "DEMO-SURVEY-PLAIN")))
+            .Where(popup => DemoPopupDataService.MatchesFilter(popup, popupType))
             .Where(popup => !_completed.Contains(popup.PopupId))
             .Where(popup => !_hiddenUntil.TryGetValue(popup.PopupId, out DateTimeOffset until) || until <= DateTimeOffset.Now)
             .Where(popup => !_deferredUntil.TryGetValue(popup.PopupId, out DateTimeOffset until) || until <= DateTimeOffset.Now)

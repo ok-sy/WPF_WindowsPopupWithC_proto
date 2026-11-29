@@ -474,4 +474,8 @@
 - 수정(웹): `textBodyLineHeight` = round(크기 × 1.6)를 TEXT 본문 상자·서식 문단에 px로, 크기 지정 구간은 `line-height: normal`(WPF `MaxHeight`). 문단 높이 차 2px 초과 72 → 16건. 남은 차이(20px 줄당 +1.4, 32px +0.5, Noto +1)는 작아 미수정.
 - 결과: `docs/reviews/TODO61-23_text_wrap_measure/`. 하네스 preview-61에 줄 높이 검사 4건(기본·본문 20, 폐쇄망 body1 규칙 포함). 폐쇄망 글꼴(Youandi) 측정은 미실행.
 
+**2026-11-30 Demo 비교 샘플:**
+- WPF 로컬 Demo 선택 목록에 TEXT 글자 배치 비교 샘플 5종 추가(측정과 같은 문장): 긴 일반 본문(560×520, 줄 간격), 본문 크기 18(640×560, 줄 높이 29), 서식 글꼴 6종(720×640), 서식 크기 12~32·정렬·장식·빈 문단(720×820), 좁은 창(360×520). 같은 값을 관리자 「실제 크기로 보기」에 넣어 나란히 비교한다.
+- 시나리오 전용 판정을 `DemoPopupDataService.ScenarioFilters`·`MatchesFilter`로 모아 게이트웨이·테스트 중복 제거. PopupWindowTests `CheckTextLayoutDemos61_23`(6건).
+
 **2026-11-27 검증 기록:** Git main 88e2f11의 UI·스크롤·서식 코드 정적 대조 및 제공 사진 관찰만 수행. 해상도 표시 모드 구현, 신규 회귀 테스트 코드, 웹 빌드·WPF 실행·폐쇄망 실측은 미실행. Astra 도구는 현재 환경에서 사용할 수 없어 표시 모드와 브라우저 줌 혼합(devicePixelRatio) 및 Windows 고DPI 정합성은 구현 전 별도 재검토 필요.

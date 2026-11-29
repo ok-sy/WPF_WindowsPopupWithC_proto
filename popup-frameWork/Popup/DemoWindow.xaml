@@ -82,6 +82,11 @@
                                 <ComboBoxItem Content="퀴즈" Tag="DEMO-QUIZ-001"/>
                                 <ComboBoxItem Content="동영상 + 퀴즈" Tag="DEMO-VIDEO-QUIZ"/>
                                 <ComboBoxItem Content="푸터 바로가기" Tag="DEMO-FOOTER-LINK"/>
+                                <ComboBoxItem Content="텍스트 — 긴 일반 본문 (줄 간격)" Tag="DEMO-TEXT-PLAIN-LONG"/>
+                                <ComboBoxItem Content="텍스트 — 본문 크기 18" Tag="DEMO-TEXT-BODY18"/>
+                                <ComboBoxItem Content="텍스트 — 서식 글꼴 비교" Tag="DEMO-TEXT-FONTS"/>
+                                <ComboBoxItem Content="텍스트 — 서식 크기·정렬 비교" Tag="DEMO-TEXT-SIZES"/>
+                                <ComboBoxItem Content="텍스트 — 좁은 창 줄바꿈" Tag="DEMO-TEXT-NARROW"/>
                             </ComboBox>
                             <Button Content="옵션 설정" Click="EditOptionsButton_Click"/>
                             <Button Content="선택한 샘플 옵션 전체 기본값 복원" Click="ResetOptionsButton_Click"
