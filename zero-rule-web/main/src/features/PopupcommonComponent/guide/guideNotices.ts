@@ -57,6 +57,15 @@ export const NOTICE_STATUS_LABELS: Record<NoticeStatus, string> = {
 
 export const GUIDE_NOTICES: GuideNotice[] = [
   {
+    id: '2026-11-30-preview-default-fit', date: '2026-11-30', category: 'CHANGED', status: 'DONE', doneDate: '2026-11-30',
+    title: '실제 크기로 보기: 기본 표시 모드를 화면 비율 확인으로',
+    body: ['실제 크기 미리보기를 열면 화면 비율 확인(선택한 해상도 화면이 전체 화면을 채움)으로 시작합니다. 토글 순서도 화면 비율 확인 → 레이아웃 확인으로 바꿨습니다.',
+      '1:1 실제 크기와 스크롤은 레이아웃 확인을 눌러 봅니다. 닫으면 표시 모드는 화면 비율 확인으로 돌아가고 해상도·배율 선택은 유지됩니다. props·저장 데이터·API 변경은 없습니다.'],
+    components: ['PopupPreviewDialog'],
+    action: '호출부 수정은 필요 없습니다.',
+    tab: 'component',
+  },
+  {
     id: '2026-11-30-preview-browser-fullscreen', date: '2026-11-30', category: 'CHANGED', status: 'DONE', doneDate: '2026-11-30',
     title: '실제 크기로 보기: 열 때 브라우저 전체 화면',
     body: ['실제 크기 미리보기를 열면 브라우저 전체 화면(Fullscreen API)으로 바뀌어 주소창·탭·작업 표시줄 없이 모니터 전체를 미리보기로 씁니다. F11을 따로 누를 필요가 없습니다.',
@@ -91,7 +100,7 @@ export const GUIDE_NOTICES: GuideNotice[] = [
     title: '실제 크기 미리보기 표시 모드(레이아웃 확인 / 화면 비율 확인)·해상도 안내',
     body: ['실제 크기 미리보기 상단 도구 패널에 표시 모드 토글을 추가했습니다. 레이아웃 확인은 기존과 같이 가상 화면을 1:1로 그리고 브라우저보다 크면 스크롤합니다. 화면 비율 확인은 팝업 크기·줄바꿈·본문 스크롤을 다시 계산하지 않고 가상 화면 전체를 한 비율로 줄여 화면 대비 팝업 비율을 보여 줍니다(2026-11-30부터 브라우저보다 작은 화면도 확대해 브라우저를 채움 — 같은 날 공지 참고).',
       '도구 패널 아래에 현재 모드·해상도·배율과 "선택한 해상도·Windows 배율의 가상 화면이며 실제 모니터 크기·확대 설정에 따라 표시 크기가 다를 수 있음" 안내를 항상 표시합니다. 레이아웃 확인에서 화면이 잘리면 가상 화면 일부만 보인다는 점과 팝업 본문 스크롤과는 별개임을 안내합니다.',
-      'props·저장 데이터·API 변경은 없습니다. 모달을 닫으면 표시 모드는 레이아웃 확인으로 돌아가고 해상도·배율 선택은 유지됩니다.'],
+      'props·저장 데이터·API 변경은 없습니다. 모달을 닫으면 표시 모드는 레이아웃 확인으로 돌아가고(2026-11-30부터 기본·복귀 모드는 화면 비율 확인) 해상도·배율 선택은 유지됩니다.'],
     components: ['PopupPreviewDialog'],
     action: '호출부 수정은 필요 없습니다. PopupcommonComponent 폴더(PopupPreviewDialog.tsx·popupPreviewDialogLayout.ts) 교체만 반영합니다.',
     tab: 'component',

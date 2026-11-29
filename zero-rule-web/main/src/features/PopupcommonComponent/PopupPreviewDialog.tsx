@@ -45,8 +45,8 @@ export const VIRTUAL_DESKTOP = '#ffffff';
 export const VIRTUAL_TASKBAR = '#000000';
 /** 해상도 화면 바깥. 낮은 불투명도의 검정으로 뒤의 관리자 화면이 어둡게 비치고, 불투명 데스크톱과의 차이가 화면 끝이 된다(테두리 없음). */
 export const VIRTUAL_OUTSIDE = 'rgba(0, 0, 0, 0.3)';
-/** 표시 모드 이름. 도구 패널 토글과 안내 문구에 같이 쓴다. */
-export const PREVIEW_DISPLAY_MODE_LABEL: Record<PreviewDisplayMode, string> = { layout: '레이아웃 확인', fit: '화면 비율 확인' };
+/** 표시 모드 이름. 도구 패널 토글과 안내 문구에 같이 쓴다. 키 순서가 토글 순서다(2026-11-30: 기본인 화면 비율 확인을 앞에). */
+export const PREVIEW_DISPLAY_MODE_LABEL: Record<PreviewDisplayMode, string> = { fit: '화면 비율 확인', layout: '레이아웃 확인' };
 /** 두 모드 공통 안내. 프리셋은 대상 해상도·배율의 논리 레이아웃이며 대상 모니터의 물리 크기까지 재현하지 않는다. */
 export const PREVIEW_SCREEN_NOTICE = '선택한 해상도·Windows 배율의 가상 화면입니다. 실제 모니터 크기·확대 설정에 따라 표시 크기가 다를 수 있습니다.';
 
@@ -65,7 +65,7 @@ export const PREVIEW_SCREEN_NOTICE = '선택한 해상도·Windows 배율의 가
  *   · 작업 영역: 팝업 크기·위치는 선택한 작업 영역 기준(WPF와 같은 상한). 작업 표시줄은 프리셋에서 제외한 높이만큼 은은한 색 차이.
  *     FULLSCREEN은 표시 해상도 전체를 쓴다.
  *   · 팝업 오버레이: 가상 데스크톱 위에서 재현하고, 끄면 데스크톱 바탕이 보인다.
- *   · 표시 모드(2026-11-27 TODO61-23 후속): 레이아웃 확인(기본) / 화면 비율 확인 토글과 해상도·배율·모드 안내 문구.
+ *   · 표시 모드(2026-11-27 TODO61-23 후속): 화면 비율 확인(기본, 2026-11-30부터) / 레이아웃 확인 토글과 해상도·배율·모드 안내 문구.
  *   · 레이아웃 확인: 화면을 실제 크기로 그리고, 브라우저보다 큰 축에만 스크롤을 둔다(축소하지 않음). 해상도·팝업 크기가 바뀌면 처음 스크롤은 팝업 가운데.
  *     화면이 잘리면 '가상 화면 일부만 보임'을 안내해 팝업 본문 스크롤과 구분한다.
  *   · 화면 비율 확인: 같은 DIP 레이아웃(팝업 크기·줄바꿈·본문 스크롤)을 그대로 두고 가상 화면 전체를 가로·세로 각각 확대·축소해 브라우저를 채운다(바깥 스크롤 없음).
@@ -116,7 +116,7 @@ export default function PopupPreviewDialog({ popup, open, onClose, showPlacehold
     };
   }, [open]);
   useEffect(() => {
-    // 닫으면 표시 모드는 기본(레이아웃 확인)으로 되돌린다. 해상도·배율 선택은 유지한다.
+    // 닫으면 표시 모드는 기본(화면 비율 확인)으로 되돌린다. 해상도·배율 선택은 유지한다.
     if (!open) { setMeasuredSize(null); setDisplayMode(DEFAULT_PREVIEW_DISPLAY_MODE); return; }
     // 브라우저 창 크기·F11·확대율·모니터 배율 변경은 resize로 알 수 있다. 값이 같으면 상태를 바꾸지 않아 재계산 반복을 막는다.
     const resize = () => {

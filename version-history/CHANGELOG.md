@@ -1,5 +1,17 @@
 # 변경 이력
 
+## 2026-11-30-03 — dev: 61-23_기본표시모드화면비율확인_수정
+
+- 이유: 실제 크기 미리보기를 열면 전체 화면(2026-11-30-02)이 되므로, 선택한 해상도 화면이 모니터를 채우는 화면 비율 확인을 첫 화면으로 쓰고 1:1 레이아웃 확인은 필요할 때 전환하도록 정리(2026-11-28 레이아웃 확인 기본 결정 대체).
+- 변경:
+  - `popupPreviewDialogLayout.ts`: `DEFAULT_PREVIEW_DISPLAY_MODE` = `fit`. 닫으면 화면 비율 확인으로 복귀.
+  - `PopupPreviewDialog.tsx`: `PREVIEW_DISPLAY_MODE_LABEL` 키 순서를 화면 비율 확인 → 레이아웃 확인으로(토글 순서), 주석 갱신.
+  - 하네스 `verify-popup-preview-61.cjs`: 열 때마다 기본 모드(fit 눌림)·토글 순서 검사, 1:1을 재는 기존 검사는 열고 나서 레이아웃 확인으로 전환, 재열기는 화면 비율 확인으로 시작하는지 확인.
+  - 가이드 공지·컴포넌트 설명·값 목록, TODO61-23, ACTIVE_TASKS, `POPUP_USER_OPTION_GUIDE.md`(표 행 순서·기본값), `61_POPUP_LAYOUT_GUIDE.md`, `ADMIN_POPUP_PREVIEW_COMPONENTS.md`.
+- 주요 파일: `zero-rule-web/main/src/features/PopupcommonComponent/popupPreviewDialogLayout.ts`, `PopupPreviewDialog.tsx`, `guide/guideData.ts`, `guide/guideNotices.ts`, `scripts/verify-popup-preview-61.cjs`, 문서 5종.
+- 검증: `tsc --noEmit` 통과, eslint 오류 0. preview-61 445·image-preview 49·common-sample-69 81·completion-ux-43 86·guide-registry 665·guide-render 34 통과. 실화면 미실행.
+- 상태: 원격 반영(main 푸시).
+
 ## 2026-11-30-02 — dev: 61-23_실제크기미리보기전체화면_추가
 
 - 이유: 실제 크기 미리보기가 브라우저 표시 영역 기준이라 주소창·탭·작업 표시줄만큼 화면이 줄고, 모니터 전체로 보려면 F11을 따로 눌러야 했다(2026-11-30-01 화면 비율 확인 채움의 후속).

@@ -62,9 +62,14 @@ const check = (ok, message) => { if (!ok) throw Error(message); checks++; if (pr
   const paper = () => run(`(()=>{const w=document.querySelector('[data-testid=preview-popup-window]'),s=document.querySelector('[data-testid=preview-virtual-screen]').getBoundingClientRect(),r=w.getBoundingClientRect();
     return {left:Math.round(r.left-s.left),top:Math.round(r.top-s.top),right:Math.round(r.right-s.left),bottom:Math.round(r.bottom-s.top),width:w.offsetWidth,height:w.offsetHeight};})()`);
   const near = (a, b) => Math.abs(a - b) < 1;
-  const openPreview = async () => {
+  const openPreview = async (keepMode = false) => {
     await run("Array.from(document.querySelectorAll('#root button')).find(b=>b.textContent.includes('실제 크기로 보기')).click()"); await pause(400);
     check(await dialogOpen(), 'Inline button opens the preview dialog');
+    // 2026-11-30: 기본은 화면 비율 확인이고 토글 순서도 화면 비율 확인 → 레이아웃 확인. 1:1 크기를 재는 검사는 열고 나서 레이아웃 확인으로 전환한다.
+    const modes = await run("JSON.stringify(Array.from(document.querySelectorAll('[data-testid^=preview-mode-]')).map(b=>[b.dataset.testid,b.getAttribute('aria-pressed')]))");
+    check(modes === JSON.stringify([['preview-mode-fit', 'true'], ['preview-mode-layout', 'false']]), '[61-23] preview opens in fit mode and lists fit before layout: ' + modes);
+    if (keepMode) return;
+    await run("document.querySelector('[data-testid=preview-mode-layout]').click()"); await pause(300);
   };
   // placeholders: 예시 표시(showPlaceholders). 기본 OFF(등록 화면 기본, 2026-11-18). 빈 영상 자리 배치를 재는 검사만 켠다.
   const render = async (type, overrides = {}, content = {}, hint = true, placeholders = false) => {
@@ -294,10 +299,10 @@ const check = (ok, message) => { if (!ok) throw Error(message); checks++; if (pr
     && await fit('{width:1320,height:1080}', '{width:1000,height:900}') === JSON.stringify({x: 1000 / 1320, y: 900 / 1080})
     && await fit('{width:0,height:0}', '{width:1000,height:900}') === JSON.stringify({x: 1, y: 1}),
     '[61-23 UX-01] synthetic 1320x1080: fit scale fills each axis of the browser and is safe for empty sizes');
-  await chooseMode('fit'); await escape();
-  // 화면 비율 확인 상태로 닫아도 다시 열면 기본 모드(레이아웃 확인)로 시작한다.
-  await openPreview(); n = await notice();
-  check(n.startsWith('레이아웃 확인'), '[61-23 UX-05] reopening starts in layout mode: ' + n);
+  // 레이아웃 확인 상태로 닫아도 다시 열면 기본 모드(화면 비율 확인)로 시작한다(2026-11-30부터).
+  await chooseMode('layout'); await escape();
+  await openPreview(true); n = await notice();
+  check(n.startsWith('화면 비율 확인'), '[61-23 UX-05] reopening starts in fit mode: ' + n);
   await escape();
   // 2026-11-30 브라우저 전체 화면: 열 때 요청, 닫을 때 해제, 사용자가 전체 화면을 끄면 미리보기도 닫힘, 거부되면 '전체 화면' 버튼으로 재요청.
   const fsState = () => run('JSON.stringify({requests: window.__fs.requests, exits: window.__fs.exits, on: !!document.fullscreenElement, button: !!document.querySelector("[data-testid=preview-fullscreen]")})').then(JSON.parse);
