@@ -58,6 +58,21 @@ function Host({popup, hint, placeholders}: {popup: any; hint: boolean; placehold
 (window as any).readScreenWorkArea = readScreenWorkArea;
 (window as any).readBrowserViewport = readBrowserViewport;
 (window as any).previewFitScale = previewFitScale;
+// 2026-11-30: 브라우저 전체 화면 대체. headless에서 실제 전체 화면은 뷰포트 에뮬레이션을 깨므로 요청·해제 횟수와 상태만 흉내 낸다.
+// window.__fs.deny = true면 요청을 거부한다(권한·iframe 차단 재현).
+(() => {
+  const fs = { requests: 0, exits: 0, el: null as Element | null, deny: false };
+  (window as any).__fs = fs;
+  const changed = () => document.dispatchEvent(new Event('fullscreenchange'));
+  Object.defineProperty(document, 'fullscreenElement', { configurable: true, get: () => fs.el });
+  Element.prototype.requestFullscreen = function requestFullscreen(this: Element) {
+    fs.requests += 1;
+    if (fs.deny) return Promise.reject(new TypeError('denied'));
+    fs.el = this; changed(); return Promise.resolve();
+  };
+  document.exitFullscreen = () => { fs.exits += 1; fs.el = null; changed(); return Promise.resolve(); };
+  (window as any).leaveFullScreen = () => { fs.el = null; changed(); };
+})();
 (window as any).fitLayout = (natural: Size, workArea: Size) => fitToImageLayout((window as any).currentPopup, natural, workArea);
 // 2026-11-24: IMAGE ADAPTIVE 창 크기 맞춤과 동영상 고정 안내 문구 붙이기·떼기(순수 함수) 확인용.
 (window as any).adaptiveFit = (overrides: Record<string, unknown>, content: Record<string, unknown>, natural: Size, width: number | null) =>

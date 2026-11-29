@@ -70,6 +70,9 @@ export const PREVIEW_SCREEN_NOTICE = '선택한 해상도·Windows 배율의 가
  *     화면이 잘리면 '가상 화면 일부만 보임'을 안내해 팝업 본문 스크롤과 구분한다.
  *   · 화면 비율 확인: 같은 DIP 레이아웃(팝업 크기·줄바꿈·본문 스크롤)을 그대로 두고 가상 화면 전체를 가로·세로 각각 확대·축소해 브라우저를 채운다(바깥 스크롤 없음).
  *     2026-11-30부터 브라우저보다 작은 화면도 확대한다: 2560×1440 모니터에서 1920×1080을 고르면 실제 1920×1080 모니터처럼 화면 전체를 차지한다(F11 전체 화면 기준).
+ *   · 브라우저 전체 화면(2026-11-30): 열 때 Fullscreen API로 브라우저 전체 화면을 요청해 모니터 전체를 미리보기로 쓴다(주소창·탭·작업 표시줄 없음).
+ *     '실제 크기로 보기' 클릭 직후라 사용자 동작으로 인정된다. 거부되면(권한·iframe 등) 도구 패널의 '전체 화면' 버튼으로 다시 요청한다.
+ *     이 모달이 켠 전체 화면은 닫을 때 함께 끄고, 사용자가 Esc 등으로 전체 화면을 끄면 미리보기도 닫는다(Esc 한 번으로 종료).
  *   선택은 이 모달의 미리보기 상태로만 남고 popup·저장 데이터에 들어가지 않는다.
  *   입력 폼·저장 API에 의존하지 않으며 전달받은 popup을 바꾸지 않는다.
  *   설문 응답 등 시연 상태는 모달 안 PopupPreview에만 있고, 닫으면 내용이 언마운트되어 다시 열 때 초기화된다.
@@ -83,6 +86,35 @@ export default function PopupPreviewDialog({ popup, open, onClose, showPlacehold
   const [pixelRatio, setPixelRatio] = useState<number>(readPixelRatio);
   // 내 모니터와 같은 해상도·배율 항목에 * 표시. resize(확대율·모니터 이동)로 pixelRatio·viewport가 바뀌면 다시 그려 갱신된다.
   const myScreen = currentPreviewScreen(), myScale = currentPreviewScale();
+  // 브라우저 전체 화면 상태. onClose는 ref로 읽어 호출부가 매번 새 함수를 넘겨도 전체 화면을 다시 요청하지 않는다.
+  const [browserFullScreen, setBrowserFullScreen] = useState(false);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+  const ownFullScreenRef = useRef(false);
+  const requestBrowserFullScreen = () => {
+    const root = typeof document === 'undefined' ? null : document.documentElement;
+    if (!root?.requestFullscreen || document.fullscreenElement) return;
+    root.requestFullscreen().then(() => { ownFullScreenRef.current = true; }).catch(() => { /* 거부되면 '전체 화면' 버튼으로 다시 요청 */ });
+  };
+  useEffect(() => {
+    if (!open || typeof document === 'undefined') return;
+    const sync = () => {
+      const active = !!document.fullscreenElement;
+      setBrowserFullScreen(active);
+      if (active && document.fullscreenElement === document.documentElement) ownFullScreenRef.current = true;
+      // 이 모달이 켠 전체 화면을 사용자가 끄면(Esc·F11 등) 미리보기도 닫는다.
+      if (!active && ownFullScreenRef.current) { ownFullScreenRef.current = false; onCloseRef.current(); }
+    };
+    document.addEventListener('fullscreenchange', sync);
+    setBrowserFullScreen(!!document.fullscreenElement);
+    requestBrowserFullScreen();
+    return () => {
+      document.removeEventListener('fullscreenchange', sync);
+      // 닫힐 때 이 모달이 켠 전체 화면만 끈다(원래 전체 화면이던 경우는 그대로).
+      if (ownFullScreenRef.current && document.fullscreenElement) document.exitFullscreen?.().catch(() => undefined);
+      ownFullScreenRef.current = false;
+    };
+  }, [open]);
   useEffect(() => {
     // 닫으면 표시 모드는 기본(레이아웃 확인)으로 되돌린다. 해상도·배율 선택은 유지한다.
     if (!open) { setMeasuredSize(null); setDisplayMode(DEFAULT_PREVIEW_DISPLAY_MODE); return; }
@@ -109,7 +141,7 @@ export default function PopupPreviewDialog({ popup, open, onClose, showPlacehold
   // 레이아웃 확인에서 브라우저보다 커서 가상 화면 일부만 보이는지(바깥 스크롤 발생).
   const clipped = !fitMode && (actualScreen.width > viewport.width + 0.5 || actualScreen.height > viewport.height + 0.5);
   const notice = fitMode
-    ? `가상 화면 전체를 가로 ${Math.round(fitScale.x * 100)}% · 세로 ${Math.round(fitScale.y * 100)}%로 맞춰 브라우저를 채웠습니다. 원래 크기가 아니라 화면 대비 팝업 비율을 보는 모드입니다(줄바꿈·배치는 선택한 해상도 그대로, 가로·세로 비율이 다르면 그만큼 늘어나 보임, 모니터 전체로 보려면 F11).`
+    ? `가상 화면 전체를 가로 ${Math.round(fitScale.x * 100)}% · 세로 ${Math.round(fitScale.y * 100)}%로 맞춰 브라우저를 채웠습니다. 원래 크기가 아니라 화면 대비 팝업 비율을 보는 모드입니다(줄바꿈·배치는 선택한 해상도 그대로, 가로·세로 비율이 다르면 그만큼 늘어나 보임).`
     : clipped ? '실제 크기(1:1)입니다. 가상 화면이 브라우저보다 커서 일부만 보입니다 — 바깥 스크롤로 이동하며, 팝업 본문 스크롤과는 별개입니다.'
       : '실제 크기(1:1)입니다. 가상 화면 전체가 보입니다.';
 
@@ -183,6 +215,10 @@ export default function PopupPreviewDialog({ popup, open, onClose, showPlacehold
             <ToggleButton key={mode} value={mode} data-testid={`preview-mode-${mode}`} sx={{ py: 0.75, px: 1.25 }}>{PREVIEW_DISPLAY_MODE_LABEL[mode]}</ToggleButton>
           ))}
         </ToggleButtonGroup>
+        {/* 자동 전체 화면이 거부됐거나 꺼진 경우에만 보인다. 버튼 클릭은 사용자 동작이라 다시 요청할 수 있다. */}
+        {!browserFullScreen && (
+          <Button variant="outlined" color="primary" data-testid="preview-fullscreen" onClick={requestBrowserFullScreen}>전체 화면</Button>
+        )}
         <Button variant="contained" color="primary" aria-label="실제 크기 미리보기 종료" onClick={onClose}>
           미리보기 종료 (Esc)
         </Button>

@@ -1,5 +1,16 @@
 # 변경 이력
 
+## 2026-11-30-02 — dev: 61-23_실제크기미리보기전체화면_추가
+
+- 이유: 실제 크기 미리보기가 브라우저 표시 영역 기준이라 주소창·탭·작업 표시줄만큼 화면이 줄고, 모니터 전체로 보려면 F11을 따로 눌러야 했다(2026-11-30-01 화면 비율 확인 채움의 후속).
+- 변경:
+  - `PopupPreviewDialog.tsx`: 열릴 때 `document.documentElement.requestFullscreen()` 요청('실제 크기로 보기' 클릭 직후라 사용자 동작으로 인정). 닫힐 때 이 모달이 켠 전체 화면만 해제(열기 전부터 전체 화면이면 유지), `fullscreenchange`로 사용자가 전체 화면을 끄면 미리보기도 닫음(Esc 한 번으로 둘 다 종료). 거부(권한·iframe `allow="fullscreen"` 없음 등)되면 미리보기는 열린 채 도구 패널에 '전체 화면' 버튼(`data-testid=preview-fullscreen`) 표시. 화면 비율 확인 안내의 F11 문구 삭제.
+  - 하네스 `verify-popup-preview-61.cjs`(+entry): 전체 화면 대체(요청·해제 횟수·상태, 거부 재현)와 FS 검사 6건 추가.
+  - 가이드: 2026-11-30 공지·컴포넌트 값 목록. 문서: TODO61-23, ACTIVE_TASKS, `POPUP_USER_OPTION_GUIDE.md`, `ADMIN_POPUP_PREVIEW_COMPONENTS.md`.
+- 주요 파일: `zero-rule-web/main/src/features/PopupcommonComponent/PopupPreviewDialog.tsx`, `guide/guideNotices.ts`, `guide/guideData.ts`, `scripts/verify-popup-preview-61.cjs`, `scripts/verify-popup-preview-61-entry.tsx`, 문서 4종.
+- 검증: `tsc --noEmit` 통과, eslint 오류 0. preview-61 353·image-preview 49·common-sample-69 81·completion-ux-43 86·guide-registry 661·guide-render 34 통과. 하네스는 전체 화면 API를 대체해 검사하므로 실제 브라우저 전체 화면 전환·Esc 동작, 폐쇄망 관리자 웹(iframe 여부·브라우저 정책)은 미확인.
+- 상태: 원격 반영(main 푸시).
+
 ## 2026-11-30-01 — dev: 61-23_화면비율확인확대채움_수정
 
 - 이유: 2560×1440 모니터에서 기준 화면 1920×1080을 고르면 「화면 비율 확인」이 확대 없이 1:1(브라우저의 약 75%)로 그려져, 실제 1920×1080 모니터에서 팝업이 화면을 차지하는 비율을 그대로 보기 어려움. 작업 영역을 브라우저에 실제 크기로 그리는 것은 「레이아웃 확인」의 역할로 정리하고, 화면 비율 확인은 선택한 화면이 브라우저 전체를 차지하도록 변경(2026-11-28 "확대 없음" 결정 대체).

@@ -57,6 +57,16 @@ export const NOTICE_STATUS_LABELS: Record<NoticeStatus, string> = {
 
 export const GUIDE_NOTICES: GuideNotice[] = [
   {
+    id: '2026-11-30-preview-browser-fullscreen', date: '2026-11-30', category: 'CHANGED', status: 'DONE', doneDate: '2026-11-30',
+    title: '실제 크기로 보기: 열 때 브라우저 전체 화면',
+    body: ['실제 크기 미리보기를 열면 브라우저 전체 화면(Fullscreen API)으로 바뀌어 주소창·탭·작업 표시줄 없이 모니터 전체를 미리보기로 씁니다. F11을 따로 누를 필요가 없습니다.',
+      'Esc 한 번이면 전체 화면과 미리보기가 함께 닫히고, 미리보기 종료 버튼으로 닫아도 전체 화면이 풀립니다. 열기 전부터 전체 화면이었다면 닫아도 그대로 둡니다.',
+      '브라우저나 상위 화면(iframe에 allow="fullscreen" 없음 등)이 전체 화면을 막으면 미리보기는 그대로 열리고 도구 패널에 \'전체 화면\' 버튼이 보입니다. props·저장 데이터·API 변경은 없습니다.'],
+    components: ['PopupPreviewDialog'],
+    action: '호출부 수정은 필요 없습니다. 관리자 웹을 iframe 안에 띄우는 화면이라면 iframe에 allow="fullscreen"(또는 allowfullscreen)이 있어야 자동 전체 화면이 됩니다.',
+    tab: 'component',
+  },
+  {
     id: '2026-11-30-preview-fit-fill', date: '2026-11-30', category: 'CHANGED', status: 'DONE', doneDate: '2026-11-30',
     title: '화면 비율 확인: 가상 화면이 브라우저를 가로·세로 꽉 채우도록 확대·축소',
     body: ['실제 크기 미리보기의 화면 비율 확인 모드가 브라우저보다 작은 가상 화면도 확대해 브라우저를 채웁니다. 예: 2560×1440 모니터에서 1920×1080을 고르면 실제 1920×1080 모니터처럼 화면 전체를 차지합니다(브라우저 F11 전체 화면이면 모니터 전체).',

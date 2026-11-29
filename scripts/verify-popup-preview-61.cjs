@@ -299,6 +299,21 @@ const check = (ok, message) => { if (!ok) throw Error(message); checks++; if (pr
   await openPreview(); n = await notice();
   check(n.startsWith('레이아웃 확인'), '[61-23 UX-05] reopening starts in layout mode: ' + n);
   await escape();
+  // 2026-11-30 브라우저 전체 화면: 열 때 요청, 닫을 때 해제, 사용자가 전체 화면을 끄면 미리보기도 닫힘, 거부되면 '전체 화면' 버튼으로 재요청.
+  const fsState = () => run('JSON.stringify({requests: window.__fs.requests, exits: window.__fs.exits, on: !!document.fullscreenElement, button: !!document.querySelector("[data-testid=preview-fullscreen]")})').then(JSON.parse);
+  let fs0 = await fsState();
+  await openPreview(); let fs1 = await fsState();
+  check(fs1.requests === fs0.requests + 1 && fs1.on && !fs1.button, '[61-23 FS] opening the preview requests browser full screen once and hides the button: ' + JSON.stringify([fs0, fs1]));
+  await escape(); fs1 = await fsState();
+  check(!(await dialogOpen()) && !fs1.on && fs1.exits === fs0.exits + 1, '[61-23 FS] closing the preview leaves the full screen it entered: ' + JSON.stringify(fs1));
+  await openPreview(); await run('window.leaveFullScreen()'); await pause(300); fs1 = await fsState();
+  check(!(await dialogOpen()) && !fs1.on, '[61-23 FS] leaving browser full screen (Esc/F11) also closes the preview: ' + JSON.stringify(fs1));
+  await run('window.__fs.deny = true'); await openPreview(); await pause(200); fs0 = await fsState();
+  check(await dialogOpen() && !fs0.on && fs0.button, '[61-23 FS] a denied full-screen request keeps the preview open and shows the full-screen button: ' + JSON.stringify(fs0));
+  await run('window.__fs.deny = false; document.querySelector("[data-testid=preview-fullscreen]").click()'); await pause(300); fs1 = await fsState();
+  check(fs1.requests === fs0.requests + 1 && fs1.on && !fs1.button && await dialogOpen(), '[61-23 FS] the full-screen button requests it again: ' + JSON.stringify(fs1));
+  await escape();
+  check(!(await dialogOpen()) && !(await fsState()).on, '[61-23 FS] closing after the button leaves full screen');
   // 같은 FIXED 팝업이 해상도에 따라 화면 대비 크기가 달라지고, 작은 화면에서는 90% 상한으로 실제로 줄어든다.
   await render('TEXT', {width: 1300, height: 900, maximumWidth: 1600, maximumHeight: 1200}); await openPreview();
   const fixedOn = async key => { await chooseScreen(key); const v = await virtual();
