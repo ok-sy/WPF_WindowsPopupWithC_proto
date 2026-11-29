@@ -1,5 +1,17 @@
 # 변경 이력
 
+## 2026-11-30-01 — dev: 61-23_화면비율확인확대채움_수정
+
+- 이유: 2560×1440 모니터에서 기준 화면 1920×1080을 고르면 「화면 비율 확인」이 확대 없이 1:1(브라우저의 약 75%)로 그려져, 실제 1920×1080 모니터에서 팝업이 화면을 차지하는 비율을 그대로 보기 어려움. 작업 영역을 브라우저에 실제 크기로 그리는 것은 「레이아웃 확인」의 역할로 정리하고, 화면 비율 확인은 선택한 화면이 브라우저 전체를 차지하도록 변경(2026-11-28 "확대 없음" 결정 대체).
+- 변경:
+  - `popupPreviewDialogLayout.ts`: `previewFitScale`을 `min(브라우저 가로/화면 가로, 브라우저 세로/화면 세로)`로 변경(상한 1·사방 여백 16 제거). `PREVIEW_FIT_INSET` 삭제.
+  - `PopupPreviewDialog.tsx`: 안내 문구를 축척에 따라 "균일 확대 / 균일 축소"로 표시하고 모니터 전체로 보려면 F11 안내 추가. 주석 갱신.
+  - 하네스 `verify-popup-preview-61.cjs`: UX-01을 작은 화면 확대(1920×1080 브라우저에서 1366×768 → 141%로 채움)·같은 크기 1:1·합성 축척(1320×900 → 1080/900 확대)으로 교체, UX-02는 여백 없이 한 축이 브라우저와 같은지 확인.
+  - 가이드: 2026-11-30 공지 추가, 2026-11-28 공지·컴포넌트 설명·값 목록 문구 정정. 문서: TODO61-23 변경 기록, ACTIVE_TASKS, `POPUP_USER_OPTION_GUIDE.md`, `61_POPUP_LAYOUT_GUIDE.md`, `ADMIN_POPUP_PREVIEW_COMPONENTS.md`.
+- 주요 파일: `zero-rule-web/main/src/features/PopupcommonComponent/popupPreviewDialogLayout.ts`, `PopupPreviewDialog.tsx`, `guide/guideNotices.ts`, `guide/guideData.ts`, `scripts/verify-popup-preview-61.cjs`, 문서 5종.
+- 검증: `tsc --noEmit` 통과, eslint 오류 0. preview-61 344·guide-registry 657·guide-render 34 통과. 2560×1440 실제 모니터·F11 실화면 확인, 폐쇄망 확인은 미실행. WPF·서버·저장 데이터 변경 없음.
+- 상태: 원격 반영(main 푸시).
+
 ## 2026-11-29-01 — dev: 62-5·61-23_문서가이드정합_수정
 
 - 이유: TODO62-5(취소선)·TODO61-23(실제 크기 미리보기 표시 모드) 반영 후 문서·가이드 대조에서 누락 확인. 웹 미리보기 취소선 구조가 웹 인터페이스·정합성 문서에 없고, 11-28 취소선 공지가 이후 변경(글꼴 미지정 구간 근사값, WPF 보정)과 맞지 않으며, 관리자 사용 가이드에 「실제 크기로 보기」 설명이 없음. 기존 d211d03(재작성 후 5c7d662)에서 로컬 대조용 사내 글꼴 파일 3개(약 6.5MB)가 저장소에 함께 커밋됨. TODO 문서 커밋 4개는 접두사가 AGENTS 규칙(`dev:`)과 달랐음.
