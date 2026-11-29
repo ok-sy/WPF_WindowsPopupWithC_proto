@@ -57,6 +57,16 @@ export const NOTICE_STATUS_LABELS: Record<NoticeStatus, string> = {
 
 export const GUIDE_NOTICES: GuideNotice[] = [
   {
+    id: '2026-11-30-text-body-line-height', date: '2026-11-30', category: 'CHANGED', status: 'DONE', doneDate: '2026-11-30',
+    title: 'TEXT 본문 줄 간격을 실제 팝업(WPF)과 같게',
+    body: ['웹 미리보기와 WPF의 본문 줄바꿈·줄 간격을 Windows 배율 100~175%에서 측정했습니다. 줄바꿈 위치는 거의 같았고(42문단 중 41), 배율에 따라 달라지지 않았습니다. 차이가 큰 곳은 TEXT 본문 줄 간격이었습니다(WPF 24px, 미리보기 22.5px — 줄마다 1.5px씩 짧아짐).',
+      'TEXT 본문(일반·서식·하단 설명) 줄 높이를 WPF와 같은 본문 크기 × 1.6(기본 24px)으로 바꿨습니다. 큰 글자 구간이 있는 줄은 WPF처럼 그 글꼴의 기본 줄 높이까지 늘어납니다. 설문·퀴즈는 이미 같아 바꾸지 않았습니다.',
+      '남은 차이: 20px만 있는 문단은 줄마다 약 1.4px, 32px는 약 0.5px, Noto Sans KR은 약 1px 미리보기가 큽니다. 저장 데이터·WPF·props 변경은 없습니다.'],
+    components: ['PopupPreview', 'PopupRichBlocks'],
+    action: '호출부 수정은 필요 없습니다. PopupcommonComponent 폴더(PopupPreview.tsx·PopupRichBlocks.tsx·popupCommon.ts) 교체만 반영합니다.',
+    tab: 'component',
+  },
+  {
     id: '2026-11-30-preview-default-fit', date: '2026-11-30', category: 'CHANGED', status: 'DONE', doneDate: '2026-11-30',
     title: '실제 크기로 보기: 기본 표시 모드를 화면 비율 확인으로',
     body: ['실제 크기 미리보기를 열면 화면 비율 확인(선택한 해상도 화면이 전체 화면을 채움)으로 시작합니다. 토글 순서도 화면 비율 확인 → 레이아웃 확인으로 바꿨습니다.',

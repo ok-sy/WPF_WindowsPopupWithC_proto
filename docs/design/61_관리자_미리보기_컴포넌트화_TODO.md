@@ -469,4 +469,9 @@
 - 변경: `DEFAULT_PREVIEW_DISPLAY_MODE`를 `fit`으로, 토글 순서를 화면 비율 확인 → 레이아웃 확인으로(`PREVIEW_DISPLAY_MODE_LABEL` 키 순서). 닫으면 화면 비율 확인으로 복귀. 2026-11-28 결정(레이아웃 확인 기본)을 대체한다.
 - 하네스: 열 때 기본 모드·토글 순서 검사 추가, 1:1을 재는 기존 검사는 열고 나서 레이아웃 확인으로 전환해 실행, 재열기는 화면 비율 확인으로 시작하는지 확인.
 
+**2026-11-30 측정·수정 기록(TEXT 본문 줄 높이):**
+- 측정: `scripts/measure-text-wrap-61.cjs`(+`PopupParityCapture --lines`)로 일반·서식 본문, 서식 글꼴 6종·크기 4종, 설문을 창 너비 360~1000 × Windows 배율 100~175%에서 웹·WPF 줄 단위 비교. 배율별 결과 동일(차이는 해상도·배율과 무관). 줄바꿈 위치 42문단 중 41 일치(Noto Sans KR 한 글자 차이), 설문 일치. 큰 차이는 TEXT 본문 줄 간격(WPF 24 / 웹 22.5)과 큰 글자 구간(20px 26.6/30, 32px 42.6/48).
+- 수정(웹): `textBodyLineHeight` = round(크기 × 1.6)를 TEXT 본문 상자·서식 문단에 px로, 크기 지정 구간은 `line-height: normal`(WPF `MaxHeight`). 문단 높이 차 2px 초과 72 → 16건. 남은 차이(20px 줄당 +1.4, 32px +0.5, Noto +1)는 작아 미수정.
+- 결과: `docs/reviews/TODO61-23_text_wrap_measure/`. 하네스 preview-61에 줄 높이 검사 4건(기본·본문 20, 폐쇄망 body1 규칙 포함). 폐쇄망 글꼴(Youandi) 측정은 미실행.
+
 **2026-11-27 검증 기록:** Git main 88e2f11의 UI·스크롤·서식 코드 정적 대조 및 제공 사진 관찰만 수행. 해상도 표시 모드 구현, 신규 회귀 테스트 코드, 웹 빌드·WPF 실행·폐쇄망 실측은 미실행. Astra 도구는 현재 환경에서 사용할 수 없어 표시 모드와 브라우저 줌 혼합(devicePixelRatio) 및 Windows 고DPI 정합성은 구현 전 별도 재검토 필요.

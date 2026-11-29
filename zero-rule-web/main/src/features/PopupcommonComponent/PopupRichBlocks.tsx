@@ -28,6 +28,11 @@ interface Props {
    * 'div': TEXT 본문처럼 문단마다 본문 Typography(body1) 줄 높이를 쓰고 크기만 바깥에서 받는다.
    */
   paragraph?: 'span' | 'div';
+  /**
+   * 문단 줄 높이(px, 2026-11-30). 주면 WPF 서식 문단(LineHeight + LineStackingStrategy.MaxHeight)과 같이 줄 높이를 이 값으로 두고,
+   * 크기를 지정한 구간은 그 글꼴 기본 줄 높이(line-height: normal)까지 줄을 늘린다. 빈 문단도 이 높이를 차지한다. TEXT 본문만 쓴다.
+   */
+  lineHeight?: number;
 }
 
 /**
@@ -41,13 +46,14 @@ interface Props {
  *   바깥(일반 문자열 자리)의 값을 이어받는다.
  *   취소선(TODO62-5, 2026-11-28): 브라우저 line-through 대신 안쪽 span(data-rich-strike)에 WPF와 같은 글꼴 취소선 위치·두께로 그린다(richStrikeStyle).
  */
-export default function PopupRichBlocks({ blocks, trailing, id, paragraph = 'span' }: Props) {
+export default function PopupRichBlocks({ blocks, trailing, id, paragraph = 'span', lineHeight }: Props) {
   const inline = paragraph === 'span';
   return (
     <Box id={id} component={paragraph} sx={{ display: 'block' }}>
       {blocks.map((block, index) => (
         <Typography key={index} component={paragraph} sx={{
-          display: 'block', whiteSpace: 'pre-wrap', textAlign: block.alignment.toLowerCase(), minHeight: '1.5em',
+          display: 'block', whiteSpace: 'pre-wrap', textAlign: block.alignment.toLowerCase(),
+          ...(lineHeight ? { '&&': { lineHeight: `${lineHeight}px` }, minHeight: lineHeight } : { minHeight: '1.5em' }),
           pl: `${(block.indent ?? 0) * RICH_INDENT_STEP}px`, ...(inline ? { font: 'inherit', color: 'inherit' } : {}),
         }}>
           {block.runs.map((run, runIndex) => (
@@ -55,6 +61,7 @@ export default function PopupRichBlocks({ blocks, trailing, id, paragraph = 'spa
               fontWeight: run.bold ? 700 : undefined, fontStyle: run.italic ? 'italic' : undefined,
               textDecoration: run.underline ? 'underline' : undefined, color: run.color,
               fontSize: run.size ? `${run.size}px` : undefined, fontFamily: richFontCss(run.font),
+              ...(lineHeight && run.size ? { lineHeight: 'normal' } : {}),
             }}>{run.strikethrough
               ? <Box component="span" data-rich-strike="true" sx={richStrikeStyle(run.font)}>{run.text}</Box>
               : run.text}</Box>

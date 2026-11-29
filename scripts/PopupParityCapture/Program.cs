@@ -22,6 +22,7 @@ internal static class Program
     private static int Main(string[] args)
     {
         if (args.Length == 2 && args[0] == "--alerts") return AlertCapture.Run(args[1]);
+        if (args.Length == 4 && args[0] == "--lines") return LineCapture.Run(args[1], args[2], args[3]);
         if (args.Length < 2) { Console.Error.WriteLine("usage: PopupParityCapture <popups.json> <outDir> | --alerts <outDir>"); return 2; }
         var json = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
         var popups = JsonSerializer.Deserialize<List<PopupResponseDto>>(File.ReadAllText(args[0]), json)!;

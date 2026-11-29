@@ -46,6 +46,16 @@ export type PopupFontSizeKey = 'headerFontSize' | 'bodyFontSize' | 'footerFontSi
  *   questionTitle 16 · questionDescription 13 · option 12(선택지 = 설문 본문 14 - 2) · surveyBody 14(주관식)
  * - bodyFontSize·headerFontSize·footerFontSize가 있으면 그 값(설문은 SurveyPreview 매핑)이 우선한다.
  */
+/**
+ * POL-08-01 : 공통 렌더러
+ * ■ TEXT 본문 줄 높이(2026-11-30, TODO61-23 글꼴 렌더링 측정)
+ * - in : fontSize(number) TEXT 본문 크기(bodyFontSize, 기본 15)
+ * - out: number 줄 높이(px) = round(크기 × 1.6). 기본 15 → 24
+ * - WPF TextPopupView.ApplyBodyFontSize·BodyTextStyle(LineHeight 24)와 같은 규칙이다. 일반 본문·서식 본문·하단 설명에 쓴다.
+ *   측정(measure-text-wrap-61) 전 웹은 테마 body1 줄 높이(1.5 = 22.5)를 써서 줄마다 1.5px씩 짧았다.
+ */
+export const textBodyLineHeight = (fontSize: number) => Math.round(fontSize * 1.6);
+
 export const POPUP_DEFAULT_FONT_SIZES = {
   header: 17,
   footer: 14,

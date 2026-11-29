@@ -1,5 +1,23 @@
 # 변경 이력
 
+## 2026-11-30-04 — dev: 61-23_TEXT본문줄높이측정·WPF정합_수정
+
+- 이유: 같은 글꼴을 지정해도 미리보기와 실제 팝업(WPF)의 글자 배치가 달라 보여, 줄바꿈·줄 높이 차이를 Windows 배율별로 측정하고 차이가 큰 곳만 맞출 필요. 배율에 따라 차이가 달라지면 고쳐도 의미가 없으므로 배율 100~175%를 함께 측정.
+- 측정 도구:
+  - `scripts/PopupParityCapture/LineCapture.cs`(`--lines`): 실제 `PopupWindow`를 `SetRootDpi`로 배율을 주어 그리고, 본문 `TextBlock`마다 글자 위치(`GetCharacterRect`)로 줄을 나눠 줄 글자·위치·문단 높이·Run 정보를 기록.
+  - `scripts/measure-text-wrap-61.cjs`: 같은 데이터를 웹 `PopupPreview`(headless Edge, `deviceScaleFactor`)에 그려 Range로 줄을 나누고 WPF와 문단별 대조(줄 수·첫 차이 줄·높이·줄 간격·위치). 판정 없이 report.md·report.json 생성.
+- 결과(수정 전): 배율 100~175% 결과 동일. 줄바꿈 42문단 중 41 일치(Noto Sans KR 한 글자), 설문 일치. TEXT 본문 줄 간격 WPF 24 / 웹 22.5(줄마다 1.5px), 큰 글자 구간 20px 26.6/30·32px 42.6/48·24px 31.9/36. 측정 중 데이터의 글자 크기 22는 편집기 선택지(`RICH_SIZES`)에 없어 웹이 무시함을 확인하고 24로 교체(렌더링 차이 아님).
+- 변경(웹):
+  - `popupCommon.ts`: `textBodyLineHeight(size)` = round(size × 1.6)(WPF `TextPopupView.ApplyBodyFontSize`).
+  - `PopupPreview.tsx`: TEXT 본문 상자 줄 높이를 이 값(px)으로, 하위 Typography는 상속. 서식 본문에 `lineHeight` 전달.
+  - `PopupRichBlocks.tsx`: `lineHeight` prop — 문단 줄 높이·빈 문단 높이를 그 값으로, 크기 지정 구간은 `line-height: normal`(WPF `LineStackingStrategy.MaxHeight`). 설문·퀴즈 호출부는 그대로.
+- 결과(수정 후): 문단 높이 차 2px 초과 168건 중 72 → 16건. 남은 차이 20px 문단 줄당 +1.4px, 32px +0.5px, Noto Sans KR +1px(작아 미수정).
+- 하네스: `verify-popup-preview-61.cjs` TEXT 본문 줄 높이 검사 4건(기본 24·본문 20 → 32, 폐쇄망 body1 12px 규칙 포함, 큰 글자 구간 줄 확장).
+- 문서: `docs/reviews/TODO61-23_text_wrap_measure/`(README·전후 보고서), `POPUP_PREVIEW_WPF_PARITY.md`, `ADMIN_POPUP_PREVIEW_COMPONENTS.md`, TODO61-23, ACTIVE_TASKS, 가이드 공지.
+- 주요 파일: `zero-rule-web/main/src/features/PopupcommonComponent/popupCommon.ts`, `PopupPreview.tsx`, `PopupRichBlocks.tsx`, `guide/guideNotices.ts`, `scripts/measure-text-wrap-61.cjs`, `scripts/PopupParityCapture/LineCapture.cs`, `scripts/PopupParityCapture/Program.cs`, `scripts/verify-popup-preview-61.cjs`.
+- 검증: `tsc --noEmit` 통과, eslint 오류 0. preview-61 449·popup-parity 149·rich-text-49 116·image-preview 49·common-sample-69 81·completion-ux-43 86·survey-rich-text-55 81·strike-62 343·guide-render 34·guide-registry 670 통과. 폐쇄망 글꼴(Youandi)·실화면 미실행. WPF 제품 코드·서버·저장 데이터 변경 없음.
+- 상태: 원격 반영(main 푸시).
+
 ## 2026-11-30-03 — dev: 61-23_기본표시모드화면비율확인_수정
 
 - 이유: 실제 크기 미리보기를 열면 전체 화면(2026-11-30-02)이 되므로, 선택한 해상도 화면이 모니터를 채우는 화면 비율 확인을 첫 화면으로 쓰고 1:1 레이아웃 확인은 필요할 때 전환하도록 정리(2026-11-28 레이아웃 확인 기본 결정 대체).

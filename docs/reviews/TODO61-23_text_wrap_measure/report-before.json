@@ -1,0 +1,4098 @@
+[
+  {
+    "popup": "PLAIN-360",
+    "scale": 1,
+    "block": 0,
+    "sample": "[안내] 2026년 12월 정기 ",
+    "wpfLines": 8,
+    "webLines": 8,
+    "firstDiffLine": -1,
+    "wpfHeight": 192,
+    "webHeight": 180,
+    "heightDiff": -12,
+    "wpfPitch": 24,
+    "webPitch": 22.5,
+    "topDiff": 0,
+    "wpfBreaks": [
+      "[안내] 2026년 12월 정기 보안 점검이 ",
+      "진행됩니다. 점검 시간(12/15 ",
+      "22:00~24:00)에는 사내 포털과 메일",
+      "(mail.example.co.kr) 접속이 일시 중단",
+      "될 수 있으니 업무에 참고하시기 바랍",
+      "니다. 문의: 정보보안팀 내선 1234, ",
+      "Security-Operations-",
+      "Center@example.co.kr"
+    ],
+    "webBreaks": [
+      "[안내] 2026년 12월 정기 보안 점검이 ",
+      "진행됩니다. 점검 시간(12/15 ",
+      "22:00~24:00)에는 사내 포털과 메일",
+      "(mail.example.co.kr) 접속이 일시 중단",
+      "될 수 있으니 업무에 참고하시기 바랍",
+      "니다. 문의: 정보보안팀 내선 1234, ",
+      "Security-Operations-",
+      "Center@example.co.kr"
+    ]
+  },
+  {
+    "popup": "RICH-360",
+    "scale": 1,
+    "block": 0,
+    "sample": "[안내] 2026년 12월 정기 ",
+    "wpfLines": 8,
+    "webLines": 8,
+    "firstDiffLine": -1,
+    "wpfHeight": 192,
+    "webHeight": 180,
+    "heightDiff": -12,
+    "wpfPitch": 24,
+    "webPitch": 22.5,
+    "topDiff": 0,
+    "wpfBreaks": [
+      "[안내] 2026년 12월 정기 보안 점검이 ",
+      "진행됩니다. 점검 시간(12/15 ",
+      "22:00~24:00)에는 사내 포털과 메일",
+      "(mail.example.co.kr) 접속이 일시 중단",
+      "될 수 있으니 업무에 참고하시기 바랍",
+      "니다. 문의: 정보보안팀 내선 1234, ",
+      "Security-Operations-",
+      "Center@example.co.kr"
+    ],
+    "webBreaks": [
+      "[안내] 2026년 12월 정기 보안 점검이 ",
+      "진행됩니다. 점검 시간(12/15 ",
+      "22:00~24:00)에는 사내 포털과 메일",
+      "(mail.example.co.kr) 접속이 일시 중단",
+      "될 수 있으니 업무에 참고하시기 바랍",
+      "니다. 문의: 정보보안팀 내선 1234, ",
+      "Security-Operations-",
+      "Center@example.co.kr"
+    ]
+  },
+  {
+    "popup": "PLAIN-560",
+    "scale": 1,
+    "block": 0,
+    "sample": "[안내] 2026년 12월 정기 ",
+    "wpfLines": 4,
+    "webLines": 4,
+    "firstDiffLine": -1,
+    "wpfHeight": 96,
+    "webHeight": 90,
+    "heightDiff": -6,
+    "wpfPitch": 24,
+    "webPitch": 22.5,
+    "topDiff": 0,
+    "wpfBreaks": [
+      "[안내] 2026년 12월 정기 보안 점검이 진행됩니다. 점검 시간(12/15 ",
+      "22:00~24:00)에는 사내 포털과 메일(mail.example.co.kr) 접속이 일",
+      "시 중단될 수 있으니 업무에 참고하시기 바랍니다. 문의: 정보보안팀 ",
+      "내선 1234, Security-Operations-Center@example.co.kr"
+    ],
+    "webBreaks": [
+      "[안내] 2026년 12월 정기 보안 점검이 진행됩니다. 점검 시간(12/15 ",
+      "22:00~24:00)에는 사내 포털과 메일(mail.example.co.kr) 접속이 일",
+      "시 중단될 수 있으니 업무에 참고하시기 바랍니다. 문의: 정보보안팀 ",
+      "내선 1234, Security-Operations-Center@example.co.kr"
+    ]
+  },
+  {
+    "popup": "RICH-560",
+    "scale": 1,
+    "block": 0,
+    "sample": "[안내] 2026년 12월 정기 ",
+    "wpfLines": 4,
+    "webLines": 4,
+    "firstDiffLine": -1,
+    "wpfHeight": 96,
+    "webHeight": 90,
+    "heightDiff": -6,
+    "wpfPitch": 24,
+    "webPitch": 22.5,
+    "topDiff": 0,
+    "wpfBreaks": [
+      "[안내] 2026년 12월 정기 보안 점검이 진행됩니다. 점검 시간(12/15 ",
+      "22:00~24:00)에는 사내 포털과 메일(mail.example.co.kr) 접속이 일",
+      "시 중단될 수 있으니 업무에 참고하시기 바랍니다. 문의: 정보보안팀 ",
+      "내선 1234, Security-Operations-Center@example.co.kr"
+    ],
+    "webBreaks": [
+      "[안내] 2026년 12월 정기 보안 점검이 진행됩니다. 점검 시간(12/15 ",
+      "22:00~24:00)에는 사내 포털과 메일(mail.example.co.kr) 접속이 일",
+      "시 중단될 수 있으니 업무에 참고하시기 바랍니다. 문의: 정보보안팀 ",
+      "내선 1234, Security-Operations-Center@example.co.kr"
+    ]
+  },
+  {
+    "popup": "PLAIN-720",
+    "scale": 1,
+    "block": 0,
+    "sample": "[안내] 2026년 12월 정기 ",
+    "wpfLines": 3,
+    "webLines": 3,
+    "firstDiffLine": -1,
+    "wpfHeight": 72,
+    "webHeight": 67.5,
+    "heightDiff": -4.5,
+    "wpfPitch": 24,
+    "webPitch": 22.5,
+    "topDiff": 0,
+    "wpfBreaks": [
+      "[안내] 2026년 12월 정기 보안 점검이 진행됩니다. 점검 시간(12/15 22:00~24:00)에는 사내 ",
+      "포털과 메일(mail.example.co.kr) 접속이 일시 중단될 수 있으니 업무에 참고하시기 바랍니",
+      "다. 문의: 정보보안팀 내선 1234, Security-Operations-Center@example.co.kr"
+    ],
+    "webBreaks": [
+      "[안내] 2026년 12월 정기 보안 점검이 진행됩니다. 점검 시간(12/15 22:00~24:00)에는 사내 ",
+      "포털과 메일(mail.example.co.kr) 접속이 일시 중단될 수 있으니 업무에 참고하시기 바랍니",
+      "다. 문의: 정보보안팀 내선 1234, Security-Operations-Center@example.co.kr"
+    ]
+  },
+  {
+    "popup": "RICH-720",
+    "scale": 1,
+    "block": 0,
+    "sample": "[안내] 2026년 12월 정기 ",
+    "wpfLines": 3,
+    "webLines": 3,
+    "firstDiffLine": -1,
+    "wpfHeight": 72,
+    "webHeight": 67.5,
+    "heightDiff": -4.5,
+    "wpfPitch": 24,
+    "webPitch": 22.5,
+    "topDiff": 0,
+    "wpfBreaks": [
+      "[안내] 2026년 12월 정기 보안 점검이 진행됩니다. 점검 시간(12/15 22:00~24:00)에는 사내 ",
+      "포털과 메일(mail.example.co.kr) 접속이 일시 중단될 수 있으니 업무에 참고하시기 바랍니",
+      "다. 문의: 정보보안팀 내선 1234, Security-Operations-Center@example.co.kr"
+    ],
+    "webBreaks": [
+      "[안내] 2026년 12월 정기 보안 점검이 진행됩니다. 점검 시간(12/15 22:00~24:00)에는 사내 ",
+      "포털과 메일(mail.example.co.kr) 접속이 일시 중단될 수 있으니 업무에 참고하시기 바랍니",
+      "다. 문의: 정보보안팀 내선 1234, Security-Operations-Center@example.co.kr"
+    ]
+  },
+  {
+    "popup": "PLAIN-1000",
+    "scale": 1,
+    "block": 0,
+    "sample": "[안내] 2026년 12월 정기 ",
+    "wpfLines": 2,
+    "webLines": 2,
+    "firstDiffLine": -1,
+    "wpfHeight": 48,
+    "webHeight": 45,
+    "heightDiff": -3,
+    "wpfPitch": 24,
+    "webPitch": 22.5,
+    "topDiff": 0,
+    "wpfBreaks": [
+      "[안내] 2026년 12월 정기 보안 점검이 진행됩니다. 점검 시간(12/15 22:00~24:00)에는 사내 포털과 메일(mail.example.co.kr) 접속이 일",
+      "시 중단될 수 있으니 업무에 참고하시기 바랍니다. 문의: 정보보안팀 내선 1234, Security-Operations-Center@example.co.kr"
+    ],
+    "webBreaks": [
+      "[안내] 2026년 12월 정기 보안 점검이 진행됩니다. 점검 시간(12/15 22:00~24:00)에는 사내 포털과 메일(mail.example.co.kr) 접속이 일",
+      "시 중단될 수 있으니 업무에 참고하시기 바랍니다. 문의: 정보보안팀 내선 1234, Security-Operations-Center@example.co.kr"
+    ]
+  },
+  {
+    "popup": "RICH-1000",
+    "scale": 1,
+    "block": 0,
+    "sample": "[안내] 2026년 12월 정기 ",
+    "wpfLines": 2,
+    "webLines": 2,
+    "firstDiffLine": -1,
+    "wpfHeight": 48,
+    "webHeight": 45,
+    "heightDiff": -3,
+    "wpfPitch": 24,
+    "webPitch": 22.5,
+    "topDiff": 0,
+    "wpfBreaks": [
+      "[안내] 2026년 12월 정기 보안 점검이 진행됩니다. 점검 시간(12/15 22:00~24:00)에는 사내 포털과 메일(mail.example.co.kr) 접속이 일",
+      "시 중단될 수 있으니 업무에 참고하시기 바랍니다. 문의: 정보보안팀 내선 1234, Security-Operations-Center@example.co.kr"
+    ],
+    "webBreaks": [
+      "[안내] 2026년 12월 정기 보안 점검이 진행됩니다. 점검 시간(12/15 22:00~24:00)에는 사내 포털과 메일(mail.example.co.kr) 접속이 일",
+      "시 중단될 수 있으니 업무에 참고하시기 바랍니다. 문의: 정보보안팀 내선 1234, Security-Operations-Center@example.co.kr"
+    ]
+  },
+  {
+    "popup": "FONTS-560",
+    "scale": 1,
+    "block": 0,
+    "sample": "점검 시간에는 사내 포털과 메일 ",
+    "wpfLines": 2,
+    "webLines": 2,
+    "firstDiffLine": -1,
+    "wpfHeight": 48,
+    "webHeight": 48,
+    "heightDiff": 0,
+    "wpfPitch": 24,
+    "webPitch": 24,
+    "topDiff": 0,
+    "wpfBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 ",
+      "업무에 참고하시기 바랍니다. VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 ",
+      "업무에 참고하시기 바랍니다. VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "FONTS-560",
+    "scale": 1,
+    "block": 1,
+    "sample": "점검 시간에는 사내 포털과 메일 ",
+    "wpfLines": 2,
+    "webLines": 2,
+    "firstDiffLine": -1,
+    "wpfHeight": 48,
+    "webHeight": 48,
+    "heightDiff": 0,
+    "wpfPitch": 24,
+    "webPitch": 24,
+    "topDiff": 0,
+    "wpfBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 ",
+      "업무에 참고하시기 바랍니다. VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 ",
+      "업무에 참고하시기 바랍니다. VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "FONTS-560",
+    "scale": 1,
+    "block": 2,
+    "sample": "점검 시간에는 사내 포털과 메일 ",
+    "wpfLines": 2,
+    "webLines": 2,
+    "firstDiffLine": -1,
+    "wpfHeight": 48,
+    "webHeight": 48,
+    "heightDiff": 0,
+    "wpfPitch": 24,
+    "webPitch": 24,
+    "topDiff": 0,
+    "wpfBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 ",
+      "업무에 참고하시기 바랍니다. VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 ",
+      "업무에 참고하시기 바랍니다. VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "FONTS-560",
+    "scale": 1,
+    "block": 3,
+    "sample": "점검 시간에는 사내 포털과 메일 ",
+    "wpfLines": 2,
+    "webLines": 2,
+    "firstDiffLine": -1,
+    "wpfHeight": 48,
+    "webHeight": 48,
+    "heightDiff": 0,
+    "wpfPitch": 24,
+    "webPitch": 24,
+    "topDiff": 0,
+    "wpfBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 ",
+      "업무에 참고하시기 바랍니다. VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 ",
+      "업무에 참고하시기 바랍니다. VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "FONTS-560",
+    "scale": 1,
+    "block": 4,
+    "sample": "점검 시간에는 사내 포털과 메일 ",
+    "wpfLines": 2,
+    "webLines": 2,
+    "firstDiffLine": -1,
+    "wpfHeight": 48,
+    "webHeight": 48,
+    "heightDiff": 0,
+    "wpfPitch": 24,
+    "webPitch": 24,
+    "topDiff": 0,
+    "wpfBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 ",
+      "업무에 참고하시기 바랍니다. VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 ",
+      "업무에 참고하시기 바랍니다. VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "FONTS-560",
+    "scale": 1,
+    "block": 5,
+    "sample": "점검 시간에는 사내 포털과 메일 ",
+    "wpfLines": 2,
+    "webLines": 2,
+    "firstDiffLine": 0,
+    "wpfHeight": 48,
+    "webHeight": 49,
+    "heightDiff": 1,
+    "wpfPitch": 24,
+    "webPitch": 24.5,
+    "topDiff": 0,
+    "wpfBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 ",
+      "참고하시기 바랍니다. VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무",
+      "에 참고하시기 바랍니다. VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "SIZES-560",
+    "scale": 1,
+    "block": 0,
+    "sample": "점검 시간에는 사내 포털과 메일 ",
+    "wpfLines": 2,
+    "webLines": 2,
+    "firstDiffLine": -1,
+    "wpfHeight": 48,
+    "webHeight": 45,
+    "heightDiff": -3,
+    "wpfPitch": 24,
+    "webPitch": 22.5,
+    "topDiff": 0,
+    "wpfBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 참고하시기 ",
+      "바랍니다. VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 참고하시기 ",
+      "바랍니다. VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "SIZES-560",
+    "scale": 1,
+    "block": 1,
+    "sample": "점검 시간에는 사내 포털과 메일 ",
+    "wpfLines": 3,
+    "webLines": 3,
+    "firstDiffLine": -1,
+    "wpfHeight": 79.8,
+    "webHeight": 90,
+    "heightDiff": 10.2,
+    "wpfPitch": 26.599999999999994,
+    "webPitch": 30,
+    "topDiff": -3,
+    "wpfBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단",
+      "될 수 있으니 업무에 참고하시기 바랍니다. ",
+      "VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단",
+      "될 수 있으니 업무에 참고하시기 바랍니다. ",
+      "VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "SIZES-560",
+    "scale": 1,
+    "block": 2,
+    "sample": "점검 시간에는 사내 포털과 메일 ",
+    "wpfLines": 2,
+    "webLines": 2,
+    "firstDiffLine": -1,
+    "wpfHeight": 48,
+    "webHeight": 48,
+    "heightDiff": 0,
+    "wpfPitch": 24,
+    "webPitch": 24,
+    "topDiff": 7.2,
+    "wpfBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 ",
+      "업무에 참고하시기 바랍니다. VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 ",
+      "업무에 참고하시기 바랍니다. VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "SIZES-560",
+    "scale": 1,
+    "block": 3,
+    "sample": "점검 시간에는 사내 포털과 메일 ",
+    "wpfLines": 4,
+    "webLines": 4,
+    "firstDiffLine": -1,
+    "wpfHeight": 170.25,
+    "webHeight": 192,
+    "heightDiff": 21.75,
+    "wpfPitch": 42.56333333333333,
+    "webPitch": 48,
+    "topDiff": 7.2,
+    "wpfBreaks": [
+      "점검 시간에는 사내 포털과 메",
+      "일 접속이 일시 중단될 수 있으",
+      "니 업무에 참고하시기 바랍니",
+      "다. VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "점검 시간에는 사내 포털과 메",
+      "일 접속이 일시 중단될 수 있으",
+      "니 업무에 참고하시기 바랍니",
+      "다. VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "SIZES-560",
+    "scale": 1,
+    "block": 4,
+    "sample": "가운데 정렬 섞인 크기 점검 시간",
+    "wpfLines": 4,
+    "webLines": 4,
+    "firstDiffLine": -1,
+    "wpfHeight": 127.69,
+    "webHeight": 144,
+    "heightDiff": 16.31,
+    "wpfPitch": 28.293333333333333,
+    "webPitch": 36,
+    "topDiff": 28.95,
+    "wpfBreaks": [
+      "가운데 정렬 섞인 크기 점검 시간에는 사내 포털과 ",
+      "메일 접속이 일시 중단될 수 있으니 업무",
+      "에 참고하시기 바랍니다. ",
+      "VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "가운데 정렬 섞인 크기 점검 시간에는 사내 포털과 ",
+      "메일 접속이 일시 중단될 수 있으니 업무",
+      "에 참고하시기 바랍니다. ",
+      "VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "SURVEY-560",
+    "scale": 1,
+    "block": 0,
+    "sample": "교육 만족도 조사",
+    "wpfLines": 1,
+    "webLines": 1,
+    "firstDiffLine": -1,
+    "wpfHeight": 33.25,
+    "webHeight": 37.34,
+    "heightDiff": 4.09,
+    "wpfPitch": null,
+    "webPitch": null,
+    "topDiff": -4,
+    "wpfBreaks": [
+      "교육 만족도 조사"
+    ],
+    "webBreaks": [
+      "교육 만족도 조사"
+    ]
+  },
+  {
+    "popup": "SURVEY-560",
+    "scale": 1,
+    "block": 1,
+    "sample": "점검 시간에는 사내 포털과 메일 ",
+    "wpfLines": 2,
+    "webLines": 2,
+    "firstDiffLine": -1,
+    "wpfHeight": 44,
+    "webHeight": 44,
+    "heightDiff": 0,
+    "wpfPitch": 22,
+    "webPitch": 22,
+    "topDiff": 0.09,
+    "wpfBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 ",
+      "참고하시기 바랍니다. VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 ",
+      "참고하시기 바랍니다. VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "SURVEY-560",
+    "scale": 1,
+    "block": 2,
+    "sample": "[안내] 2026년 12월 정기 ",
+    "wpfLines": 5,
+    "webLines": 5,
+    "firstDiffLine": -1,
+    "wpfHeight": 120,
+    "webHeight": 121,
+    "heightDiff": 1,
+    "wpfPitch": 24,
+    "webPitch": 23.999999999999993,
+    "topDiff": 0.09,
+    "wpfBreaks": [
+      "[안내] 2026년 12월 정기 보안 점검이 진행됩니다. 점검 시간",
+      "(12/15 22:00~24:00)에는 사내 포털과 메일",
+      "(mail.example.co.kr) 접속이 일시 중단될 수 있으니 업무에 참",
+      "고하시기 바랍니다. 문의: 정보보안팀 내선 1234, Security-",
+      "Operations-Center@example.co.kr *   하나 선택"
+    ],
+    "webBreaks": [
+      "[안내] 2026년 12월 정기 보안 점검이 진행됩니다. 점검 시간",
+      "(12/15 22:00~24:00)에는 사내 포털과 메일",
+      "(mail.example.co.kr) 접속이 일시 중단될 수 있으니 업무에 참",
+      "고하시기 바랍니다. 문의: 정보보안팀 내선 1234, Security-",
+      "Operations-Center@example.co.kr *하나 선택"
+    ]
+  },
+  {
+    "popup": "SURVEY-560",
+    "scale": 1,
+    "block": 3,
+    "sample": "매우 그렇다",
+    "wpfLines": 1,
+    "webLines": 1,
+    "firstDiffLine": -1,
+    "wpfHeight": 18,
+    "webHeight": 18,
+    "heightDiff": 0,
+    "wpfPitch": null,
+    "webPitch": null,
+    "topDiff": 1.09,
+    "wpfBreaks": [
+      "매우 그렇다"
+    ],
+    "webBreaks": [
+      "매우 그렇다"
+    ]
+  },
+  {
+    "popup": "SURVEY-560",
+    "scale": 1,
+    "block": 4,
+    "sample": "점검 시간에는 사내 포털과 메일 ",
+    "wpfLines": 2,
+    "webLines": 2,
+    "firstDiffLine": -1,
+    "wpfHeight": 36,
+    "webHeight": 36,
+    "heightDiff": 0,
+    "wpfPitch": 18,
+    "webPitch": 18,
+    "topDiff": 1.09,
+    "wpfBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 ",
+      "참고하시기 바랍니다. VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 ",
+      "참고하시기 바랍니다. VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "SURVEY-560",
+    "scale": 1,
+    "block": 5,
+    "sample": "[안내] 2026년 12월 정기 ",
+    "wpfLines": 4,
+    "webLines": 4,
+    "firstDiffLine": -1,
+    "wpfHeight": 72,
+    "webHeight": 72,
+    "heightDiff": 0,
+    "wpfPitch": 18,
+    "webPitch": 18,
+    "topDiff": 1.09,
+    "wpfBreaks": [
+      "[안내] 2026년 12월 정기 보안 점검이 진행됩니다. 점검 시간(12/15 ",
+      "22:00~24:00)에는 사내 포털과 메일(mail.example.co.kr) 접속이 일시 중단",
+      "될 수 있으니 업무에 참고하시기 바랍니다. 문의: 정보보안팀 내선 1234, ",
+      "Security-Operations-Center@example.co.kr"
+    ],
+    "webBreaks": [
+      "[안내] 2026년 12월 정기 보안 점검이 진행됩니다. 점검 시간(12/15 ",
+      "22:00~24:00)에는 사내 포털과 메일(mail.example.co.kr) 접속이 일시 중단",
+      "될 수 있으니 업무에 참고하시기 바랍니다. 문의: 정보보안팀 내선 1234, ",
+      "Security-Operations-Center@example.co.kr"
+    ]
+  },
+  {
+    "popup": "FONTS-720",
+    "scale": 1,
+    "block": 0,
+    "sample": "점검 시간에는 사내 포털과 메일 ",
+    "wpfLines": 2,
+    "webLines": 2,
+    "firstDiffLine": -1,
+    "wpfHeight": 48,
+    "webHeight": 48,
+    "heightDiff": 0,
+    "wpfPitch": 24,
+    "webPitch": 24,
+    "topDiff": 0,
+    "wpfBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 참고하시기 바",
+      "랍니다. VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 참고하시기 바",
+      "랍니다. VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "FONTS-720",
+    "scale": 1,
+    "block": 1,
+    "sample": "점검 시간에는 사내 포털과 메일 ",
+    "wpfLines": 2,
+    "webLines": 2,
+    "firstDiffLine": -1,
+    "wpfHeight": 48,
+    "webHeight": 48,
+    "heightDiff": 0,
+    "wpfPitch": 24,
+    "webPitch": 24,
+    "topDiff": 0,
+    "wpfBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 참고하시기 바",
+      "랍니다. VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 참고하시기 바",
+      "랍니다. VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "FONTS-720",
+    "scale": 1,
+    "block": 2,
+    "sample": "점검 시간에는 사내 포털과 메일 ",
+    "wpfLines": 2,
+    "webLines": 2,
+    "firstDiffLine": -1,
+    "wpfHeight": 48,
+    "webHeight": 48,
+    "heightDiff": 0,
+    "wpfPitch": 24,
+    "webPitch": 24,
+    "topDiff": 0,
+    "wpfBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 참고하시기 바",
+      "랍니다. VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 참고하시기 바",
+      "랍니다. VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "FONTS-720",
+    "scale": 1,
+    "block": 3,
+    "sample": "점검 시간에는 사내 포털과 메일 ",
+    "wpfLines": 2,
+    "webLines": 2,
+    "firstDiffLine": -1,
+    "wpfHeight": 48,
+    "webHeight": 48,
+    "heightDiff": 0,
+    "wpfPitch": 24,
+    "webPitch": 24,
+    "topDiff": 0,
+    "wpfBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 참고하시기 바",
+      "랍니다. VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 참고하시기 바",
+      "랍니다. VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "FONTS-720",
+    "scale": 1,
+    "block": 4,
+    "sample": "점검 시간에는 사내 포털과 메일 ",
+    "wpfLines": 2,
+    "webLines": 2,
+    "firstDiffLine": -1,
+    "wpfHeight": 48,
+    "webHeight": 48,
+    "heightDiff": 0,
+    "wpfPitch": 24,
+    "webPitch": 24,
+    "topDiff": 0,
+    "wpfBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 참고하시기 바",
+      "랍니다. VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 참고하시기 바",
+      "랍니다. VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "FONTS-720",
+    "scale": 1,
+    "block": 5,
+    "sample": "점검 시간에는 사내 포털과 메일 ",
+    "wpfLines": 2,
+    "webLines": 2,
+    "firstDiffLine": -1,
+    "wpfHeight": 48,
+    "webHeight": 49,
+    "heightDiff": 1,
+    "wpfPitch": 24,
+    "webPitch": 24.5,
+    "topDiff": 0,
+    "wpfBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 참고하시기 바랍니다. ",
+      "VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 참고하시기 바랍니다. ",
+      "VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "SIZES-720",
+    "scale": 1,
+    "block": 0,
+    "sample": "점검 시간에는 사내 포털과 메일 ",
+    "wpfLines": 2,
+    "webLines": 2,
+    "firstDiffLine": -1,
+    "wpfHeight": 48,
+    "webHeight": 45,
+    "heightDiff": -3,
+    "wpfPitch": 24,
+    "webPitch": 22.5,
+    "topDiff": 0,
+    "wpfBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 참고하시기 바랍니다. VPN·Outlook·Teams ",
+      "포함."
+    ],
+    "webBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 참고하시기 바랍니다. VPN·Outlook·Teams ",
+      "포함."
+    ]
+  },
+  {
+    "popup": "SIZES-720",
+    "scale": 1,
+    "block": 1,
+    "sample": "점검 시간에는 사내 포털과 메일 ",
+    "wpfLines": 2,
+    "webLines": 2,
+    "firstDiffLine": -1,
+    "wpfHeight": 53.2,
+    "webHeight": 60,
+    "heightDiff": 6.8,
+    "wpfPitch": 26.599999999999994,
+    "webPitch": 30,
+    "topDiff": -3,
+    "wpfBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무",
+      "에 참고하시기 바랍니다. VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무",
+      "에 참고하시기 바랍니다. VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "SIZES-720",
+    "scale": 1,
+    "block": 2,
+    "sample": "점검 시간에는 사내 포털과 메일 ",
+    "wpfLines": 2,
+    "webLines": 2,
+    "firstDiffLine": -1,
+    "wpfHeight": 48,
+    "webHeight": 48,
+    "heightDiff": 0,
+    "wpfPitch": 24,
+    "webPitch": 24,
+    "topDiff": 3.8,
+    "wpfBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 참고하시기 바",
+      "랍니다. VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 참고하시기 바",
+      "랍니다. VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "SIZES-720",
+    "scale": 1,
+    "block": 3,
+    "sample": "점검 시간에는 사내 포털과 메일 ",
+    "wpfLines": 3,
+    "webLines": 3,
+    "firstDiffLine": -1,
+    "wpfHeight": 127.69,
+    "webHeight": 144,
+    "heightDiff": 16.31,
+    "wpfPitch": 42.565,
+    "webPitch": 48,
+    "topDiff": 3.8,
+    "wpfBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일",
+      "시 중단될 수 있으니 업무에 참고하시기 바",
+      "랍니다. VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일",
+      "시 중단될 수 있으니 업무에 참고하시기 바",
+      "랍니다. VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "SIZES-720",
+    "scale": 1,
+    "block": 4,
+    "sample": "가운데 정렬 섞인 크기 점검 시간",
+    "wpfLines": 3,
+    "webLines": 3,
+    "firstDiffLine": -1,
+    "wpfHeight": 95.77,
+    "webHeight": 108,
+    "heightDiff": 12.23,
+    "wpfPitch": 26.485000000000014,
+    "webPitch": 36,
+    "topDiff": 20.11,
+    "wpfBreaks": [
+      "가운데 정렬 섞인 크기 점검 시간에는 사내 포털과 메일 접속이 일",
+      "시 중단될 수 있으니 업무에 참고하시기 바랍니다. ",
+      "VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "가운데 정렬 섞인 크기 점검 시간에는 사내 포털과 메일 접속이 일",
+      "시 중단될 수 있으니 업무에 참고하시기 바랍니다. ",
+      "VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "SURVEY-720",
+    "scale": 1,
+    "block": 0,
+    "sample": "교육 만족도 조사",
+    "wpfLines": 1,
+    "webLines": 1,
+    "firstDiffLine": -1,
+    "wpfHeight": 33.25,
+    "webHeight": 37.34,
+    "heightDiff": 4.09,
+    "wpfPitch": null,
+    "webPitch": null,
+    "topDiff": -4,
+    "wpfBreaks": [
+      "교육 만족도 조사"
+    ],
+    "webBreaks": [
+      "교육 만족도 조사"
+    ]
+  },
+  {
+    "popup": "SURVEY-720",
+    "scale": 1,
+    "block": 1,
+    "sample": "점검 시간에는 사내 포털과 메일 ",
+    "wpfLines": 2,
+    "webLines": 2,
+    "firstDiffLine": -1,
+    "wpfHeight": 44,
+    "webHeight": 44,
+    "heightDiff": 0,
+    "wpfPitch": 22,
+    "webPitch": 22,
+    "topDiff": 0.09,
+    "wpfBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 참고하시기 바랍니다. ",
+      "VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 참고하시기 바랍니다. ",
+      "VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "SURVEY-720",
+    "scale": 1,
+    "block": 2,
+    "sample": "[안내] 2026년 12월 정기 ",
+    "wpfLines": 4,
+    "webLines": 4,
+    "firstDiffLine": -1,
+    "wpfHeight": 96,
+    "webHeight": 97,
+    "heightDiff": 1,
+    "wpfPitch": 24,
+    "webPitch": 23.99999999999999,
+    "topDiff": 0.09,
+    "wpfBreaks": [
+      "[안내] 2026년 12월 정기 보안 점검이 진행됩니다. 점검 시간(12/15 22:00~24:00)에",
+      "는 사내 포털과 메일(mail.example.co.kr) 접속이 일시 중단될 수 있으니 업무에 참고",
+      "하시기 바랍니다. 문의: 정보보안팀 내선 1234, Security-Operations-",
+      "Center@example.co.kr *   하나 선택"
+    ],
+    "webBreaks": [
+      "[안내] 2026년 12월 정기 보안 점검이 진행됩니다. 점검 시간(12/15 22:00~24:00)에",
+      "는 사내 포털과 메일(mail.example.co.kr) 접속이 일시 중단될 수 있으니 업무에 참고",
+      "하시기 바랍니다. 문의: 정보보안팀 내선 1234, Security-Operations-",
+      "Center@example.co.kr *하나 선택"
+    ]
+  },
+  {
+    "popup": "SURVEY-720",
+    "scale": 1,
+    "block": 3,
+    "sample": "매우 그렇다",
+    "wpfLines": 1,
+    "webLines": 1,
+    "firstDiffLine": -1,
+    "wpfHeight": 18,
+    "webHeight": 18,
+    "heightDiff": 0,
+    "wpfPitch": null,
+    "webPitch": null,
+    "topDiff": 1.09,
+    "wpfBreaks": [
+      "매우 그렇다"
+    ],
+    "webBreaks": [
+      "매우 그렇다"
+    ]
+  },
+  {
+    "popup": "SURVEY-720",
+    "scale": 1,
+    "block": 4,
+    "sample": "점검 시간에는 사내 포털과 메일 ",
+    "wpfLines": 2,
+    "webLines": 2,
+    "firstDiffLine": -1,
+    "wpfHeight": 36,
+    "webHeight": 36,
+    "heightDiff": 0,
+    "wpfPitch": 18,
+    "webPitch": 18,
+    "topDiff": 1.09,
+    "wpfBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 참고하시기 바랍니다. ",
+      "VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 참고하시기 바랍니다. ",
+      "VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "SURVEY-720",
+    "scale": 1,
+    "block": 5,
+    "sample": "[안내] 2026년 12월 정기 ",
+    "wpfLines": 3,
+    "webLines": 3,
+    "firstDiffLine": -1,
+    "wpfHeight": 54,
+    "webHeight": 54,
+    "heightDiff": 0,
+    "wpfPitch": 18,
+    "webPitch": 18,
+    "topDiff": 1.09,
+    "wpfBreaks": [
+      "[안내] 2026년 12월 정기 보안 점검이 진행됩니다. 점검 시간(12/15 22:00~24:00)에는 사내 포털과 메일",
+      "(mail.example.co.kr) 접속이 일시 중단될 수 있으니 업무에 참고하시기 바랍니다. 문의: 정보보안팀 내",
+      "선 1234, Security-Operations-Center@example.co.kr"
+    ],
+    "webBreaks": [
+      "[안내] 2026년 12월 정기 보안 점검이 진행됩니다. 점검 시간(12/15 22:00~24:00)에는 사내 포털과 메일",
+      "(mail.example.co.kr) 접속이 일시 중단될 수 있으니 업무에 참고하시기 바랍니다. 문의: 정보보안팀 내",
+      "선 1234, Security-Operations-Center@example.co.kr"
+    ]
+  },
+  {
+    "popup": "PLAIN-360",
+    "scale": 1.25,
+    "block": 0,
+    "sample": "[안내] 2026년 12월 정기 ",
+    "wpfLines": 8,
+    "webLines": 8,
+    "firstDiffLine": -1,
+    "wpfHeight": 192,
+    "webHeight": 180,
+    "heightDiff": -12,
+    "wpfPitch": 24,
+    "webPitch": 22.5,
+    "topDiff": 0,
+    "wpfBreaks": [
+      "[안내] 2026년 12월 정기 보안 점검이 ",
+      "진행됩니다. 점검 시간(12/15 ",
+      "22:00~24:00)에는 사내 포털과 메일",
+      "(mail.example.co.kr) 접속이 일시 중단",
+      "될 수 있으니 업무에 참고하시기 바랍",
+      "니다. 문의: 정보보안팀 내선 1234, ",
+      "Security-Operations-",
+      "Center@example.co.kr"
+    ],
+    "webBreaks": [
+      "[안내] 2026년 12월 정기 보안 점검이 ",
+      "진행됩니다. 점검 시간(12/15 ",
+      "22:00~24:00)에는 사내 포털과 메일",
+      "(mail.example.co.kr) 접속이 일시 중단",
+      "될 수 있으니 업무에 참고하시기 바랍",
+      "니다. 문의: 정보보안팀 내선 1234, ",
+      "Security-Operations-",
+      "Center@example.co.kr"
+    ]
+  },
+  {
+    "popup": "RICH-360",
+    "scale": 1.25,
+    "block": 0,
+    "sample": "[안내] 2026년 12월 정기 ",
+    "wpfLines": 8,
+    "webLines": 8,
+    "firstDiffLine": -1,
+    "wpfHeight": 192,
+    "webHeight": 180,
+    "heightDiff": -12,
+    "wpfPitch": 24,
+    "webPitch": 22.5,
+    "topDiff": 0,
+    "wpfBreaks": [
+      "[안내] 2026년 12월 정기 보안 점검이 ",
+      "진행됩니다. 점검 시간(12/15 ",
+      "22:00~24:00)에는 사내 포털과 메일",
+      "(mail.example.co.kr) 접속이 일시 중단",
+      "될 수 있으니 업무에 참고하시기 바랍",
+      "니다. 문의: 정보보안팀 내선 1234, ",
+      "Security-Operations-",
+      "Center@example.co.kr"
+    ],
+    "webBreaks": [
+      "[안내] 2026년 12월 정기 보안 점검이 ",
+      "진행됩니다. 점검 시간(12/15 ",
+      "22:00~24:00)에는 사내 포털과 메일",
+      "(mail.example.co.kr) 접속이 일시 중단",
+      "될 수 있으니 업무에 참고하시기 바랍",
+      "니다. 문의: 정보보안팀 내선 1234, ",
+      "Security-Operations-",
+      "Center@example.co.kr"
+    ]
+  },
+  {
+    "popup": "PLAIN-560",
+    "scale": 1.25,
+    "block": 0,
+    "sample": "[안내] 2026년 12월 정기 ",
+    "wpfLines": 4,
+    "webLines": 4,
+    "firstDiffLine": -1,
+    "wpfHeight": 96,
+    "webHeight": 90,
+    "heightDiff": -6,
+    "wpfPitch": 24,
+    "webPitch": 22.5,
+    "topDiff": 0,
+    "wpfBreaks": [
+      "[안내] 2026년 12월 정기 보안 점검이 진행됩니다. 점검 시간(12/15 ",
+      "22:00~24:00)에는 사내 포털과 메일(mail.example.co.kr) 접속이 일",
+      "시 중단될 수 있으니 업무에 참고하시기 바랍니다. 문의: 정보보안팀 ",
+      "내선 1234, Security-Operations-Center@example.co.kr"
+    ],
+    "webBreaks": [
+      "[안내] 2026년 12월 정기 보안 점검이 진행됩니다. 점검 시간(12/15 ",
+      "22:00~24:00)에는 사내 포털과 메일(mail.example.co.kr) 접속이 일",
+      "시 중단될 수 있으니 업무에 참고하시기 바랍니다. 문의: 정보보안팀 ",
+      "내선 1234, Security-Operations-Center@example.co.kr"
+    ]
+  },
+  {
+    "popup": "RICH-560",
+    "scale": 1.25,
+    "block": 0,
+    "sample": "[안내] 2026년 12월 정기 ",
+    "wpfLines": 4,
+    "webLines": 4,
+    "firstDiffLine": -1,
+    "wpfHeight": 96,
+    "webHeight": 90,
+    "heightDiff": -6,
+    "wpfPitch": 24,
+    "webPitch": 22.5,
+    "topDiff": 0,
+    "wpfBreaks": [
+      "[안내] 2026년 12월 정기 보안 점검이 진행됩니다. 점검 시간(12/15 ",
+      "22:00~24:00)에는 사내 포털과 메일(mail.example.co.kr) 접속이 일",
+      "시 중단될 수 있으니 업무에 참고하시기 바랍니다. 문의: 정보보안팀 ",
+      "내선 1234, Security-Operations-Center@example.co.kr"
+    ],
+    "webBreaks": [
+      "[안내] 2026년 12월 정기 보안 점검이 진행됩니다. 점검 시간(12/15 ",
+      "22:00~24:00)에는 사내 포털과 메일(mail.example.co.kr) 접속이 일",
+      "시 중단될 수 있으니 업무에 참고하시기 바랍니다. 문의: 정보보안팀 ",
+      "내선 1234, Security-Operations-Center@example.co.kr"
+    ]
+  },
+  {
+    "popup": "PLAIN-720",
+    "scale": 1.25,
+    "block": 0,
+    "sample": "[안내] 2026년 12월 정기 ",
+    "wpfLines": 3,
+    "webLines": 3,
+    "firstDiffLine": -1,
+    "wpfHeight": 72,
+    "webHeight": 67.5,
+    "heightDiff": -4.5,
+    "wpfPitch": 24,
+    "webPitch": 22.5,
+    "topDiff": 0,
+    "wpfBreaks": [
+      "[안내] 2026년 12월 정기 보안 점검이 진행됩니다. 점검 시간(12/15 22:00~24:00)에는 사내 ",
+      "포털과 메일(mail.example.co.kr) 접속이 일시 중단될 수 있으니 업무에 참고하시기 바랍니",
+      "다. 문의: 정보보안팀 내선 1234, Security-Operations-Center@example.co.kr"
+    ],
+    "webBreaks": [
+      "[안내] 2026년 12월 정기 보안 점검이 진행됩니다. 점검 시간(12/15 22:00~24:00)에는 사내 ",
+      "포털과 메일(mail.example.co.kr) 접속이 일시 중단될 수 있으니 업무에 참고하시기 바랍니",
+      "다. 문의: 정보보안팀 내선 1234, Security-Operations-Center@example.co.kr"
+    ]
+  },
+  {
+    "popup": "RICH-720",
+    "scale": 1.25,
+    "block": 0,
+    "sample": "[안내] 2026년 12월 정기 ",
+    "wpfLines": 3,
+    "webLines": 3,
+    "firstDiffLine": -1,
+    "wpfHeight": 72,
+    "webHeight": 67.5,
+    "heightDiff": -4.5,
+    "wpfPitch": 24,
+    "webPitch": 22.5,
+    "topDiff": 0,
+    "wpfBreaks": [
+      "[안내] 2026년 12월 정기 보안 점검이 진행됩니다. 점검 시간(12/15 22:00~24:00)에는 사내 ",
+      "포털과 메일(mail.example.co.kr) 접속이 일시 중단될 수 있으니 업무에 참고하시기 바랍니",
+      "다. 문의: 정보보안팀 내선 1234, Security-Operations-Center@example.co.kr"
+    ],
+    "webBreaks": [
+      "[안내] 2026년 12월 정기 보안 점검이 진행됩니다. 점검 시간(12/15 22:00~24:00)에는 사내 ",
+      "포털과 메일(mail.example.co.kr) 접속이 일시 중단될 수 있으니 업무에 참고하시기 바랍니",
+      "다. 문의: 정보보안팀 내선 1234, Security-Operations-Center@example.co.kr"
+    ]
+  },
+  {
+    "popup": "PLAIN-1000",
+    "scale": 1.25,
+    "block": 0,
+    "sample": "[안내] 2026년 12월 정기 ",
+    "wpfLines": 2,
+    "webLines": 2,
+    "firstDiffLine": -1,
+    "wpfHeight": 48,
+    "webHeight": 45,
+    "heightDiff": -3,
+    "wpfPitch": 24,
+    "webPitch": 22.5,
+    "topDiff": 0,
+    "wpfBreaks": [
+      "[안내] 2026년 12월 정기 보안 점검이 진행됩니다. 점검 시간(12/15 22:00~24:00)에는 사내 포털과 메일(mail.example.co.kr) 접속이 일",
+      "시 중단될 수 있으니 업무에 참고하시기 바랍니다. 문의: 정보보안팀 내선 1234, Security-Operations-Center@example.co.kr"
+    ],
+    "webBreaks": [
+      "[안내] 2026년 12월 정기 보안 점검이 진행됩니다. 점검 시간(12/15 22:00~24:00)에는 사내 포털과 메일(mail.example.co.kr) 접속이 일",
+      "시 중단될 수 있으니 업무에 참고하시기 바랍니다. 문의: 정보보안팀 내선 1234, Security-Operations-Center@example.co.kr"
+    ]
+  },
+  {
+    "popup": "RICH-1000",
+    "scale": 1.25,
+    "block": 0,
+    "sample": "[안내] 2026년 12월 정기 ",
+    "wpfLines": 2,
+    "webLines": 2,
+    "firstDiffLine": -1,
+    "wpfHeight": 48,
+    "webHeight": 45,
+    "heightDiff": -3,
+    "wpfPitch": 24,
+    "webPitch": 22.5,
+    "topDiff": 0,
+    "wpfBreaks": [
+      "[안내] 2026년 12월 정기 보안 점검이 진행됩니다. 점검 시간(12/15 22:00~24:00)에는 사내 포털과 메일(mail.example.co.kr) 접속이 일",
+      "시 중단될 수 있으니 업무에 참고하시기 바랍니다. 문의: 정보보안팀 내선 1234, Security-Operations-Center@example.co.kr"
+    ],
+    "webBreaks": [
+      "[안내] 2026년 12월 정기 보안 점검이 진행됩니다. 점검 시간(12/15 22:00~24:00)에는 사내 포털과 메일(mail.example.co.kr) 접속이 일",
+      "시 중단될 수 있으니 업무에 참고하시기 바랍니다. 문의: 정보보안팀 내선 1234, Security-Operations-Center@example.co.kr"
+    ]
+  },
+  {
+    "popup": "FONTS-560",
+    "scale": 1.25,
+    "block": 0,
+    "sample": "점검 시간에는 사내 포털과 메일 ",
+    "wpfLines": 2,
+    "webLines": 2,
+    "firstDiffLine": -1,
+    "wpfHeight": 48,
+    "webHeight": 48,
+    "heightDiff": 0,
+    "wpfPitch": 24,
+    "webPitch": 24,
+    "topDiff": 0,
+    "wpfBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 ",
+      "업무에 참고하시기 바랍니다. VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 ",
+      "업무에 참고하시기 바랍니다. VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "FONTS-560",
+    "scale": 1.25,
+    "block": 1,
+    "sample": "점검 시간에는 사내 포털과 메일 ",
+    "wpfLines": 2,
+    "webLines": 2,
+    "firstDiffLine": -1,
+    "wpfHeight": 48,
+    "webHeight": 48,
+    "heightDiff": 0,
+    "wpfPitch": 24,
+    "webPitch": 24,
+    "topDiff": 0,
+    "wpfBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 ",
+      "업무에 참고하시기 바랍니다. VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 ",
+      "업무에 참고하시기 바랍니다. VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "FONTS-560",
+    "scale": 1.25,
+    "block": 2,
+    "sample": "점검 시간에는 사내 포털과 메일 ",
+    "wpfLines": 2,
+    "webLines": 2,
+    "firstDiffLine": -1,
+    "wpfHeight": 48,
+    "webHeight": 48,
+    "heightDiff": 0,
+    "wpfPitch": 24,
+    "webPitch": 24,
+    "topDiff": 0,
+    "wpfBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 ",
+      "업무에 참고하시기 바랍니다. VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 ",
+      "업무에 참고하시기 바랍니다. VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "FONTS-560",
+    "scale": 1.25,
+    "block": 3,
+    "sample": "점검 시간에는 사내 포털과 메일 ",
+    "wpfLines": 2,
+    "webLines": 2,
+    "firstDiffLine": -1,
+    "wpfHeight": 48,
+    "webHeight": 48,
+    "heightDiff": 0,
+    "wpfPitch": 24,
+    "webPitch": 24,
+    "topDiff": 0,
+    "wpfBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 ",
+      "업무에 참고하시기 바랍니다. VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 ",
+      "업무에 참고하시기 바랍니다. VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "FONTS-560",
+    "scale": 1.25,
+    "block": 4,
+    "sample": "점검 시간에는 사내 포털과 메일 ",
+    "wpfLines": 2,
+    "webLines": 2,
+    "firstDiffLine": -1,
+    "wpfHeight": 48,
+    "webHeight": 48,
+    "heightDiff": 0,
+    "wpfPitch": 24,
+    "webPitch": 24,
+    "topDiff": 0,
+    "wpfBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 ",
+      "업무에 참고하시기 바랍니다. VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 ",
+      "업무에 참고하시기 바랍니다. VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "FONTS-560",
+    "scale": 1.25,
+    "block": 5,
+    "sample": "점검 시간에는 사내 포털과 메일 ",
+    "wpfLines": 2,
+    "webLines": 2,
+    "firstDiffLine": 0,
+    "wpfHeight": 48,
+    "webHeight": 49,
+    "heightDiff": 1,
+    "wpfPitch": 24,
+    "webPitch": 24.5,
+    "topDiff": 0,
+    "wpfBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 ",
+      "참고하시기 바랍니다. VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무",
+      "에 참고하시기 바랍니다. VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "SIZES-560",
+    "scale": 1.25,
+    "block": 0,
+    "sample": "점검 시간에는 사내 포털과 메일 ",
+    "wpfLines": 2,
+    "webLines": 2,
+    "firstDiffLine": -1,
+    "wpfHeight": 48,
+    "webHeight": 45,
+    "heightDiff": -3,
+    "wpfPitch": 24,
+    "webPitch": 22.5,
+    "topDiff": 0,
+    "wpfBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 참고하시기 ",
+      "바랍니다. VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 참고하시기 ",
+      "바랍니다. VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "SIZES-560",
+    "scale": 1.25,
+    "block": 1,
+    "sample": "점검 시간에는 사내 포털과 메일 ",
+    "wpfLines": 3,
+    "webLines": 3,
+    "firstDiffLine": -1,
+    "wpfHeight": 79.8,
+    "webHeight": 90,
+    "heightDiff": 10.2,
+    "wpfPitch": 26.599999999999994,
+    "webPitch": 30,
+    "topDiff": -3,
+    "wpfBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단",
+      "될 수 있으니 업무에 참고하시기 바랍니다. ",
+      "VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단",
+      "될 수 있으니 업무에 참고하시기 바랍니다. ",
+      "VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "SIZES-560",
+    "scale": 1.25,
+    "block": 2,
+    "sample": "점검 시간에는 사내 포털과 메일 ",
+    "wpfLines": 2,
+    "webLines": 2,
+    "firstDiffLine": -1,
+    "wpfHeight": 48,
+    "webHeight": 48,
+    "heightDiff": 0,
+    "wpfPitch": 24,
+    "webPitch": 24,
+    "topDiff": 7.2,
+    "wpfBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 ",
+      "업무에 참고하시기 바랍니다. VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 ",
+      "업무에 참고하시기 바랍니다. VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "SIZES-560",
+    "scale": 1.25,
+    "block": 3,
+    "sample": "점검 시간에는 사내 포털과 메일 ",
+    "wpfLines": 4,
+    "webLines": 4,
+    "firstDiffLine": -1,
+    "wpfHeight": 170.25,
+    "webHeight": 192,
+    "heightDiff": 21.75,
+    "wpfPitch": 42.56333333333333,
+    "webPitch": 48,
+    "topDiff": 7.2,
+    "wpfBreaks": [
+      "점검 시간에는 사내 포털과 메",
+      "일 접속이 일시 중단될 수 있으",
+      "니 업무에 참고하시기 바랍니",
+      "다. VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "점검 시간에는 사내 포털과 메",
+      "일 접속이 일시 중단될 수 있으",
+      "니 업무에 참고하시기 바랍니",
+      "다. VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "SIZES-560",
+    "scale": 1.25,
+    "block": 4,
+    "sample": "가운데 정렬 섞인 크기 점검 시간",
+    "wpfLines": 4,
+    "webLines": 4,
+    "firstDiffLine": -1,
+    "wpfHeight": 127.69,
+    "webHeight": 144,
+    "heightDiff": 16.31,
+    "wpfPitch": 28.293333333333333,
+    "webPitch": 36,
+    "topDiff": 28.95,
+    "wpfBreaks": [
+      "가운데 정렬 섞인 크기 점검 시간에는 사내 포털과 ",
+      "메일 접속이 일시 중단될 수 있으니 업무",
+      "에 참고하시기 바랍니다. ",
+      "VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "가운데 정렬 섞인 크기 점검 시간에는 사내 포털과 ",
+      "메일 접속이 일시 중단될 수 있으니 업무",
+      "에 참고하시기 바랍니다. ",
+      "VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "SURVEY-560",
+    "scale": 1.25,
+    "block": 0,
+    "sample": "교육 만족도 조사",
+    "wpfLines": 1,
+    "webLines": 1,
+    "firstDiffLine": -1,
+    "wpfHeight": 33.25,
+    "webHeight": 37.34,
+    "heightDiff": 4.09,
+    "wpfPitch": null,
+    "webPitch": null,
+    "topDiff": -4,
+    "wpfBreaks": [
+      "교육 만족도 조사"
+    ],
+    "webBreaks": [
+      "교육 만족도 조사"
+    ]
+  },
+  {
+    "popup": "SURVEY-560",
+    "scale": 1.25,
+    "block": 1,
+    "sample": "점검 시간에는 사내 포털과 메일 ",
+    "wpfLines": 2,
+    "webLines": 2,
+    "firstDiffLine": -1,
+    "wpfHeight": 44,
+    "webHeight": 44,
+    "heightDiff": 0,
+    "wpfPitch": 22,
+    "webPitch": 22,
+    "topDiff": 0.09,
+    "wpfBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 ",
+      "참고하시기 바랍니다. VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 ",
+      "참고하시기 바랍니다. VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "SURVEY-560",
+    "scale": 1.25,
+    "block": 2,
+    "sample": "[안내] 2026년 12월 정기 ",
+    "wpfLines": 5,
+    "webLines": 5,
+    "firstDiffLine": -1,
+    "wpfHeight": 120,
+    "webHeight": 121,
+    "heightDiff": 1,
+    "wpfPitch": 24,
+    "webPitch": 23.999999999999993,
+    "topDiff": 0.09,
+    "wpfBreaks": [
+      "[안내] 2026년 12월 정기 보안 점검이 진행됩니다. 점검 시간",
+      "(12/15 22:00~24:00)에는 사내 포털과 메일",
+      "(mail.example.co.kr) 접속이 일시 중단될 수 있으니 업무에 참",
+      "고하시기 바랍니다. 문의: 정보보안팀 내선 1234, Security-",
+      "Operations-Center@example.co.kr *   하나 선택"
+    ],
+    "webBreaks": [
+      "[안내] 2026년 12월 정기 보안 점검이 진행됩니다. 점검 시간",
+      "(12/15 22:00~24:00)에는 사내 포털과 메일",
+      "(mail.example.co.kr) 접속이 일시 중단될 수 있으니 업무에 참",
+      "고하시기 바랍니다. 문의: 정보보안팀 내선 1234, Security-",
+      "Operations-Center@example.co.kr *하나 선택"
+    ]
+  },
+  {
+    "popup": "SURVEY-560",
+    "scale": 1.25,
+    "block": 3,
+    "sample": "매우 그렇다",
+    "wpfLines": 1,
+    "webLines": 1,
+    "firstDiffLine": -1,
+    "wpfHeight": 18,
+    "webHeight": 18,
+    "heightDiff": 0,
+    "wpfPitch": null,
+    "webPitch": null,
+    "topDiff": 1.09,
+    "wpfBreaks": [
+      "매우 그렇다"
+    ],
+    "webBreaks": [
+      "매우 그렇다"
+    ]
+  },
+  {
+    "popup": "SURVEY-560",
+    "scale": 1.25,
+    "block": 4,
+    "sample": "점검 시간에는 사내 포털과 메일 ",
+    "wpfLines": 2,
+    "webLines": 2,
+    "firstDiffLine": -1,
+    "wpfHeight": 36,
+    "webHeight": 36,
+    "heightDiff": 0,
+    "wpfPitch": 18,
+    "webPitch": 18,
+    "topDiff": 1.09,
+    "wpfBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 ",
+      "참고하시기 바랍니다. VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 ",
+      "참고하시기 바랍니다. VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "SURVEY-560",
+    "scale": 1.25,
+    "block": 5,
+    "sample": "[안내] 2026년 12월 정기 ",
+    "wpfLines": 4,
+    "webLines": 4,
+    "firstDiffLine": -1,
+    "wpfHeight": 72,
+    "webHeight": 72,
+    "heightDiff": 0,
+    "wpfPitch": 18,
+    "webPitch": 18,
+    "topDiff": 1.09,
+    "wpfBreaks": [
+      "[안내] 2026년 12월 정기 보안 점검이 진행됩니다. 점검 시간(12/15 ",
+      "22:00~24:00)에는 사내 포털과 메일(mail.example.co.kr) 접속이 일시 중단",
+      "될 수 있으니 업무에 참고하시기 바랍니다. 문의: 정보보안팀 내선 1234, ",
+      "Security-Operations-Center@example.co.kr"
+    ],
+    "webBreaks": [
+      "[안내] 2026년 12월 정기 보안 점검이 진행됩니다. 점검 시간(12/15 ",
+      "22:00~24:00)에는 사내 포털과 메일(mail.example.co.kr) 접속이 일시 중단",
+      "될 수 있으니 업무에 참고하시기 바랍니다. 문의: 정보보안팀 내선 1234, ",
+      "Security-Operations-Center@example.co.kr"
+    ]
+  },
+  {
+    "popup": "FONTS-720",
+    "scale": 1.25,
+    "block": 0,
+    "sample": "점검 시간에는 사내 포털과 메일 ",
+    "wpfLines": 2,
+    "webLines": 2,
+    "firstDiffLine": -1,
+    "wpfHeight": 48,
+    "webHeight": 48,
+    "heightDiff": 0,
+    "wpfPitch": 24,
+    "webPitch": 24,
+    "topDiff": 0,
+    "wpfBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 참고하시기 바",
+      "랍니다. VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 참고하시기 바",
+      "랍니다. VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "FONTS-720",
+    "scale": 1.25,
+    "block": 1,
+    "sample": "점검 시간에는 사내 포털과 메일 ",
+    "wpfLines": 2,
+    "webLines": 2,
+    "firstDiffLine": -1,
+    "wpfHeight": 48,
+    "webHeight": 48,
+    "heightDiff": 0,
+    "wpfPitch": 24,
+    "webPitch": 24,
+    "topDiff": 0,
+    "wpfBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 참고하시기 바",
+      "랍니다. VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 참고하시기 바",
+      "랍니다. VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "FONTS-720",
+    "scale": 1.25,
+    "block": 2,
+    "sample": "점검 시간에는 사내 포털과 메일 ",
+    "wpfLines": 2,
+    "webLines": 2,
+    "firstDiffLine": -1,
+    "wpfHeight": 48,
+    "webHeight": 48,
+    "heightDiff": 0,
+    "wpfPitch": 24,
+    "webPitch": 24,
+    "topDiff": 0,
+    "wpfBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 참고하시기 바",
+      "랍니다. VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 참고하시기 바",
+      "랍니다. VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "FONTS-720",
+    "scale": 1.25,
+    "block": 3,
+    "sample": "점검 시간에는 사내 포털과 메일 ",
+    "wpfLines": 2,
+    "webLines": 2,
+    "firstDiffLine": -1,
+    "wpfHeight": 48,
+    "webHeight": 48,
+    "heightDiff": 0,
+    "wpfPitch": 24,
+    "webPitch": 24,
+    "topDiff": 0,
+    "wpfBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 참고하시기 바",
+      "랍니다. VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 참고하시기 바",
+      "랍니다. VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "FONTS-720",
+    "scale": 1.25,
+    "block": 4,
+    "sample": "점검 시간에는 사내 포털과 메일 ",
+    "wpfLines": 2,
+    "webLines": 2,
+    "firstDiffLine": -1,
+    "wpfHeight": 48,
+    "webHeight": 48,
+    "heightDiff": 0,
+    "wpfPitch": 24,
+    "webPitch": 24,
+    "topDiff": 0,
+    "wpfBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 참고하시기 바",
+      "랍니다. VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 참고하시기 바",
+      "랍니다. VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "FONTS-720",
+    "scale": 1.25,
+    "block": 5,
+    "sample": "점검 시간에는 사내 포털과 메일 ",
+    "wpfLines": 2,
+    "webLines": 2,
+    "firstDiffLine": -1,
+    "wpfHeight": 48,
+    "webHeight": 49,
+    "heightDiff": 1,
+    "wpfPitch": 24,
+    "webPitch": 24.5,
+    "topDiff": 0,
+    "wpfBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 참고하시기 바랍니다. ",
+      "VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 참고하시기 바랍니다. ",
+      "VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "SIZES-720",
+    "scale": 1.25,
+    "block": 0,
+    "sample": "점검 시간에는 사내 포털과 메일 ",
+    "wpfLines": 2,
+    "webLines": 2,
+    "firstDiffLine": -1,
+    "wpfHeight": 48,
+    "webHeight": 45,
+    "heightDiff": -3,
+    "wpfPitch": 24,
+    "webPitch": 22.5,
+    "topDiff": 0,
+    "wpfBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 참고하시기 바랍니다. VPN·Outlook·Teams ",
+      "포함."
+    ],
+    "webBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 참고하시기 바랍니다. VPN·Outlook·Teams ",
+      "포함."
+    ]
+  },
+  {
+    "popup": "SIZES-720",
+    "scale": 1.25,
+    "block": 1,
+    "sample": "점검 시간에는 사내 포털과 메일 ",
+    "wpfLines": 2,
+    "webLines": 2,
+    "firstDiffLine": -1,
+    "wpfHeight": 53.2,
+    "webHeight": 60,
+    "heightDiff": 6.8,
+    "wpfPitch": 26.599999999999994,
+    "webPitch": 30,
+    "topDiff": -3,
+    "wpfBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무",
+      "에 참고하시기 바랍니다. VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무",
+      "에 참고하시기 바랍니다. VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "SIZES-720",
+    "scale": 1.25,
+    "block": 2,
+    "sample": "점검 시간에는 사내 포털과 메일 ",
+    "wpfLines": 2,
+    "webLines": 2,
+    "firstDiffLine": -1,
+    "wpfHeight": 48,
+    "webHeight": 48,
+    "heightDiff": 0,
+    "wpfPitch": 24,
+    "webPitch": 24,
+    "topDiff": 3.8,
+    "wpfBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 참고하시기 바",
+      "랍니다. VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 참고하시기 바",
+      "랍니다. VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "SIZES-720",
+    "scale": 1.25,
+    "block": 3,
+    "sample": "점검 시간에는 사내 포털과 메일 ",
+    "wpfLines": 3,
+    "webLines": 3,
+    "firstDiffLine": -1,
+    "wpfHeight": 127.69,
+    "webHeight": 144,
+    "heightDiff": 16.31,
+    "wpfPitch": 42.565,
+    "webPitch": 48,
+    "topDiff": 3.8,
+    "wpfBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일",
+      "시 중단될 수 있으니 업무에 참고하시기 바",
+      "랍니다. VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일",
+      "시 중단될 수 있으니 업무에 참고하시기 바",
+      "랍니다. VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "SIZES-720",
+    "scale": 1.25,
+    "block": 4,
+    "sample": "가운데 정렬 섞인 크기 점검 시간",
+    "wpfLines": 3,
+    "webLines": 3,
+    "firstDiffLine": -1,
+    "wpfHeight": 95.77,
+    "webHeight": 108,
+    "heightDiff": 12.23,
+    "wpfPitch": 26.485000000000014,
+    "webPitch": 36,
+    "topDiff": 20.11,
+    "wpfBreaks": [
+      "가운데 정렬 섞인 크기 점검 시간에는 사내 포털과 메일 접속이 일",
+      "시 중단될 수 있으니 업무에 참고하시기 바랍니다. ",
+      "VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "가운데 정렬 섞인 크기 점검 시간에는 사내 포털과 메일 접속이 일",
+      "시 중단될 수 있으니 업무에 참고하시기 바랍니다. ",
+      "VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "SURVEY-720",
+    "scale": 1.25,
+    "block": 0,
+    "sample": "교육 만족도 조사",
+    "wpfLines": 1,
+    "webLines": 1,
+    "firstDiffLine": -1,
+    "wpfHeight": 33.25,
+    "webHeight": 37.34,
+    "heightDiff": 4.09,
+    "wpfPitch": null,
+    "webPitch": null,
+    "topDiff": -4,
+    "wpfBreaks": [
+      "교육 만족도 조사"
+    ],
+    "webBreaks": [
+      "교육 만족도 조사"
+    ]
+  },
+  {
+    "popup": "SURVEY-720",
+    "scale": 1.25,
+    "block": 1,
+    "sample": "점검 시간에는 사내 포털과 메일 ",
+    "wpfLines": 2,
+    "webLines": 2,
+    "firstDiffLine": -1,
+    "wpfHeight": 44,
+    "webHeight": 44,
+    "heightDiff": 0,
+    "wpfPitch": 22,
+    "webPitch": 22,
+    "topDiff": 0.09,
+    "wpfBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 참고하시기 바랍니다. ",
+      "VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 참고하시기 바랍니다. ",
+      "VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "SURVEY-720",
+    "scale": 1.25,
+    "block": 2,
+    "sample": "[안내] 2026년 12월 정기 ",
+    "wpfLines": 4,
+    "webLines": 4,
+    "firstDiffLine": -1,
+    "wpfHeight": 96,
+    "webHeight": 97,
+    "heightDiff": 1,
+    "wpfPitch": 24,
+    "webPitch": 23.99999999999999,
+    "topDiff": 0.09,
+    "wpfBreaks": [
+      "[안내] 2026년 12월 정기 보안 점검이 진행됩니다. 점검 시간(12/15 22:00~24:00)에",
+      "는 사내 포털과 메일(mail.example.co.kr) 접속이 일시 중단될 수 있으니 업무에 참고",
+      "하시기 바랍니다. 문의: 정보보안팀 내선 1234, Security-Operations-",
+      "Center@example.co.kr *   하나 선택"
+    ],
+    "webBreaks": [
+      "[안내] 2026년 12월 정기 보안 점검이 진행됩니다. 점검 시간(12/15 22:00~24:00)에",
+      "는 사내 포털과 메일(mail.example.co.kr) 접속이 일시 중단될 수 있으니 업무에 참고",
+      "하시기 바랍니다. 문의: 정보보안팀 내선 1234, Security-Operations-",
+      "Center@example.co.kr *하나 선택"
+    ]
+  },
+  {
+    "popup": "SURVEY-720",
+    "scale": 1.25,
+    "block": 3,
+    "sample": "매우 그렇다",
+    "wpfLines": 1,
+    "webLines": 1,
+    "firstDiffLine": -1,
+    "wpfHeight": 18,
+    "webHeight": 18,
+    "heightDiff": 0,
+    "wpfPitch": null,
+    "webPitch": null,
+    "topDiff": 1.09,
+    "wpfBreaks": [
+      "매우 그렇다"
+    ],
+    "webBreaks": [
+      "매우 그렇다"
+    ]
+  },
+  {
+    "popup": "SURVEY-720",
+    "scale": 1.25,
+    "block": 4,
+    "sample": "점검 시간에는 사내 포털과 메일 ",
+    "wpfLines": 2,
+    "webLines": 2,
+    "firstDiffLine": -1,
+    "wpfHeight": 36,
+    "webHeight": 36,
+    "heightDiff": 0,
+    "wpfPitch": 18,
+    "webPitch": 18,
+    "topDiff": 1.09,
+    "wpfBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 참고하시기 바랍니다. ",
+      "VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 참고하시기 바랍니다. ",
+      "VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "SURVEY-720",
+    "scale": 1.25,
+    "block": 5,
+    "sample": "[안내] 2026년 12월 정기 ",
+    "wpfLines": 3,
+    "webLines": 3,
+    "firstDiffLine": -1,
+    "wpfHeight": 54,
+    "webHeight": 54,
+    "heightDiff": 0,
+    "wpfPitch": 18,
+    "webPitch": 18,
+    "topDiff": 1.09,
+    "wpfBreaks": [
+      "[안내] 2026년 12월 정기 보안 점검이 진행됩니다. 점검 시간(12/15 22:00~24:00)에는 사내 포털과 메일",
+      "(mail.example.co.kr) 접속이 일시 중단될 수 있으니 업무에 참고하시기 바랍니다. 문의: 정보보안팀 내",
+      "선 1234, Security-Operations-Center@example.co.kr"
+    ],
+    "webBreaks": [
+      "[안내] 2026년 12월 정기 보안 점검이 진행됩니다. 점검 시간(12/15 22:00~24:00)에는 사내 포털과 메일",
+      "(mail.example.co.kr) 접속이 일시 중단될 수 있으니 업무에 참고하시기 바랍니다. 문의: 정보보안팀 내",
+      "선 1234, Security-Operations-Center@example.co.kr"
+    ]
+  },
+  {
+    "popup": "PLAIN-360",
+    "scale": 1.5,
+    "block": 0,
+    "sample": "[안내] 2026년 12월 정기 ",
+    "wpfLines": 8,
+    "webLines": 8,
+    "firstDiffLine": -1,
+    "wpfHeight": 192,
+    "webHeight": 180,
+    "heightDiff": -12,
+    "wpfPitch": 24,
+    "webPitch": 22.5,
+    "topDiff": 0,
+    "wpfBreaks": [
+      "[안내] 2026년 12월 정기 보안 점검이 ",
+      "진행됩니다. 점검 시간(12/15 ",
+      "22:00~24:00)에는 사내 포털과 메일",
+      "(mail.example.co.kr) 접속이 일시 중단",
+      "될 수 있으니 업무에 참고하시기 바랍",
+      "니다. 문의: 정보보안팀 내선 1234, ",
+      "Security-Operations-",
+      "Center@example.co.kr"
+    ],
+    "webBreaks": [
+      "[안내] 2026년 12월 정기 보안 점검이 ",
+      "진행됩니다. 점검 시간(12/15 ",
+      "22:00~24:00)에는 사내 포털과 메일",
+      "(mail.example.co.kr) 접속이 일시 중단",
+      "될 수 있으니 업무에 참고하시기 바랍",
+      "니다. 문의: 정보보안팀 내선 1234, ",
+      "Security-Operations-",
+      "Center@example.co.kr"
+    ]
+  },
+  {
+    "popup": "RICH-360",
+    "scale": 1.5,
+    "block": 0,
+    "sample": "[안내] 2026년 12월 정기 ",
+    "wpfLines": 8,
+    "webLines": 8,
+    "firstDiffLine": -1,
+    "wpfHeight": 192,
+    "webHeight": 180,
+    "heightDiff": -12,
+    "wpfPitch": 24,
+    "webPitch": 22.5,
+    "topDiff": 0,
+    "wpfBreaks": [
+      "[안내] 2026년 12월 정기 보안 점검이 ",
+      "진행됩니다. 점검 시간(12/15 ",
+      "22:00~24:00)에는 사내 포털과 메일",
+      "(mail.example.co.kr) 접속이 일시 중단",
+      "될 수 있으니 업무에 참고하시기 바랍",
+      "니다. 문의: 정보보안팀 내선 1234, ",
+      "Security-Operations-",
+      "Center@example.co.kr"
+    ],
+    "webBreaks": [
+      "[안내] 2026년 12월 정기 보안 점검이 ",
+      "진행됩니다. 점검 시간(12/15 ",
+      "22:00~24:00)에는 사내 포털과 메일",
+      "(mail.example.co.kr) 접속이 일시 중단",
+      "될 수 있으니 업무에 참고하시기 바랍",
+      "니다. 문의: 정보보안팀 내선 1234, ",
+      "Security-Operations-",
+      "Center@example.co.kr"
+    ]
+  },
+  {
+    "popup": "PLAIN-560",
+    "scale": 1.5,
+    "block": 0,
+    "sample": "[안내] 2026년 12월 정기 ",
+    "wpfLines": 4,
+    "webLines": 4,
+    "firstDiffLine": -1,
+    "wpfHeight": 96,
+    "webHeight": 90,
+    "heightDiff": -6,
+    "wpfPitch": 24,
+    "webPitch": 22.5,
+    "topDiff": 0,
+    "wpfBreaks": [
+      "[안내] 2026년 12월 정기 보안 점검이 진행됩니다. 점검 시간(12/15 ",
+      "22:00~24:00)에는 사내 포털과 메일(mail.example.co.kr) 접속이 일",
+      "시 중단될 수 있으니 업무에 참고하시기 바랍니다. 문의: 정보보안팀 ",
+      "내선 1234, Security-Operations-Center@example.co.kr"
+    ],
+    "webBreaks": [
+      "[안내] 2026년 12월 정기 보안 점검이 진행됩니다. 점검 시간(12/15 ",
+      "22:00~24:00)에는 사내 포털과 메일(mail.example.co.kr) 접속이 일",
+      "시 중단될 수 있으니 업무에 참고하시기 바랍니다. 문의: 정보보안팀 ",
+      "내선 1234, Security-Operations-Center@example.co.kr"
+    ]
+  },
+  {
+    "popup": "RICH-560",
+    "scale": 1.5,
+    "block": 0,
+    "sample": "[안내] 2026년 12월 정기 ",
+    "wpfLines": 4,
+    "webLines": 4,
+    "firstDiffLine": -1,
+    "wpfHeight": 96,
+    "webHeight": 90,
+    "heightDiff": -6,
+    "wpfPitch": 24,
+    "webPitch": 22.5,
+    "topDiff": 0,
+    "wpfBreaks": [
+      "[안내] 2026년 12월 정기 보안 점검이 진행됩니다. 점검 시간(12/15 ",
+      "22:00~24:00)에는 사내 포털과 메일(mail.example.co.kr) 접속이 일",
+      "시 중단될 수 있으니 업무에 참고하시기 바랍니다. 문의: 정보보안팀 ",
+      "내선 1234, Security-Operations-Center@example.co.kr"
+    ],
+    "webBreaks": [
+      "[안내] 2026년 12월 정기 보안 점검이 진행됩니다. 점검 시간(12/15 ",
+      "22:00~24:00)에는 사내 포털과 메일(mail.example.co.kr) 접속이 일",
+      "시 중단될 수 있으니 업무에 참고하시기 바랍니다. 문의: 정보보안팀 ",
+      "내선 1234, Security-Operations-Center@example.co.kr"
+    ]
+  },
+  {
+    "popup": "PLAIN-720",
+    "scale": 1.5,
+    "block": 0,
+    "sample": "[안내] 2026년 12월 정기 ",
+    "wpfLines": 3,
+    "webLines": 3,
+    "firstDiffLine": -1,
+    "wpfHeight": 72,
+    "webHeight": 67.5,
+    "heightDiff": -4.5,
+    "wpfPitch": 24,
+    "webPitch": 22.5,
+    "topDiff": 0,
+    "wpfBreaks": [
+      "[안내] 2026년 12월 정기 보안 점검이 진행됩니다. 점검 시간(12/15 22:00~24:00)에는 사내 ",
+      "포털과 메일(mail.example.co.kr) 접속이 일시 중단될 수 있으니 업무에 참고하시기 바랍니",
+      "다. 문의: 정보보안팀 내선 1234, Security-Operations-Center@example.co.kr"
+    ],
+    "webBreaks": [
+      "[안내] 2026년 12월 정기 보안 점검이 진행됩니다. 점검 시간(12/15 22:00~24:00)에는 사내 ",
+      "포털과 메일(mail.example.co.kr) 접속이 일시 중단될 수 있으니 업무에 참고하시기 바랍니",
+      "다. 문의: 정보보안팀 내선 1234, Security-Operations-Center@example.co.kr"
+    ]
+  },
+  {
+    "popup": "RICH-720",
+    "scale": 1.5,
+    "block": 0,
+    "sample": "[안내] 2026년 12월 정기 ",
+    "wpfLines": 3,
+    "webLines": 3,
+    "firstDiffLine": -1,
+    "wpfHeight": 72,
+    "webHeight": 67.5,
+    "heightDiff": -4.5,
+    "wpfPitch": 24,
+    "webPitch": 22.5,
+    "topDiff": 0,
+    "wpfBreaks": [
+      "[안내] 2026년 12월 정기 보안 점검이 진행됩니다. 점검 시간(12/15 22:00~24:00)에는 사내 ",
+      "포털과 메일(mail.example.co.kr) 접속이 일시 중단될 수 있으니 업무에 참고하시기 바랍니",
+      "다. 문의: 정보보안팀 내선 1234, Security-Operations-Center@example.co.kr"
+    ],
+    "webBreaks": [
+      "[안내] 2026년 12월 정기 보안 점검이 진행됩니다. 점검 시간(12/15 22:00~24:00)에는 사내 ",
+      "포털과 메일(mail.example.co.kr) 접속이 일시 중단될 수 있으니 업무에 참고하시기 바랍니",
+      "다. 문의: 정보보안팀 내선 1234, Security-Operations-Center@example.co.kr"
+    ]
+  },
+  {
+    "popup": "PLAIN-1000",
+    "scale": 1.5,
+    "block": 0,
+    "sample": "[안내] 2026년 12월 정기 ",
+    "wpfLines": 2,
+    "webLines": 2,
+    "firstDiffLine": -1,
+    "wpfHeight": 48,
+    "webHeight": 45,
+    "heightDiff": -3,
+    "wpfPitch": 24,
+    "webPitch": 22.5,
+    "topDiff": 0,
+    "wpfBreaks": [
+      "[안내] 2026년 12월 정기 보안 점검이 진행됩니다. 점검 시간(12/15 22:00~24:00)에는 사내 포털과 메일(mail.example.co.kr) 접속이 일",
+      "시 중단될 수 있으니 업무에 참고하시기 바랍니다. 문의: 정보보안팀 내선 1234, Security-Operations-Center@example.co.kr"
+    ],
+    "webBreaks": [
+      "[안내] 2026년 12월 정기 보안 점검이 진행됩니다. 점검 시간(12/15 22:00~24:00)에는 사내 포털과 메일(mail.example.co.kr) 접속이 일",
+      "시 중단될 수 있으니 업무에 참고하시기 바랍니다. 문의: 정보보안팀 내선 1234, Security-Operations-Center@example.co.kr"
+    ]
+  },
+  {
+    "popup": "RICH-1000",
+    "scale": 1.5,
+    "block": 0,
+    "sample": "[안내] 2026년 12월 정기 ",
+    "wpfLines": 2,
+    "webLines": 2,
+    "firstDiffLine": -1,
+    "wpfHeight": 48,
+    "webHeight": 45,
+    "heightDiff": -3,
+    "wpfPitch": 24,
+    "webPitch": 22.5,
+    "topDiff": 0,
+    "wpfBreaks": [
+      "[안내] 2026년 12월 정기 보안 점검이 진행됩니다. 점검 시간(12/15 22:00~24:00)에는 사내 포털과 메일(mail.example.co.kr) 접속이 일",
+      "시 중단될 수 있으니 업무에 참고하시기 바랍니다. 문의: 정보보안팀 내선 1234, Security-Operations-Center@example.co.kr"
+    ],
+    "webBreaks": [
+      "[안내] 2026년 12월 정기 보안 점검이 진행됩니다. 점검 시간(12/15 22:00~24:00)에는 사내 포털과 메일(mail.example.co.kr) 접속이 일",
+      "시 중단될 수 있으니 업무에 참고하시기 바랍니다. 문의: 정보보안팀 내선 1234, Security-Operations-Center@example.co.kr"
+    ]
+  },
+  {
+    "popup": "FONTS-560",
+    "scale": 1.5,
+    "block": 0,
+    "sample": "점검 시간에는 사내 포털과 메일 ",
+    "wpfLines": 2,
+    "webLines": 2,
+    "firstDiffLine": -1,
+    "wpfHeight": 48,
+    "webHeight": 48,
+    "heightDiff": 0,
+    "wpfPitch": 24,
+    "webPitch": 24,
+    "topDiff": 0,
+    "wpfBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 ",
+      "업무에 참고하시기 바랍니다. VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 ",
+      "업무에 참고하시기 바랍니다. VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "FONTS-560",
+    "scale": 1.5,
+    "block": 1,
+    "sample": "점검 시간에는 사내 포털과 메일 ",
+    "wpfLines": 2,
+    "webLines": 2,
+    "firstDiffLine": -1,
+    "wpfHeight": 48,
+    "webHeight": 48,
+    "heightDiff": 0,
+    "wpfPitch": 24,
+    "webPitch": 24,
+    "topDiff": 0,
+    "wpfBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 ",
+      "업무에 참고하시기 바랍니다. VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 ",
+      "업무에 참고하시기 바랍니다. VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "FONTS-560",
+    "scale": 1.5,
+    "block": 2,
+    "sample": "점검 시간에는 사내 포털과 메일 ",
+    "wpfLines": 2,
+    "webLines": 2,
+    "firstDiffLine": -1,
+    "wpfHeight": 48,
+    "webHeight": 48,
+    "heightDiff": 0,
+    "wpfPitch": 24,
+    "webPitch": 24,
+    "topDiff": 0,
+    "wpfBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 ",
+      "업무에 참고하시기 바랍니다. VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 ",
+      "업무에 참고하시기 바랍니다. VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "FONTS-560",
+    "scale": 1.5,
+    "block": 3,
+    "sample": "점검 시간에는 사내 포털과 메일 ",
+    "wpfLines": 2,
+    "webLines": 2,
+    "firstDiffLine": -1,
+    "wpfHeight": 48,
+    "webHeight": 48,
+    "heightDiff": 0,
+    "wpfPitch": 24,
+    "webPitch": 24,
+    "topDiff": 0,
+    "wpfBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 ",
+      "업무에 참고하시기 바랍니다. VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 ",
+      "업무에 참고하시기 바랍니다. VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "FONTS-560",
+    "scale": 1.5,
+    "block": 4,
+    "sample": "점검 시간에는 사내 포털과 메일 ",
+    "wpfLines": 2,
+    "webLines": 2,
+    "firstDiffLine": -1,
+    "wpfHeight": 48,
+    "webHeight": 48,
+    "heightDiff": 0,
+    "wpfPitch": 24,
+    "webPitch": 24,
+    "topDiff": 0,
+    "wpfBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 ",
+      "업무에 참고하시기 바랍니다. VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 ",
+      "업무에 참고하시기 바랍니다. VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "FONTS-560",
+    "scale": 1.5,
+    "block": 5,
+    "sample": "점검 시간에는 사내 포털과 메일 ",
+    "wpfLines": 2,
+    "webLines": 2,
+    "firstDiffLine": 0,
+    "wpfHeight": 48,
+    "webHeight": 49,
+    "heightDiff": 1,
+    "wpfPitch": 24,
+    "webPitch": 24.5,
+    "topDiff": 0,
+    "wpfBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 ",
+      "참고하시기 바랍니다. VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무",
+      "에 참고하시기 바랍니다. VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "SIZES-560",
+    "scale": 1.5,
+    "block": 0,
+    "sample": "점검 시간에는 사내 포털과 메일 ",
+    "wpfLines": 2,
+    "webLines": 2,
+    "firstDiffLine": -1,
+    "wpfHeight": 48,
+    "webHeight": 45,
+    "heightDiff": -3,
+    "wpfPitch": 24,
+    "webPitch": 22.5,
+    "topDiff": 0,
+    "wpfBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 참고하시기 ",
+      "바랍니다. VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 참고하시기 ",
+      "바랍니다. VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "SIZES-560",
+    "scale": 1.5,
+    "block": 1,
+    "sample": "점검 시간에는 사내 포털과 메일 ",
+    "wpfLines": 3,
+    "webLines": 3,
+    "firstDiffLine": -1,
+    "wpfHeight": 79.8,
+    "webHeight": 90,
+    "heightDiff": 10.2,
+    "wpfPitch": 26.599999999999994,
+    "webPitch": 30,
+    "topDiff": -3,
+    "wpfBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단",
+      "될 수 있으니 업무에 참고하시기 바랍니다. ",
+      "VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단",
+      "될 수 있으니 업무에 참고하시기 바랍니다. ",
+      "VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "SIZES-560",
+    "scale": 1.5,
+    "block": 2,
+    "sample": "점검 시간에는 사내 포털과 메일 ",
+    "wpfLines": 2,
+    "webLines": 2,
+    "firstDiffLine": -1,
+    "wpfHeight": 48,
+    "webHeight": 48,
+    "heightDiff": 0,
+    "wpfPitch": 24,
+    "webPitch": 24,
+    "topDiff": 7.2,
+    "wpfBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 ",
+      "업무에 참고하시기 바랍니다. VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 ",
+      "업무에 참고하시기 바랍니다. VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "SIZES-560",
+    "scale": 1.5,
+    "block": 3,
+    "sample": "점검 시간에는 사내 포털과 메일 ",
+    "wpfLines": 4,
+    "webLines": 4,
+    "firstDiffLine": -1,
+    "wpfHeight": 170.25,
+    "webHeight": 192,
+    "heightDiff": 21.75,
+    "wpfPitch": 42.56333333333333,
+    "webPitch": 48,
+    "topDiff": 7.2,
+    "wpfBreaks": [
+      "점검 시간에는 사내 포털과 메",
+      "일 접속이 일시 중단될 수 있으",
+      "니 업무에 참고하시기 바랍니",
+      "다. VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "점검 시간에는 사내 포털과 메",
+      "일 접속이 일시 중단될 수 있으",
+      "니 업무에 참고하시기 바랍니",
+      "다. VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "SIZES-560",
+    "scale": 1.5,
+    "block": 4,
+    "sample": "가운데 정렬 섞인 크기 점검 시간",
+    "wpfLines": 4,
+    "webLines": 4,
+    "firstDiffLine": -1,
+    "wpfHeight": 127.69,
+    "webHeight": 144,
+    "heightDiff": 16.31,
+    "wpfPitch": 28.293333333333333,
+    "webPitch": 36,
+    "topDiff": 28.95,
+    "wpfBreaks": [
+      "가운데 정렬 섞인 크기 점검 시간에는 사내 포털과 ",
+      "메일 접속이 일시 중단될 수 있으니 업무",
+      "에 참고하시기 바랍니다. ",
+      "VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "가운데 정렬 섞인 크기 점검 시간에는 사내 포털과 ",
+      "메일 접속이 일시 중단될 수 있으니 업무",
+      "에 참고하시기 바랍니다. ",
+      "VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "SURVEY-560",
+    "scale": 1.5,
+    "block": 0,
+    "sample": "교육 만족도 조사",
+    "wpfLines": 1,
+    "webLines": 1,
+    "firstDiffLine": -1,
+    "wpfHeight": 33.25,
+    "webHeight": 37.34,
+    "heightDiff": 4.09,
+    "wpfPitch": null,
+    "webPitch": null,
+    "topDiff": -4,
+    "wpfBreaks": [
+      "교육 만족도 조사"
+    ],
+    "webBreaks": [
+      "교육 만족도 조사"
+    ]
+  },
+  {
+    "popup": "SURVEY-560",
+    "scale": 1.5,
+    "block": 1,
+    "sample": "점검 시간에는 사내 포털과 메일 ",
+    "wpfLines": 2,
+    "webLines": 2,
+    "firstDiffLine": -1,
+    "wpfHeight": 44,
+    "webHeight": 44,
+    "heightDiff": 0,
+    "wpfPitch": 22,
+    "webPitch": 22,
+    "topDiff": 0.09,
+    "wpfBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 ",
+      "참고하시기 바랍니다. VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 ",
+      "참고하시기 바랍니다. VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "SURVEY-560",
+    "scale": 1.5,
+    "block": 2,
+    "sample": "[안내] 2026년 12월 정기 ",
+    "wpfLines": 5,
+    "webLines": 5,
+    "firstDiffLine": -1,
+    "wpfHeight": 120,
+    "webHeight": 121,
+    "heightDiff": 1,
+    "wpfPitch": 24,
+    "webPitch": 23.999999999999993,
+    "topDiff": 0.09,
+    "wpfBreaks": [
+      "[안내] 2026년 12월 정기 보안 점검이 진행됩니다. 점검 시간",
+      "(12/15 22:00~24:00)에는 사내 포털과 메일",
+      "(mail.example.co.kr) 접속이 일시 중단될 수 있으니 업무에 참",
+      "고하시기 바랍니다. 문의: 정보보안팀 내선 1234, Security-",
+      "Operations-Center@example.co.kr *   하나 선택"
+    ],
+    "webBreaks": [
+      "[안내] 2026년 12월 정기 보안 점검이 진행됩니다. 점검 시간",
+      "(12/15 22:00~24:00)에는 사내 포털과 메일",
+      "(mail.example.co.kr) 접속이 일시 중단될 수 있으니 업무에 참",
+      "고하시기 바랍니다. 문의: 정보보안팀 내선 1234, Security-",
+      "Operations-Center@example.co.kr *하나 선택"
+    ]
+  },
+  {
+    "popup": "SURVEY-560",
+    "scale": 1.5,
+    "block": 3,
+    "sample": "매우 그렇다",
+    "wpfLines": 1,
+    "webLines": 1,
+    "firstDiffLine": -1,
+    "wpfHeight": 18,
+    "webHeight": 18,
+    "heightDiff": 0,
+    "wpfPitch": null,
+    "webPitch": null,
+    "topDiff": 1.09,
+    "wpfBreaks": [
+      "매우 그렇다"
+    ],
+    "webBreaks": [
+      "매우 그렇다"
+    ]
+  },
+  {
+    "popup": "SURVEY-560",
+    "scale": 1.5,
+    "block": 4,
+    "sample": "점검 시간에는 사내 포털과 메일 ",
+    "wpfLines": 2,
+    "webLines": 2,
+    "firstDiffLine": -1,
+    "wpfHeight": 36,
+    "webHeight": 36,
+    "heightDiff": 0,
+    "wpfPitch": 18,
+    "webPitch": 18,
+    "topDiff": 1.09,
+    "wpfBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 ",
+      "참고하시기 바랍니다. VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 ",
+      "참고하시기 바랍니다. VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "SURVEY-560",
+    "scale": 1.5,
+    "block": 5,
+    "sample": "[안내] 2026년 12월 정기 ",
+    "wpfLines": 4,
+    "webLines": 4,
+    "firstDiffLine": -1,
+    "wpfHeight": 72,
+    "webHeight": 72,
+    "heightDiff": 0,
+    "wpfPitch": 18,
+    "webPitch": 18,
+    "topDiff": 1.09,
+    "wpfBreaks": [
+      "[안내] 2026년 12월 정기 보안 점검이 진행됩니다. 점검 시간(12/15 ",
+      "22:00~24:00)에는 사내 포털과 메일(mail.example.co.kr) 접속이 일시 중단",
+      "될 수 있으니 업무에 참고하시기 바랍니다. 문의: 정보보안팀 내선 1234, ",
+      "Security-Operations-Center@example.co.kr"
+    ],
+    "webBreaks": [
+      "[안내] 2026년 12월 정기 보안 점검이 진행됩니다. 점검 시간(12/15 ",
+      "22:00~24:00)에는 사내 포털과 메일(mail.example.co.kr) 접속이 일시 중단",
+      "될 수 있으니 업무에 참고하시기 바랍니다. 문의: 정보보안팀 내선 1234, ",
+      "Security-Operations-Center@example.co.kr"
+    ]
+  },
+  {
+    "popup": "FONTS-720",
+    "scale": 1.5,
+    "block": 0,
+    "sample": "점검 시간에는 사내 포털과 메일 ",
+    "wpfLines": 2,
+    "webLines": 2,
+    "firstDiffLine": -1,
+    "wpfHeight": 48,
+    "webHeight": 48,
+    "heightDiff": 0,
+    "wpfPitch": 24,
+    "webPitch": 24,
+    "topDiff": 0,
+    "wpfBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 참고하시기 바",
+      "랍니다. VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 참고하시기 바",
+      "랍니다. VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "FONTS-720",
+    "scale": 1.5,
+    "block": 1,
+    "sample": "점검 시간에는 사내 포털과 메일 ",
+    "wpfLines": 2,
+    "webLines": 2,
+    "firstDiffLine": -1,
+    "wpfHeight": 48,
+    "webHeight": 48,
+    "heightDiff": 0,
+    "wpfPitch": 24,
+    "webPitch": 24,
+    "topDiff": 0,
+    "wpfBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 참고하시기 바",
+      "랍니다. VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 참고하시기 바",
+      "랍니다. VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "FONTS-720",
+    "scale": 1.5,
+    "block": 2,
+    "sample": "점검 시간에는 사내 포털과 메일 ",
+    "wpfLines": 2,
+    "webLines": 2,
+    "firstDiffLine": -1,
+    "wpfHeight": 48,
+    "webHeight": 48,
+    "heightDiff": 0,
+    "wpfPitch": 24,
+    "webPitch": 24,
+    "topDiff": 0,
+    "wpfBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 참고하시기 바",
+      "랍니다. VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 참고하시기 바",
+      "랍니다. VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "FONTS-720",
+    "scale": 1.5,
+    "block": 3,
+    "sample": "점검 시간에는 사내 포털과 메일 ",
+    "wpfLines": 2,
+    "webLines": 2,
+    "firstDiffLine": -1,
+    "wpfHeight": 48,
+    "webHeight": 48,
+    "heightDiff": 0,
+    "wpfPitch": 24,
+    "webPitch": 24,
+    "topDiff": 0,
+    "wpfBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 참고하시기 바",
+      "랍니다. VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 참고하시기 바",
+      "랍니다. VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "FONTS-720",
+    "scale": 1.5,
+    "block": 4,
+    "sample": "점검 시간에는 사내 포털과 메일 ",
+    "wpfLines": 2,
+    "webLines": 2,
+    "firstDiffLine": -1,
+    "wpfHeight": 48,
+    "webHeight": 48,
+    "heightDiff": 0,
+    "wpfPitch": 24,
+    "webPitch": 24,
+    "topDiff": 0,
+    "wpfBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 참고하시기 바",
+      "랍니다. VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 참고하시기 바",
+      "랍니다. VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "FONTS-720",
+    "scale": 1.5,
+    "block": 5,
+    "sample": "점검 시간에는 사내 포털과 메일 ",
+    "wpfLines": 2,
+    "webLines": 2,
+    "firstDiffLine": -1,
+    "wpfHeight": 48,
+    "webHeight": 49,
+    "heightDiff": 1,
+    "wpfPitch": 24,
+    "webPitch": 24.5,
+    "topDiff": 0,
+    "wpfBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 참고하시기 바랍니다. ",
+      "VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 참고하시기 바랍니다. ",
+      "VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "SIZES-720",
+    "scale": 1.5,
+    "block": 0,
+    "sample": "점검 시간에는 사내 포털과 메일 ",
+    "wpfLines": 2,
+    "webLines": 2,
+    "firstDiffLine": -1,
+    "wpfHeight": 48,
+    "webHeight": 45,
+    "heightDiff": -3,
+    "wpfPitch": 24,
+    "webPitch": 22.5,
+    "topDiff": 0,
+    "wpfBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 참고하시기 바랍니다. VPN·Outlook·Teams ",
+      "포함."
+    ],
+    "webBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 참고하시기 바랍니다. VPN·Outlook·Teams ",
+      "포함."
+    ]
+  },
+  {
+    "popup": "SIZES-720",
+    "scale": 1.5,
+    "block": 1,
+    "sample": "점검 시간에는 사내 포털과 메일 ",
+    "wpfLines": 2,
+    "webLines": 2,
+    "firstDiffLine": -1,
+    "wpfHeight": 53.2,
+    "webHeight": 60,
+    "heightDiff": 6.8,
+    "wpfPitch": 26.599999999999994,
+    "webPitch": 30,
+    "topDiff": -3,
+    "wpfBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무",
+      "에 참고하시기 바랍니다. VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무",
+      "에 참고하시기 바랍니다. VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "SIZES-720",
+    "scale": 1.5,
+    "block": 2,
+    "sample": "점검 시간에는 사내 포털과 메일 ",
+    "wpfLines": 2,
+    "webLines": 2,
+    "firstDiffLine": -1,
+    "wpfHeight": 48,
+    "webHeight": 48,
+    "heightDiff": 0,
+    "wpfPitch": 24,
+    "webPitch": 24,
+    "topDiff": 3.8,
+    "wpfBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 참고하시기 바",
+      "랍니다. VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 참고하시기 바",
+      "랍니다. VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "SIZES-720",
+    "scale": 1.5,
+    "block": 3,
+    "sample": "점검 시간에는 사내 포털과 메일 ",
+    "wpfLines": 3,
+    "webLines": 3,
+    "firstDiffLine": -1,
+    "wpfHeight": 127.69,
+    "webHeight": 144,
+    "heightDiff": 16.31,
+    "wpfPitch": 42.565,
+    "webPitch": 48,
+    "topDiff": 3.8,
+    "wpfBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일",
+      "시 중단될 수 있으니 업무에 참고하시기 바",
+      "랍니다. VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일",
+      "시 중단될 수 있으니 업무에 참고하시기 바",
+      "랍니다. VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "SIZES-720",
+    "scale": 1.5,
+    "block": 4,
+    "sample": "가운데 정렬 섞인 크기 점검 시간",
+    "wpfLines": 3,
+    "webLines": 3,
+    "firstDiffLine": -1,
+    "wpfHeight": 95.77,
+    "webHeight": 108,
+    "heightDiff": 12.23,
+    "wpfPitch": 26.485000000000014,
+    "webPitch": 36,
+    "topDiff": 20.11,
+    "wpfBreaks": [
+      "가운데 정렬 섞인 크기 점검 시간에는 사내 포털과 메일 접속이 일",
+      "시 중단될 수 있으니 업무에 참고하시기 바랍니다. ",
+      "VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "가운데 정렬 섞인 크기 점검 시간에는 사내 포털과 메일 접속이 일",
+      "시 중단될 수 있으니 업무에 참고하시기 바랍니다. ",
+      "VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "SURVEY-720",
+    "scale": 1.5,
+    "block": 0,
+    "sample": "교육 만족도 조사",
+    "wpfLines": 1,
+    "webLines": 1,
+    "firstDiffLine": -1,
+    "wpfHeight": 33.25,
+    "webHeight": 37.34,
+    "heightDiff": 4.09,
+    "wpfPitch": null,
+    "webPitch": null,
+    "topDiff": -4,
+    "wpfBreaks": [
+      "교육 만족도 조사"
+    ],
+    "webBreaks": [
+      "교육 만족도 조사"
+    ]
+  },
+  {
+    "popup": "SURVEY-720",
+    "scale": 1.5,
+    "block": 1,
+    "sample": "점검 시간에는 사내 포털과 메일 ",
+    "wpfLines": 2,
+    "webLines": 2,
+    "firstDiffLine": -1,
+    "wpfHeight": 44,
+    "webHeight": 44,
+    "heightDiff": 0,
+    "wpfPitch": 22,
+    "webPitch": 22,
+    "topDiff": 0.09,
+    "wpfBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 참고하시기 바랍니다. ",
+      "VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 참고하시기 바랍니다. ",
+      "VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "SURVEY-720",
+    "scale": 1.5,
+    "block": 2,
+    "sample": "[안내] 2026년 12월 정기 ",
+    "wpfLines": 4,
+    "webLines": 4,
+    "firstDiffLine": -1,
+    "wpfHeight": 96,
+    "webHeight": 97,
+    "heightDiff": 1,
+    "wpfPitch": 24,
+    "webPitch": 23.99999999999999,
+    "topDiff": 0.09,
+    "wpfBreaks": [
+      "[안내] 2026년 12월 정기 보안 점검이 진행됩니다. 점검 시간(12/15 22:00~24:00)에",
+      "는 사내 포털과 메일(mail.example.co.kr) 접속이 일시 중단될 수 있으니 업무에 참고",
+      "하시기 바랍니다. 문의: 정보보안팀 내선 1234, Security-Operations-",
+      "Center@example.co.kr *   하나 선택"
+    ],
+    "webBreaks": [
+      "[안내] 2026년 12월 정기 보안 점검이 진행됩니다. 점검 시간(12/15 22:00~24:00)에",
+      "는 사내 포털과 메일(mail.example.co.kr) 접속이 일시 중단될 수 있으니 업무에 참고",
+      "하시기 바랍니다. 문의: 정보보안팀 내선 1234, Security-Operations-",
+      "Center@example.co.kr *하나 선택"
+    ]
+  },
+  {
+    "popup": "SURVEY-720",
+    "scale": 1.5,
+    "block": 3,
+    "sample": "매우 그렇다",
+    "wpfLines": 1,
+    "webLines": 1,
+    "firstDiffLine": -1,
+    "wpfHeight": 18,
+    "webHeight": 18,
+    "heightDiff": 0,
+    "wpfPitch": null,
+    "webPitch": null,
+    "topDiff": 1.09,
+    "wpfBreaks": [
+      "매우 그렇다"
+    ],
+    "webBreaks": [
+      "매우 그렇다"
+    ]
+  },
+  {
+    "popup": "SURVEY-720",
+    "scale": 1.5,
+    "block": 4,
+    "sample": "점검 시간에는 사내 포털과 메일 ",
+    "wpfLines": 2,
+    "webLines": 2,
+    "firstDiffLine": -1,
+    "wpfHeight": 36,
+    "webHeight": 36,
+    "heightDiff": 0,
+    "wpfPitch": 18,
+    "webPitch": 18,
+    "topDiff": 1.09,
+    "wpfBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 참고하시기 바랍니다. ",
+      "VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 참고하시기 바랍니다. ",
+      "VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "SURVEY-720",
+    "scale": 1.5,
+    "block": 5,
+    "sample": "[안내] 2026년 12월 정기 ",
+    "wpfLines": 3,
+    "webLines": 3,
+    "firstDiffLine": -1,
+    "wpfHeight": 54,
+    "webHeight": 54,
+    "heightDiff": 0,
+    "wpfPitch": 18,
+    "webPitch": 18,
+    "topDiff": 1.09,
+    "wpfBreaks": [
+      "[안내] 2026년 12월 정기 보안 점검이 진행됩니다. 점검 시간(12/15 22:00~24:00)에는 사내 포털과 메일",
+      "(mail.example.co.kr) 접속이 일시 중단될 수 있으니 업무에 참고하시기 바랍니다. 문의: 정보보안팀 내",
+      "선 1234, Security-Operations-Center@example.co.kr"
+    ],
+    "webBreaks": [
+      "[안내] 2026년 12월 정기 보안 점검이 진행됩니다. 점검 시간(12/15 22:00~24:00)에는 사내 포털과 메일",
+      "(mail.example.co.kr) 접속이 일시 중단될 수 있으니 업무에 참고하시기 바랍니다. 문의: 정보보안팀 내",
+      "선 1234, Security-Operations-Center@example.co.kr"
+    ]
+  },
+  {
+    "popup": "PLAIN-360",
+    "scale": 1.75,
+    "block": 0,
+    "sample": "[안내] 2026년 12월 정기 ",
+    "wpfLines": 8,
+    "webLines": 8,
+    "firstDiffLine": -1,
+    "wpfHeight": 192,
+    "webHeight": 180,
+    "heightDiff": -12,
+    "wpfPitch": 24,
+    "webPitch": 22.5,
+    "topDiff": 0,
+    "wpfBreaks": [
+      "[안내] 2026년 12월 정기 보안 점검이 ",
+      "진행됩니다. 점검 시간(12/15 ",
+      "22:00~24:00)에는 사내 포털과 메일",
+      "(mail.example.co.kr) 접속이 일시 중단",
+      "될 수 있으니 업무에 참고하시기 바랍",
+      "니다. 문의: 정보보안팀 내선 1234, ",
+      "Security-Operations-",
+      "Center@example.co.kr"
+    ],
+    "webBreaks": [
+      "[안내] 2026년 12월 정기 보안 점검이 ",
+      "진행됩니다. 점검 시간(12/15 ",
+      "22:00~24:00)에는 사내 포털과 메일",
+      "(mail.example.co.kr) 접속이 일시 중단",
+      "될 수 있으니 업무에 참고하시기 바랍",
+      "니다. 문의: 정보보안팀 내선 1234, ",
+      "Security-Operations-",
+      "Center@example.co.kr"
+    ]
+  },
+  {
+    "popup": "RICH-360",
+    "scale": 1.75,
+    "block": 0,
+    "sample": "[안내] 2026년 12월 정기 ",
+    "wpfLines": 8,
+    "webLines": 8,
+    "firstDiffLine": -1,
+    "wpfHeight": 192,
+    "webHeight": 180,
+    "heightDiff": -12,
+    "wpfPitch": 24,
+    "webPitch": 22.5,
+    "topDiff": 0,
+    "wpfBreaks": [
+      "[안내] 2026년 12월 정기 보안 점검이 ",
+      "진행됩니다. 점검 시간(12/15 ",
+      "22:00~24:00)에는 사내 포털과 메일",
+      "(mail.example.co.kr) 접속이 일시 중단",
+      "될 수 있으니 업무에 참고하시기 바랍",
+      "니다. 문의: 정보보안팀 내선 1234, ",
+      "Security-Operations-",
+      "Center@example.co.kr"
+    ],
+    "webBreaks": [
+      "[안내] 2026년 12월 정기 보안 점검이 ",
+      "진행됩니다. 점검 시간(12/15 ",
+      "22:00~24:00)에는 사내 포털과 메일",
+      "(mail.example.co.kr) 접속이 일시 중단",
+      "될 수 있으니 업무에 참고하시기 바랍",
+      "니다. 문의: 정보보안팀 내선 1234, ",
+      "Security-Operations-",
+      "Center@example.co.kr"
+    ]
+  },
+  {
+    "popup": "PLAIN-560",
+    "scale": 1.75,
+    "block": 0,
+    "sample": "[안내] 2026년 12월 정기 ",
+    "wpfLines": 4,
+    "webLines": 4,
+    "firstDiffLine": -1,
+    "wpfHeight": 96,
+    "webHeight": 90,
+    "heightDiff": -6,
+    "wpfPitch": 24,
+    "webPitch": 22.5,
+    "topDiff": 0,
+    "wpfBreaks": [
+      "[안내] 2026년 12월 정기 보안 점검이 진행됩니다. 점검 시간(12/15 ",
+      "22:00~24:00)에는 사내 포털과 메일(mail.example.co.kr) 접속이 일",
+      "시 중단될 수 있으니 업무에 참고하시기 바랍니다. 문의: 정보보안팀 ",
+      "내선 1234, Security-Operations-Center@example.co.kr"
+    ],
+    "webBreaks": [
+      "[안내] 2026년 12월 정기 보안 점검이 진행됩니다. 점검 시간(12/15 ",
+      "22:00~24:00)에는 사내 포털과 메일(mail.example.co.kr) 접속이 일",
+      "시 중단될 수 있으니 업무에 참고하시기 바랍니다. 문의: 정보보안팀 ",
+      "내선 1234, Security-Operations-Center@example.co.kr"
+    ]
+  },
+  {
+    "popup": "RICH-560",
+    "scale": 1.75,
+    "block": 0,
+    "sample": "[안내] 2026년 12월 정기 ",
+    "wpfLines": 4,
+    "webLines": 4,
+    "firstDiffLine": -1,
+    "wpfHeight": 96,
+    "webHeight": 90,
+    "heightDiff": -6,
+    "wpfPitch": 24,
+    "webPitch": 22.5,
+    "topDiff": 0,
+    "wpfBreaks": [
+      "[안내] 2026년 12월 정기 보안 점검이 진행됩니다. 점검 시간(12/15 ",
+      "22:00~24:00)에는 사내 포털과 메일(mail.example.co.kr) 접속이 일",
+      "시 중단될 수 있으니 업무에 참고하시기 바랍니다. 문의: 정보보안팀 ",
+      "내선 1234, Security-Operations-Center@example.co.kr"
+    ],
+    "webBreaks": [
+      "[안내] 2026년 12월 정기 보안 점검이 진행됩니다. 점검 시간(12/15 ",
+      "22:00~24:00)에는 사내 포털과 메일(mail.example.co.kr) 접속이 일",
+      "시 중단될 수 있으니 업무에 참고하시기 바랍니다. 문의: 정보보안팀 ",
+      "내선 1234, Security-Operations-Center@example.co.kr"
+    ]
+  },
+  {
+    "popup": "PLAIN-720",
+    "scale": 1.75,
+    "block": 0,
+    "sample": "[안내] 2026년 12월 정기 ",
+    "wpfLines": 3,
+    "webLines": 3,
+    "firstDiffLine": -1,
+    "wpfHeight": 72,
+    "webHeight": 67.5,
+    "heightDiff": -4.5,
+    "wpfPitch": 24,
+    "webPitch": 22.5,
+    "topDiff": 0,
+    "wpfBreaks": [
+      "[안내] 2026년 12월 정기 보안 점검이 진행됩니다. 점검 시간(12/15 22:00~24:00)에는 사내 ",
+      "포털과 메일(mail.example.co.kr) 접속이 일시 중단될 수 있으니 업무에 참고하시기 바랍니",
+      "다. 문의: 정보보안팀 내선 1234, Security-Operations-Center@example.co.kr"
+    ],
+    "webBreaks": [
+      "[안내] 2026년 12월 정기 보안 점검이 진행됩니다. 점검 시간(12/15 22:00~24:00)에는 사내 ",
+      "포털과 메일(mail.example.co.kr) 접속이 일시 중단될 수 있으니 업무에 참고하시기 바랍니",
+      "다. 문의: 정보보안팀 내선 1234, Security-Operations-Center@example.co.kr"
+    ]
+  },
+  {
+    "popup": "RICH-720",
+    "scale": 1.75,
+    "block": 0,
+    "sample": "[안내] 2026년 12월 정기 ",
+    "wpfLines": 3,
+    "webLines": 3,
+    "firstDiffLine": -1,
+    "wpfHeight": 72,
+    "webHeight": 67.5,
+    "heightDiff": -4.5,
+    "wpfPitch": 24,
+    "webPitch": 22.5,
+    "topDiff": 0,
+    "wpfBreaks": [
+      "[안내] 2026년 12월 정기 보안 점검이 진행됩니다. 점검 시간(12/15 22:00~24:00)에는 사내 ",
+      "포털과 메일(mail.example.co.kr) 접속이 일시 중단될 수 있으니 업무에 참고하시기 바랍니",
+      "다. 문의: 정보보안팀 내선 1234, Security-Operations-Center@example.co.kr"
+    ],
+    "webBreaks": [
+      "[안내] 2026년 12월 정기 보안 점검이 진행됩니다. 점검 시간(12/15 22:00~24:00)에는 사내 ",
+      "포털과 메일(mail.example.co.kr) 접속이 일시 중단될 수 있으니 업무에 참고하시기 바랍니",
+      "다. 문의: 정보보안팀 내선 1234, Security-Operations-Center@example.co.kr"
+    ]
+  },
+  {
+    "popup": "PLAIN-1000",
+    "scale": 1.75,
+    "block": 0,
+    "sample": "[안내] 2026년 12월 정기 ",
+    "wpfLines": 2,
+    "webLines": 2,
+    "firstDiffLine": -1,
+    "wpfHeight": 48,
+    "webHeight": 45,
+    "heightDiff": -3,
+    "wpfPitch": 24,
+    "webPitch": 22.5,
+    "topDiff": 0,
+    "wpfBreaks": [
+      "[안내] 2026년 12월 정기 보안 점검이 진행됩니다. 점검 시간(12/15 22:00~24:00)에는 사내 포털과 메일(mail.example.co.kr) 접속이 일",
+      "시 중단될 수 있으니 업무에 참고하시기 바랍니다. 문의: 정보보안팀 내선 1234, Security-Operations-Center@example.co.kr"
+    ],
+    "webBreaks": [
+      "[안내] 2026년 12월 정기 보안 점검이 진행됩니다. 점검 시간(12/15 22:00~24:00)에는 사내 포털과 메일(mail.example.co.kr) 접속이 일",
+      "시 중단될 수 있으니 업무에 참고하시기 바랍니다. 문의: 정보보안팀 내선 1234, Security-Operations-Center@example.co.kr"
+    ]
+  },
+  {
+    "popup": "RICH-1000",
+    "scale": 1.75,
+    "block": 0,
+    "sample": "[안내] 2026년 12월 정기 ",
+    "wpfLines": 2,
+    "webLines": 2,
+    "firstDiffLine": -1,
+    "wpfHeight": 48,
+    "webHeight": 45,
+    "heightDiff": -3,
+    "wpfPitch": 24,
+    "webPitch": 22.5,
+    "topDiff": 0,
+    "wpfBreaks": [
+      "[안내] 2026년 12월 정기 보안 점검이 진행됩니다. 점검 시간(12/15 22:00~24:00)에는 사내 포털과 메일(mail.example.co.kr) 접속이 일",
+      "시 중단될 수 있으니 업무에 참고하시기 바랍니다. 문의: 정보보안팀 내선 1234, Security-Operations-Center@example.co.kr"
+    ],
+    "webBreaks": [
+      "[안내] 2026년 12월 정기 보안 점검이 진행됩니다. 점검 시간(12/15 22:00~24:00)에는 사내 포털과 메일(mail.example.co.kr) 접속이 일",
+      "시 중단될 수 있으니 업무에 참고하시기 바랍니다. 문의: 정보보안팀 내선 1234, Security-Operations-Center@example.co.kr"
+    ]
+  },
+  {
+    "popup": "FONTS-560",
+    "scale": 1.75,
+    "block": 0,
+    "sample": "점검 시간에는 사내 포털과 메일 ",
+    "wpfLines": 2,
+    "webLines": 2,
+    "firstDiffLine": -1,
+    "wpfHeight": 48,
+    "webHeight": 48,
+    "heightDiff": 0,
+    "wpfPitch": 24,
+    "webPitch": 24,
+    "topDiff": 0,
+    "wpfBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 ",
+      "업무에 참고하시기 바랍니다. VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 ",
+      "업무에 참고하시기 바랍니다. VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "FONTS-560",
+    "scale": 1.75,
+    "block": 1,
+    "sample": "점검 시간에는 사내 포털과 메일 ",
+    "wpfLines": 2,
+    "webLines": 2,
+    "firstDiffLine": -1,
+    "wpfHeight": 48,
+    "webHeight": 48,
+    "heightDiff": 0,
+    "wpfPitch": 24,
+    "webPitch": 24,
+    "topDiff": 0,
+    "wpfBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 ",
+      "업무에 참고하시기 바랍니다. VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 ",
+      "업무에 참고하시기 바랍니다. VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "FONTS-560",
+    "scale": 1.75,
+    "block": 2,
+    "sample": "점검 시간에는 사내 포털과 메일 ",
+    "wpfLines": 2,
+    "webLines": 2,
+    "firstDiffLine": -1,
+    "wpfHeight": 48,
+    "webHeight": 48,
+    "heightDiff": 0,
+    "wpfPitch": 24,
+    "webPitch": 24,
+    "topDiff": 0,
+    "wpfBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 ",
+      "업무에 참고하시기 바랍니다. VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 ",
+      "업무에 참고하시기 바랍니다. VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "FONTS-560",
+    "scale": 1.75,
+    "block": 3,
+    "sample": "점검 시간에는 사내 포털과 메일 ",
+    "wpfLines": 2,
+    "webLines": 2,
+    "firstDiffLine": -1,
+    "wpfHeight": 48,
+    "webHeight": 48,
+    "heightDiff": 0,
+    "wpfPitch": 24,
+    "webPitch": 24,
+    "topDiff": 0,
+    "wpfBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 ",
+      "업무에 참고하시기 바랍니다. VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 ",
+      "업무에 참고하시기 바랍니다. VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "FONTS-560",
+    "scale": 1.75,
+    "block": 4,
+    "sample": "점검 시간에는 사내 포털과 메일 ",
+    "wpfLines": 2,
+    "webLines": 2,
+    "firstDiffLine": -1,
+    "wpfHeight": 48,
+    "webHeight": 48,
+    "heightDiff": 0,
+    "wpfPitch": 24,
+    "webPitch": 24,
+    "topDiff": 0,
+    "wpfBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 ",
+      "업무에 참고하시기 바랍니다. VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 ",
+      "업무에 참고하시기 바랍니다. VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "FONTS-560",
+    "scale": 1.75,
+    "block": 5,
+    "sample": "점검 시간에는 사내 포털과 메일 ",
+    "wpfLines": 2,
+    "webLines": 2,
+    "firstDiffLine": 0,
+    "wpfHeight": 48,
+    "webHeight": 49,
+    "heightDiff": 1,
+    "wpfPitch": 24,
+    "webPitch": 24.5,
+    "topDiff": 0,
+    "wpfBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 ",
+      "참고하시기 바랍니다. VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무",
+      "에 참고하시기 바랍니다. VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "SIZES-560",
+    "scale": 1.75,
+    "block": 0,
+    "sample": "점검 시간에는 사내 포털과 메일 ",
+    "wpfLines": 2,
+    "webLines": 2,
+    "firstDiffLine": -1,
+    "wpfHeight": 48,
+    "webHeight": 45,
+    "heightDiff": -3,
+    "wpfPitch": 24,
+    "webPitch": 22.5,
+    "topDiff": 0,
+    "wpfBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 참고하시기 ",
+      "바랍니다. VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 참고하시기 ",
+      "바랍니다. VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "SIZES-560",
+    "scale": 1.75,
+    "block": 1,
+    "sample": "점검 시간에는 사내 포털과 메일 ",
+    "wpfLines": 3,
+    "webLines": 3,
+    "firstDiffLine": -1,
+    "wpfHeight": 79.8,
+    "webHeight": 90,
+    "heightDiff": 10.2,
+    "wpfPitch": 26.599999999999994,
+    "webPitch": 30,
+    "topDiff": -3,
+    "wpfBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단",
+      "될 수 있으니 업무에 참고하시기 바랍니다. ",
+      "VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단",
+      "될 수 있으니 업무에 참고하시기 바랍니다. ",
+      "VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "SIZES-560",
+    "scale": 1.75,
+    "block": 2,
+    "sample": "점검 시간에는 사내 포털과 메일 ",
+    "wpfLines": 2,
+    "webLines": 2,
+    "firstDiffLine": -1,
+    "wpfHeight": 48,
+    "webHeight": 48,
+    "heightDiff": 0,
+    "wpfPitch": 24,
+    "webPitch": 24,
+    "topDiff": 7.2,
+    "wpfBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 ",
+      "업무에 참고하시기 바랍니다. VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 ",
+      "업무에 참고하시기 바랍니다. VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "SIZES-560",
+    "scale": 1.75,
+    "block": 3,
+    "sample": "점검 시간에는 사내 포털과 메일 ",
+    "wpfLines": 4,
+    "webLines": 4,
+    "firstDiffLine": -1,
+    "wpfHeight": 170.25,
+    "webHeight": 192,
+    "heightDiff": 21.75,
+    "wpfPitch": 42.56333333333333,
+    "webPitch": 48,
+    "topDiff": 7.2,
+    "wpfBreaks": [
+      "점검 시간에는 사내 포털과 메",
+      "일 접속이 일시 중단될 수 있으",
+      "니 업무에 참고하시기 바랍니",
+      "다. VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "점검 시간에는 사내 포털과 메",
+      "일 접속이 일시 중단될 수 있으",
+      "니 업무에 참고하시기 바랍니",
+      "다. VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "SIZES-560",
+    "scale": 1.75,
+    "block": 4,
+    "sample": "가운데 정렬 섞인 크기 점검 시간",
+    "wpfLines": 4,
+    "webLines": 4,
+    "firstDiffLine": -1,
+    "wpfHeight": 127.69,
+    "webHeight": 144,
+    "heightDiff": 16.31,
+    "wpfPitch": 28.293333333333333,
+    "webPitch": 36,
+    "topDiff": 28.95,
+    "wpfBreaks": [
+      "가운데 정렬 섞인 크기 점검 시간에는 사내 포털과 ",
+      "메일 접속이 일시 중단될 수 있으니 업무",
+      "에 참고하시기 바랍니다. ",
+      "VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "가운데 정렬 섞인 크기 점검 시간에는 사내 포털과 ",
+      "메일 접속이 일시 중단될 수 있으니 업무",
+      "에 참고하시기 바랍니다. ",
+      "VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "SURVEY-560",
+    "scale": 1.75,
+    "block": 0,
+    "sample": "교육 만족도 조사",
+    "wpfLines": 1,
+    "webLines": 1,
+    "firstDiffLine": -1,
+    "wpfHeight": 33.25,
+    "webHeight": 37.34,
+    "heightDiff": 4.09,
+    "wpfPitch": null,
+    "webPitch": null,
+    "topDiff": -4,
+    "wpfBreaks": [
+      "교육 만족도 조사"
+    ],
+    "webBreaks": [
+      "교육 만족도 조사"
+    ]
+  },
+  {
+    "popup": "SURVEY-560",
+    "scale": 1.75,
+    "block": 1,
+    "sample": "점검 시간에는 사내 포털과 메일 ",
+    "wpfLines": 2,
+    "webLines": 2,
+    "firstDiffLine": -1,
+    "wpfHeight": 44,
+    "webHeight": 44,
+    "heightDiff": 0,
+    "wpfPitch": 22,
+    "webPitch": 22,
+    "topDiff": 0.09,
+    "wpfBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 ",
+      "참고하시기 바랍니다. VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 ",
+      "참고하시기 바랍니다. VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "SURVEY-560",
+    "scale": 1.75,
+    "block": 2,
+    "sample": "[안내] 2026년 12월 정기 ",
+    "wpfLines": 5,
+    "webLines": 5,
+    "firstDiffLine": -1,
+    "wpfHeight": 120,
+    "webHeight": 121,
+    "heightDiff": 1,
+    "wpfPitch": 24,
+    "webPitch": 23.999999999999993,
+    "topDiff": 0.09,
+    "wpfBreaks": [
+      "[안내] 2026년 12월 정기 보안 점검이 진행됩니다. 점검 시간",
+      "(12/15 22:00~24:00)에는 사내 포털과 메일",
+      "(mail.example.co.kr) 접속이 일시 중단될 수 있으니 업무에 참",
+      "고하시기 바랍니다. 문의: 정보보안팀 내선 1234, Security-",
+      "Operations-Center@example.co.kr *   하나 선택"
+    ],
+    "webBreaks": [
+      "[안내] 2026년 12월 정기 보안 점검이 진행됩니다. 점검 시간",
+      "(12/15 22:00~24:00)에는 사내 포털과 메일",
+      "(mail.example.co.kr) 접속이 일시 중단될 수 있으니 업무에 참",
+      "고하시기 바랍니다. 문의: 정보보안팀 내선 1234, Security-",
+      "Operations-Center@example.co.kr *하나 선택"
+    ]
+  },
+  {
+    "popup": "SURVEY-560",
+    "scale": 1.75,
+    "block": 3,
+    "sample": "매우 그렇다",
+    "wpfLines": 1,
+    "webLines": 1,
+    "firstDiffLine": -1,
+    "wpfHeight": 18,
+    "webHeight": 18,
+    "heightDiff": 0,
+    "wpfPitch": null,
+    "webPitch": null,
+    "topDiff": 1.09,
+    "wpfBreaks": [
+      "매우 그렇다"
+    ],
+    "webBreaks": [
+      "매우 그렇다"
+    ]
+  },
+  {
+    "popup": "SURVEY-560",
+    "scale": 1.75,
+    "block": 4,
+    "sample": "점검 시간에는 사내 포털과 메일 ",
+    "wpfLines": 2,
+    "webLines": 2,
+    "firstDiffLine": -1,
+    "wpfHeight": 36,
+    "webHeight": 36,
+    "heightDiff": 0,
+    "wpfPitch": 18,
+    "webPitch": 18,
+    "topDiff": 1.09,
+    "wpfBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 ",
+      "참고하시기 바랍니다. VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 ",
+      "참고하시기 바랍니다. VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "SURVEY-560",
+    "scale": 1.75,
+    "block": 5,
+    "sample": "[안내] 2026년 12월 정기 ",
+    "wpfLines": 4,
+    "webLines": 4,
+    "firstDiffLine": -1,
+    "wpfHeight": 72,
+    "webHeight": 72,
+    "heightDiff": 0,
+    "wpfPitch": 18,
+    "webPitch": 18,
+    "topDiff": 1.09,
+    "wpfBreaks": [
+      "[안내] 2026년 12월 정기 보안 점검이 진행됩니다. 점검 시간(12/15 ",
+      "22:00~24:00)에는 사내 포털과 메일(mail.example.co.kr) 접속이 일시 중단",
+      "될 수 있으니 업무에 참고하시기 바랍니다. 문의: 정보보안팀 내선 1234, ",
+      "Security-Operations-Center@example.co.kr"
+    ],
+    "webBreaks": [
+      "[안내] 2026년 12월 정기 보안 점검이 진행됩니다. 점검 시간(12/15 ",
+      "22:00~24:00)에는 사내 포털과 메일(mail.example.co.kr) 접속이 일시 중단",
+      "될 수 있으니 업무에 참고하시기 바랍니다. 문의: 정보보안팀 내선 1234, ",
+      "Security-Operations-Center@example.co.kr"
+    ]
+  },
+  {
+    "popup": "FONTS-720",
+    "scale": 1.75,
+    "block": 0,
+    "sample": "점검 시간에는 사내 포털과 메일 ",
+    "wpfLines": 2,
+    "webLines": 2,
+    "firstDiffLine": -1,
+    "wpfHeight": 48,
+    "webHeight": 48,
+    "heightDiff": 0,
+    "wpfPitch": 24,
+    "webPitch": 24,
+    "topDiff": 0,
+    "wpfBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 참고하시기 바",
+      "랍니다. VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 참고하시기 바",
+      "랍니다. VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "FONTS-720",
+    "scale": 1.75,
+    "block": 1,
+    "sample": "점검 시간에는 사내 포털과 메일 ",
+    "wpfLines": 2,
+    "webLines": 2,
+    "firstDiffLine": -1,
+    "wpfHeight": 48,
+    "webHeight": 48,
+    "heightDiff": 0,
+    "wpfPitch": 24,
+    "webPitch": 24,
+    "topDiff": 0,
+    "wpfBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 참고하시기 바",
+      "랍니다. VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 참고하시기 바",
+      "랍니다. VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "FONTS-720",
+    "scale": 1.75,
+    "block": 2,
+    "sample": "점검 시간에는 사내 포털과 메일 ",
+    "wpfLines": 2,
+    "webLines": 2,
+    "firstDiffLine": -1,
+    "wpfHeight": 48,
+    "webHeight": 48,
+    "heightDiff": 0,
+    "wpfPitch": 24,
+    "webPitch": 24,
+    "topDiff": 0,
+    "wpfBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 참고하시기 바",
+      "랍니다. VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 참고하시기 바",
+      "랍니다. VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "FONTS-720",
+    "scale": 1.75,
+    "block": 3,
+    "sample": "점검 시간에는 사내 포털과 메일 ",
+    "wpfLines": 2,
+    "webLines": 2,
+    "firstDiffLine": -1,
+    "wpfHeight": 48,
+    "webHeight": 48,
+    "heightDiff": 0,
+    "wpfPitch": 24,
+    "webPitch": 24,
+    "topDiff": 0,
+    "wpfBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 참고하시기 바",
+      "랍니다. VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 참고하시기 바",
+      "랍니다. VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "FONTS-720",
+    "scale": 1.75,
+    "block": 4,
+    "sample": "점검 시간에는 사내 포털과 메일 ",
+    "wpfLines": 2,
+    "webLines": 2,
+    "firstDiffLine": -1,
+    "wpfHeight": 48,
+    "webHeight": 48,
+    "heightDiff": 0,
+    "wpfPitch": 24,
+    "webPitch": 24,
+    "topDiff": 0,
+    "wpfBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 참고하시기 바",
+      "랍니다. VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 참고하시기 바",
+      "랍니다. VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "FONTS-720",
+    "scale": 1.75,
+    "block": 5,
+    "sample": "점검 시간에는 사내 포털과 메일 ",
+    "wpfLines": 2,
+    "webLines": 2,
+    "firstDiffLine": -1,
+    "wpfHeight": 48,
+    "webHeight": 49,
+    "heightDiff": 1,
+    "wpfPitch": 24,
+    "webPitch": 24.5,
+    "topDiff": 0,
+    "wpfBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 참고하시기 바랍니다. ",
+      "VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 참고하시기 바랍니다. ",
+      "VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "SIZES-720",
+    "scale": 1.75,
+    "block": 0,
+    "sample": "점검 시간에는 사내 포털과 메일 ",
+    "wpfLines": 2,
+    "webLines": 2,
+    "firstDiffLine": -1,
+    "wpfHeight": 48,
+    "webHeight": 45,
+    "heightDiff": -3,
+    "wpfPitch": 24,
+    "webPitch": 22.5,
+    "topDiff": 0,
+    "wpfBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 참고하시기 바랍니다. VPN·Outlook·Teams ",
+      "포함."
+    ],
+    "webBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 참고하시기 바랍니다. VPN·Outlook·Teams ",
+      "포함."
+    ]
+  },
+  {
+    "popup": "SIZES-720",
+    "scale": 1.75,
+    "block": 1,
+    "sample": "점검 시간에는 사내 포털과 메일 ",
+    "wpfLines": 2,
+    "webLines": 2,
+    "firstDiffLine": -1,
+    "wpfHeight": 53.2,
+    "webHeight": 60,
+    "heightDiff": 6.8,
+    "wpfPitch": 26.599999999999994,
+    "webPitch": 30,
+    "topDiff": -3,
+    "wpfBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무",
+      "에 참고하시기 바랍니다. VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무",
+      "에 참고하시기 바랍니다. VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "SIZES-720",
+    "scale": 1.75,
+    "block": 2,
+    "sample": "점검 시간에는 사내 포털과 메일 ",
+    "wpfLines": 2,
+    "webLines": 2,
+    "firstDiffLine": -1,
+    "wpfHeight": 48,
+    "webHeight": 48,
+    "heightDiff": 0,
+    "wpfPitch": 24,
+    "webPitch": 24,
+    "topDiff": 3.8,
+    "wpfBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 참고하시기 바",
+      "랍니다. VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 참고하시기 바",
+      "랍니다. VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "SIZES-720",
+    "scale": 1.75,
+    "block": 3,
+    "sample": "점검 시간에는 사내 포털과 메일 ",
+    "wpfLines": 3,
+    "webLines": 3,
+    "firstDiffLine": -1,
+    "wpfHeight": 127.69,
+    "webHeight": 144,
+    "heightDiff": 16.31,
+    "wpfPitch": 42.565,
+    "webPitch": 48,
+    "topDiff": 3.8,
+    "wpfBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일",
+      "시 중단될 수 있으니 업무에 참고하시기 바",
+      "랍니다. VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일",
+      "시 중단될 수 있으니 업무에 참고하시기 바",
+      "랍니다. VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "SIZES-720",
+    "scale": 1.75,
+    "block": 4,
+    "sample": "가운데 정렬 섞인 크기 점검 시간",
+    "wpfLines": 3,
+    "webLines": 3,
+    "firstDiffLine": -1,
+    "wpfHeight": 95.77,
+    "webHeight": 108,
+    "heightDiff": 12.23,
+    "wpfPitch": 26.485000000000014,
+    "webPitch": 36,
+    "topDiff": 20.11,
+    "wpfBreaks": [
+      "가운데 정렬 섞인 크기 점검 시간에는 사내 포털과 메일 접속이 일",
+      "시 중단될 수 있으니 업무에 참고하시기 바랍니다. ",
+      "VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "가운데 정렬 섞인 크기 점검 시간에는 사내 포털과 메일 접속이 일",
+      "시 중단될 수 있으니 업무에 참고하시기 바랍니다. ",
+      "VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "SURVEY-720",
+    "scale": 1.75,
+    "block": 0,
+    "sample": "교육 만족도 조사",
+    "wpfLines": 1,
+    "webLines": 1,
+    "firstDiffLine": -1,
+    "wpfHeight": 33.25,
+    "webHeight": 37.34,
+    "heightDiff": 4.09,
+    "wpfPitch": null,
+    "webPitch": null,
+    "topDiff": -4,
+    "wpfBreaks": [
+      "교육 만족도 조사"
+    ],
+    "webBreaks": [
+      "교육 만족도 조사"
+    ]
+  },
+  {
+    "popup": "SURVEY-720",
+    "scale": 1.75,
+    "block": 1,
+    "sample": "점검 시간에는 사내 포털과 메일 ",
+    "wpfLines": 2,
+    "webLines": 2,
+    "firstDiffLine": -1,
+    "wpfHeight": 44,
+    "webHeight": 44,
+    "heightDiff": 0,
+    "wpfPitch": 22,
+    "webPitch": 22,
+    "topDiff": 0.09,
+    "wpfBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 참고하시기 바랍니다. ",
+      "VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 참고하시기 바랍니다. ",
+      "VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "SURVEY-720",
+    "scale": 1.75,
+    "block": 2,
+    "sample": "[안내] 2026년 12월 정기 ",
+    "wpfLines": 4,
+    "webLines": 4,
+    "firstDiffLine": -1,
+    "wpfHeight": 96,
+    "webHeight": 97,
+    "heightDiff": 1,
+    "wpfPitch": 24,
+    "webPitch": 23.99999999999999,
+    "topDiff": 0.09,
+    "wpfBreaks": [
+      "[안내] 2026년 12월 정기 보안 점검이 진행됩니다. 점검 시간(12/15 22:00~24:00)에",
+      "는 사내 포털과 메일(mail.example.co.kr) 접속이 일시 중단될 수 있으니 업무에 참고",
+      "하시기 바랍니다. 문의: 정보보안팀 내선 1234, Security-Operations-",
+      "Center@example.co.kr *   하나 선택"
+    ],
+    "webBreaks": [
+      "[안내] 2026년 12월 정기 보안 점검이 진행됩니다. 점검 시간(12/15 22:00~24:00)에",
+      "는 사내 포털과 메일(mail.example.co.kr) 접속이 일시 중단될 수 있으니 업무에 참고",
+      "하시기 바랍니다. 문의: 정보보안팀 내선 1234, Security-Operations-",
+      "Center@example.co.kr *하나 선택"
+    ]
+  },
+  {
+    "popup": "SURVEY-720",
+    "scale": 1.75,
+    "block": 3,
+    "sample": "매우 그렇다",
+    "wpfLines": 1,
+    "webLines": 1,
+    "firstDiffLine": -1,
+    "wpfHeight": 18,
+    "webHeight": 18,
+    "heightDiff": 0,
+    "wpfPitch": null,
+    "webPitch": null,
+    "topDiff": 1.09,
+    "wpfBreaks": [
+      "매우 그렇다"
+    ],
+    "webBreaks": [
+      "매우 그렇다"
+    ]
+  },
+  {
+    "popup": "SURVEY-720",
+    "scale": 1.75,
+    "block": 4,
+    "sample": "점검 시간에는 사내 포털과 메일 ",
+    "wpfLines": 2,
+    "webLines": 2,
+    "firstDiffLine": -1,
+    "wpfHeight": 36,
+    "webHeight": 36,
+    "heightDiff": 0,
+    "wpfPitch": 18,
+    "webPitch": 18,
+    "topDiff": 1.09,
+    "wpfBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 참고하시기 바랍니다. ",
+      "VPN·Outlook·Teams 포함."
+    ],
+    "webBreaks": [
+      "점검 시간에는 사내 포털과 메일 접속이 일시 중단될 수 있으니 업무에 참고하시기 바랍니다. ",
+      "VPN·Outlook·Teams 포함."
+    ]
+  },
+  {
+    "popup": "SURVEY-720",
+    "scale": 1.75,
+    "block": 5,
+    "sample": "[안내] 2026년 12월 정기 ",
+    "wpfLines": 3,
+    "webLines": 3,
+    "firstDiffLine": -1,
+    "wpfHeight": 54,
+    "webHeight": 54,
+    "heightDiff": 0,
+    "wpfPitch": 18,
+    "webPitch": 18,
+    "topDiff": 1.09,
+    "wpfBreaks": [
+      "[안내] 2026년 12월 정기 보안 점검이 진행됩니다. 점검 시간(12/15 22:00~24:00)에는 사내 포털과 메일",
+      "(mail.example.co.kr) 접속이 일시 중단될 수 있으니 업무에 참고하시기 바랍니다. 문의: 정보보안팀 내",
+      "선 1234, Security-Operations-Center@example.co.kr"
+    ],
+    "webBreaks": [
+      "[안내] 2026년 12월 정기 보안 점검이 진행됩니다. 점검 시간(12/15 22:00~24:00)에는 사내 포털과 메일",
+      "(mail.example.co.kr) 접속이 일시 중단될 수 있으니 업무에 참고하시기 바랍니다. 문의: 정보보안팀 내",
+      "선 1234, Security-Operations-Center@example.co.kr"
+    ]
+  }
+]

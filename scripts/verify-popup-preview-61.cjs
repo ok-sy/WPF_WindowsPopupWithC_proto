@@ -657,6 +657,21 @@ const check = (ok, message) => { if (!ok) throw Error(message); checks++; if (pr
   await run("document.getElementById('closed-net-global-25').remove()");
   const richDiff = Object.keys(richBefore).filter(k => richBefore[k] !== richAfter[k] || richBefore[k] === null).map(k => `${k}: ${richBefore[k]} -> ${richAfter[k]}`);
   check(richDiff.length === 0, '[globalStyle 11-25] closed-net body 700/12px does not change weight/italic/family of rich preview runs (TEXT, SURVEY, QUIZ, VIDEO): ' + JSON.stringify(richDiff));
+  // 2026-11-30 TEXT 본문 줄 높이(measure-text-wrap-61 측정 후 수정): WPF와 같은 round(크기 × 1.6). 일반·서식 본문, 폐쇄망 body1 12px 규칙에서도 같다.
+  const lineHeights = async () => run(`(()=>{const find=t=>Array.from(document.querySelectorAll('#root *')).find(e=>getComputedStyle(e).display!=='inline'&&e.textContent.trim()===t&&!Array.from(e.children).some(c=>getComputedStyle(c).display!=='inline'&&c.textContent.trim()===t));
+    const lh=e=>e?getComputedStyle(e).lineHeight:null;return {plain:lh(find('줄 높이 일반')),rich:lh(find('줄 높이 서식')),big:find('큰 글자 서식')?find('큰 글자 서식').getBoundingClientRect().height:null};})()`);
+  for (const rule of [false, true]) {
+    await run(`window.body1Rule = ${rule}`);
+    for (const [size, expected] of [[null, 24], [20, 32]]) {
+      const extra = size ? {bodyFontSize: size} : {};
+      await render('TEXT', {}, {showPlainText: true, plainText: '줄 높이 일반', ...extra}); const plain = (await lineHeights()).plain;
+      await render('TEXT', {}, {showPlainText: true, plainText: '줄 높이 서식', textBlocks: [{alignment: 'LEFT', runs: [{text: '줄 높이 서식'}]}, {alignment: 'LEFT', runs: [{text: '큰 글자 서식', size: 32}]}], ...extra});
+      const rich = await lineHeights();
+      check(plain === expected + 'px' && rich.rich === expected + 'px' && rich.big > expected,
+        `[61-23 LH] TEXT body line height = round(size × 1.6) like WPF (body ${size ?? 15}, closed-net body1 rule ${rule}), larger runs grow the line: ` + JSON.stringify({plain, rich}));
+    }
+  }
+  await run('window.body1Rule = false');
   check(await run('window.__errors.length') === 0, 'No runtime errors: ' + await run('JSON.stringify(window.__errors)'));
   console.log('PASS: ' + checks + ' TODO61 preview component checks');
 })().catch(error => {console.error(error); process.exitCode = 1;}).finally(() => {socket?.close(); browser?.kill(); server?.close();});

@@ -10,7 +10,7 @@ import PopupFooter, { PopupFooterButton } from './PopupFooter';
 import { POPUP_COLORS, POPUP_LAYOUT } from './popupLayout';
 import { readTextBlocks } from './popupRichText';
 import PopupRichBlocks, { richBlocksOrNull } from './PopupRichBlocks';
-import { POPUP_DEFAULT_FONT_SIZES, popupFontSize, popupWindowBounds } from './popupCommon';
+import { POPUP_DEFAULT_FONT_SIZES, popupFontSize, popupWindowBounds, textBodyLineHeight } from './popupCommon';
 import { POPUP_DEFAULTS } from './popupDefaults';
 import { PREVIEW_WINDOW_SHADOW, previewShadowMargin, previewWindowShadow, readScreenWorkArea } from './popupPreviewDialogLayout';
 import { buildQuizResultNotice, SURVEY_COMPLETED_MESSAGE } from './popupQuizResultNotice';
@@ -292,6 +292,8 @@ function PopupBody({
   }
 
   const showPlainText = content.showPlainText !== false;
+  // 서식 문단 줄 높이: 바깥 상자와 같은 TEXT 본문 규칙(WPF 서식 문단 LineHeight·MaxHeight, 2026-11-30).
+  const textLineHeight = textBodyLineHeight(popupFontSize(popup, 'bodyFontSize') ?? POPUP_DEFAULT_FONT_SIZES.textBody);
   const richBlocks = readTextBlocks(content.textBlocks);
   // WPF TextPopupContentDto와 같이 플래그가 없으면 숨김. 강조 문구(highlightText)는 삭제되어 기존 데이터에 남아 있어도 그리지 않는다.
   const showBottomDescription = content.showBottomDescription === true;
@@ -333,7 +335,7 @@ function PopupBody({
     <Stack spacing={2}>
       {showPlainText && (richBlocks
         /* 서식 문단 그리기는 문항·선택지와 같은 PopupRichBlocks를 쓴다(TODO61-21). 문단마다 본문 Typography 줄 높이. */
-        ? <PopupRichBlocks blocks={richBlocks} paragraph="div" />
+        ? <PopupRichBlocks blocks={richBlocks} paragraph="div" lineHeight={textLineHeight} />
         : <Typography sx={{ whiteSpace: 'pre-wrap' }}>{String(content.plainText ?? '')}</Typography>
       )}
       {bottomDescription}
@@ -694,7 +696,9 @@ export default function PopupPreview({
               ...(popup.popupType === 'IMAGE' ? { flex: 1, minHeight: 0, height: '100%', overflow: 'hidden' } : {}),
               ...(popup.popupType === 'VIDEO' ? { flex: 1, minHeight: 0, height: '100%' } : {}),
               ...(!isSurvey
-                ? { fontSize: bodyFontSize ?? bodyDefaultFontSize, '& .MuiTypography-root': { fontSize: 'inherit' } }
+                ? { fontSize: bodyFontSize ?? bodyDefaultFontSize, '& .MuiTypography-root': { fontSize: 'inherit' },
+                    // TEXT 본문 줄 높이는 WPF와 같은 round(크기 × 1.6)(2026-11-30). 테마 body1 줄 높이를 쓰지 않는다.
+                    ...(popup.popupType === 'TEXT' ? { lineHeight: `${textBodyLineHeight(bodyFontSize ?? bodyDefaultFontSize)}px`, '& .MuiTypography-root': { fontSize: 'inherit', lineHeight: 'inherit' } } : {}) }
                 : {}),
             }}
           >
