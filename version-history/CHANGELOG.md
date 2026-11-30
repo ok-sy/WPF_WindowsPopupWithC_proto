@@ -11,6 +11,7 @@
   - 문서: TODO61-24 구현 기록·체크리스트, `ADMIN_POPUP_PREVIEW_COMPONENTS.md`, ACTIVE_TASKS, 가이드 공지.
 - 주요 파일: `zero-rule-web/main/src/features/PopupcommonComponent/popupDefaults.ts`, `PopupPreview.tsx`, `SurveyPreview.tsx`, `guide/guideNotices.ts`, `scripts/verify-popup-preview-61.cjs`, `scripts/verify-rich-text-49.cjs`.
 - 검증: preview-61 486·rich-text-49 116·popup-parity 149·strike-62 343·survey-rich-text-55 81·image-preview 49·common-sample-69 81·completion-ux-43 86·guide-registry 674·guide-render 34 통과, `tsc --noEmit`·eslint 오류 0. `measure-text-wrap-61`(100%) 줄바꿈 차이 1·높이 차 2px 초과 4건으로 변경 전과 같음. `verify-closed-net-global-style`은 변경 전 코드에서도 같은 4건 실패(하네스 환경 요인). 폐쇄망 Rendered Fonts 재검증·로컬 실화면·WPF 기본 글꼴 변경(선택지 B)은 미실행.
+- 후속 보완(2026-11-30, 에디터): 팝업 CK 에디터 편집 본문이 테마·미리보기와 다른 CKEditor 자체 글꼴(`Helvetica, Arial, Tahoma, Verdana, sans-serif`)로 그려져 입력 중 글자 폭·줄바꿈이 미리보기와 달라, TODO61-24 범위를 편집기까지 넓힘. `PopupRichTextEditor.tsx` 편집 본문(`.ck.ck-editor__editable`)에 `POPUP_DEFAULTS.font.family` 지정(툴바·메뉴 미변경, 서식 지정 글꼴은 인라인 style로 우선). `verify-rich-text-49.cjs` 편집기 글꼴 검사 1건 추가(117). survey-rich-text-55 81·strike-62 343·common-sample-69 81·transform-64 79·rgstpop-quiz-rule 52·quiz-option-byte-73 44·completion-ux-43 86·bbs-ckeditor-source 5·guide-registry 675·guide-render 34, `tsc`·eslint 통과. 폐쇄망 편집기 확인 미실행.
 - 상태: 원격 반영(main 푸시).
 
 ## 2026-11-30-06 — doc: 61-24_미리보기기본글꼴공통화_TODO_추가

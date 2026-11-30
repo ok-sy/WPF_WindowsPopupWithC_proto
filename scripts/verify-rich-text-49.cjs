@@ -372,6 +372,13 @@ const check = (ok, message) => { if (!ok) throw Error(message); checks++; };
   const css = await run(`(()=>{const f=t=>{const el=Array.from(document.querySelectorAll('#preview span')).find(x=>x.textContent===t);return el&&getComputedStyle(el).fontFamily;};return {legacy:f('기존'),reg:f('본문'),other:f('미등록'),plain:f('기본')};})()`);
   check(css.legacy.includes('Batang') && css.reg === 'YouandiNewKrText, sans-serif' && css.other.replace(/["']/g,'') === 'Other Font' && /^YouandiModern,/.test(css.plain) && !/YouandiNewKr|Other|Batang/.test(css.plain),
     '[28] preview uses the registered CSS alias for a family name, built-in css for built-in names, the name itself for unregistered fonts, the preview default font (TODO61-24) for runs without a font: ' + JSON.stringify(css));
+  // TODO61-24: 편집 본문 기본 글꼴 = 미리보기 기본 글꼴(CKEditor 자체 Helvetica·Arial 아님). 고른 글꼴 구간은 그대로, 툴바는 CKEditor 글꼴 유지.
+  const editorFonts = await run(`(()=>{const ff=e=>e&&getComputedStyle(e).fontFamily;const p=document.querySelector('.ck-editor__editable p');
+    const legacy=Array.from(document.querySelectorAll('.ck-editor__editable span')).find(x=>x.textContent==='기존');
+    const preview=Array.from(document.querySelectorAll('#preview span')).find(x=>x.textContent==='기본끝'||x.textContent==='기본');
+    return {plain:ff(p),legacy:ff(legacy),preview:ff(preview),toolbar:ff(document.querySelector('.ck-toolbar'))};})()`);
+  check(editorFonts.plain === editorFonts.preview && /^YouandiModern,/.test(editorFonts.plain) && /Batang/.test(editorFonts.legacy) && !/YouandiModern/.test(editorFonts.toolbar),
+    '[61-24] editor body default font matches the preview default, chosen font kept, toolbar unchanged: ' + JSON.stringify(editorFonts));
   await run(`window.select(0,4,6)`); await pause(100);
   await run(`document.querySelector('.ck-editor__editable').dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true,button:2,clientX:100,clientY:100}))`); await pause(200);
   const opts = await run(`Array.from(document.querySelectorAll('select[aria-label^="글꼴"] option')).map(o=>o.value+'|'+o.textContent)`);

@@ -6,6 +6,7 @@ import PopupRichTextMenu from './PopupRichTextMenu';
 import { blocksToHtml, blocksToPlainText, fontsInBlocks, htmlToBlocks, richEditorConfig, richFonts, type RichBlock } from './popupRichText';
 import { applyFormat, normalizeIndent, readFormatState, type FormatAction, type FormatState } from './popupRichTextFormat';
 import { POPUP_DEFAULT_FONT_SIZES } from './popupCommon';
+import { POPUP_DEFAULTS } from './popupDefaults';
 
 /* compact 입력칸 높이. 바깥 값은 테두리 2px를 더한 값으로 번호·서식·삭제 칸을 첫 줄에 맞출 때 쓴다. */
 const COMPACT_EDITOR_MIN_HEIGHT = 34;
@@ -241,7 +242,9 @@ export default function PopupRichTextEditor({ label, initialBlocks, disabled, co
         '&:focus-within': { borderColor: 'primary.main' },
         '& .ck.ck-editor__editable:not(.ck-editor__nested-editable), & .ck.ck-editor__editable:not(.ck-editor__nested-editable).ck-focused':
           { border: 0, borderRadius: toolbarHidden ? '3px' : '0 0 3px 3px', boxShadow: 'none' },
-        '& .ck.ck-editor__editable': { fontSize: defaultFontSize },
+        // 편집 본문 기본 글꼴은 미리보기와 같은 POPUP_DEFAULTS.font.family(TODO61-24). 지정하지 않으면 CKEditor 자체 글꼴(Helvetica, Arial…)로 그려
+        // 미리보기와 글자 폭·줄바꿈이 달랐다. 툴바·메뉴(ck-reset_all)는 그대로이고, 서식에서 고른 글꼴은 span 인라인 style이라 계속 우선한다.
+        '& .ck.ck-editor__editable': { fontSize: defaultFontSize, fontFamily: POPUP_DEFAULTS.font.family },
         // [TODO28-16] 폐쇄망 globalStyle의 `em, i { font-style: normal }` 같은 전역 리셋이 편집 중 기울임 표시를 지우지 않게 편집 본문에서만 되돌린다.
         // 팝업 편집기는 공용 CommonCKEditor를 거치지 않으므로 그쪽 sx로는 적용되지 않는다. 미리보기(PopupRichBlocks)는 인라인 style이라 영향 없음.
         '& .ck.ck-content em, & .ck.ck-content i': { fontStyle: 'italic' },
