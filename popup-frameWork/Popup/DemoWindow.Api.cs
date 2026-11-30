@@ -62,6 +62,8 @@ namespace Popup
         private bool _referenceServerConnected;
         /* 참고 서버 헤더를 확인한 Base URL. 같은 주소에서 인증 대상만 바꾼 연결은 장애 주입 표시·선택을 유지한다. */
         private string? _referenceServerBaseUrl;
+        // 현재 연결에 적용한 로그인 경로. 로그 구분(HttpCategory)이 '/auth/'가 없는 변경 경로(예: /p/api/closed/login)도 [로그인]으로 표시하게 한다.
+        private string? _apiLoginPath;
         /* POL-14-02 : Demo 모드 — 단계별 상태(○ 대기 · ✓ 성공 · ✕ 실패 · - 해당 없음)와 마지막 HTTP 상태 */
         /* "SSO" 단계는 SSO 프로세스 모드에서만 표시한다(설계 51-12). */
         private static readonly string[] ApiSteps = { "연결", "SSO", "로그인", "인증 준비", "팝업 조회", "표시", "결과 전송" };
@@ -463,6 +465,7 @@ namespace Popup
             _apiService = new PopupApiService(baseUrl, auth, null, _apiHttpClient);
             _apiQueue = new PopupResultQueue(_apiService);
             _apiConnectionKey = key;
+            _apiLoginPath = loginPath;
             // 다른 서버로 바뀌면 참고 서버 응답을 받기 전까지 장애 주입을 숨긴다(같은 주소에서 인증 대상만 바꾸면 유지).
             if (_referenceServerBaseUrl == null || !SameBaseUrl(baseUrl, _referenceServerBaseUrl)) SetReferenceServerConnected(false);
             _apiAuthModeLabel = mode == "LOGIN" ? "입력 모드 로그인 토큰" : "SSO 프로세스 로그인 토큰";
@@ -570,12 +573,15 @@ namespace Popup
         }
 
         /// <summary>POL-14-02 : Demo 모드 — in : url(string) · out: string 로그 구분.
-        /// 로그 구분: 조회·결과 저장·로그인을 경로로 나눈다(그 밖은 HTTP).</summary>
-        internal static string HttpCategory(string url)
+        /// 로그 구분: 조회·결과 저장·로그인을 경로로 나눈다(그 밖은 HTTP).
+        /// 로그인은 현재 연결의 LoginPath(loginPath)와 경로 끝을 비교하고, 경로를 모를 때만 '/auth/' 포함으로 판단한다.</summary>
+        internal static string HttpCategory(string url, string? loginPath = null)
         {
             string path = Uri.TryCreate(url, UriKind.Absolute, out Uri? uri) ? uri.AbsolutePath.TrimEnd('/') : url;
             if (path.EndsWith(PopupApiService.ResultPath, StringComparison.OrdinalIgnoreCase)) return "[결과]";
             if (path.EndsWith(PopupApiService.QueryPath, StringComparison.OrdinalIgnoreCase)) return "[조회]";
+            string login = (loginPath ?? string.Empty).Trim().TrimEnd('/');
+            if (login.Length > 0 && path.EndsWith(login.StartsWith('/') ? login : "/" + login, StringComparison.OrdinalIgnoreCase)) return "[로그인]";
             if (path.Contains("/auth/", StringComparison.OrdinalIgnoreCase)) return "[로그인]";
             return "[HTTP]";
         }
@@ -614,7 +620,7 @@ namespace Popup
             int index = ResultLogList.Items.Count;
             _httpDetails[index] = record;
             ApplyHttpStep(record);
-            string category = IsSsoRequest(record.Url) ? "[SSO]" : HttpCategory(record.Url);
+            string category = IsSsoRequest(record.Url) ? "[SSO]" : HttpCategory(record.Url, _apiLoginPath);
             // POL-09-03 : 저장 응답 (TODO51) — 결과 저장은 HTTP 상태 옆에 업무 status를 따로 적는다(HTTP 200 ≠ 저장 성공).
             string business = record.IsResultRequest && record.StatusCode is >= 200 and < 300 ? " · 업무 " + record.ReadResultOutcome().Text : string.Empty;
             // TODO51 장애 주입 — 이 요청에 시나리오 헤더를 붙였으면 로그 줄에 표시한다.

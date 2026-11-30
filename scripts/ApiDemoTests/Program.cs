@@ -203,10 +203,15 @@ internal static class Program
 
     private static void CheckHttpCategory54()
     {
-        string Category(string url) => (string)typeof(DemoWindow).GetMethod("HttpCategory", Flags)!.Invoke(null, new object[] { url })!;
+        string Category(string url, string? login = null) => (string)typeof(DemoWindow).GetMethod("HttpCategory", Flags)!.Invoke(null, new object?[] { url, login })!;
         Check(Category("http://h" + PopupApiService.QueryPath) == "[조회]" && Category("http://h" + PopupApiService.ResultPath) == "[결과]"
               && Category("http://h/p/api/wpf/auth/login") == "[로그인]" && Category("http://h/p/api/auth/sso/login") == "[로그인]" && Category("http://h/p/other") == "[HTTP]",
             "[54-7] request kind is derived from the path");
+        // 2026-12-01: '/auth/'가 없는 변경 로그인 경로도 현재 연결의 LoginPath로 [로그인] 구분.
+        Check(Category("http://h/ctx/p/api/closed/login", "/p/api/closed/login") == "[로그인]" && Category("http://h/ctx/p/api/closed/login", "p/api/closed/login/") == "[로그인]"
+              && Category("http://h/ctx/p/api/closed/login") == "[HTTP]" && Category("http://h/p/api/wpf/auth/login", "/p/api/closed/login") == "[로그인]"
+              && Category("http://h/p/other", "/p/api/closed/login") == "[HTTP]",
+            "[login-path] configured login path drives the [로그인] category");
 
         // 2026-11-30 경로 설정화: appsettings QueryPath·ResultPath가 실제 호출과 Demo 판정에 같이 적용된다.
         string savedQuery = PopupApiService.QueryPath, savedResult = PopupApiService.ResultPath;
@@ -555,6 +560,8 @@ internal static class Program
         Pump(() => false, 100);
         Check(server.CredentialBodies[^1].Contains("\"lgonId\":\"master\"") && server.CredentialBodies[^1].Contains("\"classCode\":\"A1\""), "[R-02] login posts the entered JSON");
         Check(Logs(window).Any(l => l.Contains("[로그인] 성공")) && !((Expander)window.FindName("ApiConnectionExpander")).IsExpanded, "[U-07] login collapses the settings");
+        Check(Logs(window).Any(l => l.Contains("] [로그인] POST /p/api/demo/login")) && !Logs(window).Any(l => l.Contains("[HTTP] POST /p/api/demo/login")),
+            "[login-path] HTTP log of a custom login path (no /auth/) is categorized as [로그인]: " + string.Join(" | ", Logs(window).Where(l => l.Contains("/p/api/demo/login")).Take(2)));
         Check(steps.Text.Contains("✓ 연결") && steps.Text.Contains("✓ 로그인") && steps.Text.Contains("✓ 인증 준비") && steps.Text.Contains("최근 HTTP 200"), "[U-06] steps show login success and the last HTTP status: " + steps.Text);
 
         // 조회 → 표시 → 결과 → 다음 조회는 수동

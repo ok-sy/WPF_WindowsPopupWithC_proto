@@ -225,7 +225,7 @@ namespace Popup
                 HttpViewFormat format = HttpIncludeCheck.IsChecked == false ? HttpViewFormat.Json : HttpViewFormat.Http;
                 var (request, response) = record.ToDetailView(ApiRevealSecrets, format);
                 ShowHttpDetails(request, response);
-                CopyStatusText.Text = $"{HttpCategory(record.Url)} {record.Summary(_apiService?.BaseUrl ?? string.Empty)}"
+                CopyStatusText.Text = $"{HttpCategory(record.Url, _apiLoginPath)} {record.Summary(_apiService?.BaseUrl ?? string.Empty)}"
                     + (ApiRevealSecrets ? " · 토큰 평문 표시 중" : " · 토큰 가림")
                     + (format == HttpViewFormat.Http ? " · HTTP 포함(본문은 받은 그대로)" : " · HTTP 미포함 · JSON 보기(들여쓰기 표시)");
             }

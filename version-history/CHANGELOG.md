@@ -1,5 +1,15 @@
 # 변경 이력
 
+## 2026-12-01-01 — dev: 51_Demo로그인로그분류_수정
+
+- 이유: 개발분 점검에서 로그인 경로를 `/p/api/closed/login`처럼 `/auth/`가 없는 경로로 바꾸면 로그인에 성공해도 Demo HTTP 로그가 `[HTTP]`로 표시되는 것을 확인. 로그 구분(`HttpCategory`)이 조회·결과는 설정 경로로 판정하면서 로그인만 `/auth/` 포함 여부로 판정해 2026-11-30-14·18의 경로 설정화와 어긋남.
+- 변경:
+  - `DemoWindow.Api.cs`: 연결 적용 시 사용한 LoginPath를 `_apiLoginPath`로 보관. `HttpCategory(url, loginPath)`는 요청 경로 끝이 현재 LoginPath와 같으면 `[로그인]`(앞 `/` 보정·끝 `/` 제거), 경로를 모를 때만 기존 `/auth/` 포함 판정. HTTP 로그 줄과 상세 보기 상태 줄(`DemoWindow.xaml.cs`)이 같은 값을 넘김.
+  - 테스트 `scripts/ApiDemoTests`: `/p/api/closed/login` 설정 경로 → `[로그인]`, 경로 미지정 시 `[HTTP]`, 기존 `/auth/` 경로 유지 검사. 모의 서버 로그인(`/p/api/demo/login`) 흐름에서 HTTP 로그 줄이 `[로그인] POST /p/api/demo/login`인지 검사.
+- 주요 파일: `popup-frameWork/Popup/DemoWindow.Api.cs`, `popup-frameWork/Popup/DemoWindow.xaml.cs`, `scripts/ApiDemoTests/Program.cs`.
+- 검증: Debug `popupSample.exe` 실행 중이라 별도 출력 폴더로 빌드 — 경고·오류 0, ApiDemoTests 205 통과(참고 서버 연동은 미실행). 영상 root 절대경로 지적은 `application-local.yml` 로컬 전용 설정(2026-10-18-03, 커밋 대상 아님)이라 변경하지 않음.
+- 상태: 구현·자동 테스트 완료, 커밋·원격 반영.
+
 ## 2026-11-30-18 — dev: 51_참고서버_경로설정화·appsettings경로_실행스크립트_추가
 
 - 이유: WPF 조회·저장·로그인 경로를 appsettings로 바꿔도 참고 서버(wpf-api-reference)는 경로가 코드(컨트롤러·토큰 필터·테스트)에 고정돼 있어 같은 경로로 연동 검증하려면 Java를 고치고 다시 빌드해야 했음.
