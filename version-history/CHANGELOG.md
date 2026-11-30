@@ -1,5 +1,13 @@
 # 변경 이력
 
+## 2026-12-01-04 — docs: 20261202 반입본 생성
+
+- 이유 · 반입 준비. 폐쇄망 적용이 확인된 20261126(53d4d41) 이후 API 경로 설정화·Demo 도구(TODO51), IS063 공통코드 스토어·import 진입점(TODO68·69), 미리보기 표시 모드·본문 줄높이·기본 글꼴(TODO61-23·24), 취소선 위치(TODO62-5), 샘플 저장 검증·0101 기본 크기 검증이 쌓임.
+- 변경 ·
+  - 인터페이스 `WPF_Popup_API_Interface_v3.7.docx`·`.pdf` 재생성(`export-interface-word.ps1`·`export-interface-pdf.vbs`) — 부록 B 원본 `WPF_POPUP_ALL_SPEC.md`가 바뀜. Excel `WPF_SPEC_v3.11.xlsx`는 원본(계약서·서버 분기 가이드) 변경이 없어 그대로.
+  - `scripts/export-offline-package.ps1`: 3-popup-frameWork에 `scripts/set-wpf-api-target.ps1`·`scripts/wpf-api-targets.json` 추가. `OFFLINE_WPF_BUILD.md` 3절이 빌드 전 이 스크립트 실행을 안내하는데 반입 목록에 없었음. 참고 서버 `wpf-api-reference`·`run-wpf-api-reference.ps1`는 서버 성격이라 기본 제외 유지.
+- 상태 · 반입본 생성 전 준비 커밋, 원격 반영.
+
 ## 2026-12-01-03 — dev: 68_0101기본크기최대검증_추가
 
 - 이유: PopupcommonComponent 점검에서 공통코드 0101의 WIDTH=900·MAXW=800이 둘 다 적용돼 기본 가로 900px과 최대 가로 800px이 함께 반환되는 것을 확인. `applyPopupDefaultCodes`는 최소 ≤ 최대, 기본 ≥ 최소만 확인하고 기본 ≤ 최대는 확인하지 않아, IS063 등 최대 초과를 막는 화면에서 새 폼이 만들자마자 저장 조건을 위반함.

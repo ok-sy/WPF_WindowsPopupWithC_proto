@@ -210,11 +210,12 @@ try {
     # WPF: Popup 소스만. 검증 하네스(Popup.BehaviorTests·Popup.RecoveryTests·scripts/*Tests)는 넣지 않는다.
     # 개발용 임시 SSO 서버(MockSso)와 그것을 포함한 솔루션(Popup.slnx)은 폐쇄망에 필요 없어 2026-11-03부터 제외한다.
     # 폐쇄망 빌드(build-wpf-offline.ps1)는 Popup.csproj를 직접 복원·게시한다.
+    # 빌드 전 API 주소·경로 반영(set-wpf-api-target.ps1 + wpf-api-targets.json, OFFLINE_WPF_BUILD.md 3절)도 함께 넣는다(2026-12-01).
     $wpf = Export-TreeBundle -Name "3-popup-frameWork" -Roots @("popup-frameWork/Popup") `
         -ExcludeDirs @("bin", "obj", "publish", ".vs") `
         -ExcludeExtensions @(".exe", ".dll", ".pdb", ".deps.json", ".runtimeconfig.json", ".cache", ".user") `
         -ExcludePatterns @() `
-        -ExtraFiles @("global.json", "NuGet.config", "scripts/build-wpf-offline.ps1")
+        -ExtraFiles @("global.json", "NuGet.config", "scripts/build-wpf-offline.ps1", "scripts/set-wpf-api-target.ps1", "scripts/wpf-api-targets.json")
     # 문서: docs/interfaces/OLD는 Git 제외 로컬 보관, AGENTS.md는 개발 저장소 작업 규칙이라 넣지 않는다.
     $docRoots = @("docs", "api")
     if ($IncludeDb) { $docRoots = @("docs", "db", "api") } else { Write-Host "[4-docs] db 넣지 않음(-IncludeDb 없음)" }
