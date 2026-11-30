@@ -157,3 +157,59 @@ Trello: https://trello.com/c/AV0U32nH (진행 확정).
 - API Demo에서 입력 모드와 SSO 프로세스 모드로 로그인할 수 있고, SSO 모드는 설정된 SsoUrl을 통해 실제 SSO 조회 후 로그인 API에서 토큰을 받는다.
 - 모드별 토큰·결과 큐 격리와 401·426·실패 로그를 검증하며 기존 수동 API 호출 및 일반 실행은 유지한다.
 - 코드 변경, 테스트, 로컬/폐쇄망 실환경 검증이 확인되기 전에는 구현 완료로 표시하지 않는다.
+
+## 2026-11-30 후속 TODO — API Demo 장애 결과 전송 및 HTTP 원문 로그
+
+상태: **구현 대기**. 기준 main `5825d2c`. [TODO45 백엔드 계약/코드 표](45_단건_RESULT_재전송오류_정책검증_TODO.md)와 기존 Excel v3.11 기준 유지. 기존 51-9 실제 개발계/검증계 검증과 연결한다.
+
+### 현행 확인 및 차이
+
+- `popup-frameWork/Popup/DemoWindow.Api.cs` `QueryApiAsync()`(242~280행): 조회 해석 예외는 LogApiError 후 return, 팝업 변환/표시 예외는 로그만 남긴다. 일반 `MainWindow.xaml.cs` `LoadAndShowAvailablePopupsAsync()/BuildErrorResult()`(678~690행)는 `PopupErrorResult.Create()`로 400 장애 결과를 큐에 넣고 전송한다. API Demo에서는 이 경로가 빠져 있음.
+- `Services/HttpExchangeRecorder.cs` `HttpExchangeRecord.ToDisplayJson()`(54~78행)은 method/url/headers/body와 status/reason/elapsedMs/error/bodyKind/body를 표시용으로 새 JSON에 조립한다. 외부 status=200은 HTTP 상태 표시이지 실제 response.body.status가 아니다. 본문 원문 확인을 어렵게 한다.
+- `DemoWindow.Api.cs` `ApplyHttpStep()`(539~548행)은 HTTP 2xx로 결과 전송 단계를 표시한다. 이는 HTTP 통신 상태이며 업무 저장 성공을 뜻하지 않는다.
+
+### 구현 시 확인할 사항
+
+- [ ] **장애 결과 공통화**: 일반 Agent의 장애 판정·식별자 추출·UTF-8 1,000 Byte 제한을 공통 경로로 재사용(현행 BuildErrorResult/PopupErrorResult/WpfResponseFormatException). API Demo에서도 빈 본문/잘못된 JSON·타입·변환·표시 실패에만 장애 결과를 실제 `PopupResultQueue`에 적재·전송하고, HTTP 오류·통신 실패·정상 popup=null은 생성하지 않는다. 정상 표시 후 제출/큐 적재/서버 저장 실패를 400으로 바꾸지 않는다. 일반 Agent 자동 복구와 API Demo 수동 조회/수동 재전송 유지. 최초 장애 결과 전송은 기존 결과 전송 경로 재사용; 다음 조회는 자동 호출하지 않음. 연결별 큐/인증 격리 유지.
+- [ ] **REQ/RES 원문 표시**: HTTP 관찰 지점의 실제 RequestBody/ResponseBody를 JSON wrapper, 사용자 정의 필드, 파싱 후 재직렬화/pretty print 없이 표시·복사. HTTP method/URL/status/reason/headers/elapsed/error는 별도 메타데이터 영역. 빈 본문과 응답 없음 분리, HTML/XML/깨진 JSON·공백·줄바꿈·키 순서·null/미전송 차이 유지. 원문은 HttpClient가 읽은 문자열 기준(패킷 캡처/압축 전 바이트 보장을 의미하지 않음); 실제 송수신 헤더 확인 및 민감정보 마스킹 예외는 아래 결정 참조. 응답 없는 경우 가짜 응답 JSON 생성 금지.
+- [ ] **로그 UI**: `DemoWindow.xaml.cs` `ResultLogList_SelectionChanged()/ShowResultDetails()`와 복사/초기화, `DemoWindow.xaml`, `DemoWindow.Api.cs` `AppendHttpLog()/ApplyHttpStep()`, `HttpExchangeRecorder.SendAsync()/ToDisplayJson()` 대조. HTTP 상태와 업무 status를 분리 표시하는 안 검토. 원문 영역과 기존 요약/진단을 구분하고 기존 인증/비HTTP 로그 및 연결 경계 회귀 확인. 기본 마스킹 유지, 민감정보 평문 파일 로그 금지. 마스킹 대상 이외 문자열을 재가공하지 않는 구현 검토.
+- [ ] **자동 검증**: `scripts/ApiDemoTests/Program.cs` 기존 HttpListener 모의 서버/실제 DemoWindow 경로 확장. `PopupApiService`, `PopupResultBuilder`, `PopupResultQueue` 재사용. 일반 Agent Recovery/Behavior 테스트 및 빌드 회귀. API/DB/구버전 계약 변경 없음, 관리자 웹 변경 없음.
+
+### 검증 시나리오 (기대 결과, 미실행)
+
+| ID | 조건 | 기대 |
+|---|---|---|
+| T01~05 | 닫기/설문·퀴즈 제출(참여형 미달 포함)/숨김/나중에 보기/영상 | CLOSED/SUBMITTED/HIDDEN/LATER/VIDEO_WATCHED, resultCode/resultDesc/status 미전송 |
+| T06 | HTTP 200 + popup=null | 정상, 결과 전송 없음 |
+| T07~11 | HTTP 200 빈 본문/JSON 구문/타입 오류/옵션 변환/표시 실패 | 장애 결과 400, resultType 없음, 설명 제한 준수, 전송 확인 |
+| T12 | ID 일부/전체 확보 실패 | 없는 ID 생략, 영수증/전달 처리 계약 확인 |
+| T13~15 | ACCEPTED/DUPLICATE/REJECTED 각각 code/message 포함 및 생략 | 같은 resultId이면 종결·큐 제거, code 누락으로 재전송하지 않음 |
+| T16 | RETRYABLE_ERROR, code R5030 또는 생략 | 보관/동일 ID·본문 재전송, 잘못된 2xx 3회 상한 미적용 |
+| T17 | INTERNAL_ERROR, code R5000 또는 생략 | 기존 INTERNAL_ERROR 3회 상한, 이후 큐 제거 |
+| T18 | 결과 HTTP 400 | 종결, 큐 제거 |
+| T19 | 401 | 기존 재인증 1회·재요청 및 실패 시 보관 |
+| T20 | 5xx/통신 끊김/Timeout | 기존 결과 보관·재전송, 조회 HTTP 오류는 장애 결과 미생성 |
+| T21~23 | 결과 HTTP 200 빈/깨진 본문, resultId 누락·불일치, status 누락·미지원(숫자 200 포함) | 잘못된 응답으로 기존 3회 상한 처리, 저장 성공 오인 금지 |
+| T24 | 저장 후 응답 유실 | 동일 ID·본문 재전송, DUPLICATE 종결 |
+| T25 | ACCEPTED/DUPLICATE + AVAILABLE/EMPTY/nextStatus 누락(+R2001 또는 code 생략) | 저장 성공 유지, 일반 Agent 다음 조회 계약 유지, Demo 수동 조회만 |
+| T26 | 정상 표시 후 로컬 적재 실패/서버 저장 실패 | 장애 resultCode=400으로 변경 금지, 기존 결과 처리/복구 |
+| T27 | 조회 400/401/403/426/5xx/응답 없음 | 기존 오류 처리, 장애 결과 미생성 |
+| T28 | 장애 결과 저장 성공/거절/재전송, ID 유무 | 정상 status 처리, 다음 조회 수동 유지; 일반 Agent 유예/조회 보류 회귀 |
+| T29 | 실제 req/res 로그·복사, JSON/HTML/XML/깨진 JSON/빈/응답 없음 | 원문 일치(마스킹 예외), HTTP 메타데이터와 업무 status 분리, 인위적 wrapper 없음 |
+| T30 | 로그인/SSO·헤더/본문 인증정보·로그 선택/초기화·연결 변경 | 기존 마스킹 및 격리 유지, 테스트 계정 정보 외부 유출 금지 |
+
+### 구현 전에 결정할 사항
+
+| 항목·이유 | 선택지 | 추천 및 영향 |
+|---|---|---|
+| 원문 표시(계약 필드 혼동 제거) | A 원문 기본/별도 메타데이터, B 원문·가공 JSON 전환 | A: 원문 표시 요구와 일치, 기존 가공 wrapper 제거. 진단 요약은 본문 밖 유지 |
+| 마스킹(원문 보존과 비밀 보호 충돌) | A 기존 기본 마스킹/명시적 화면 표시 정책 유지, B 항상 평문 | A: 인증정보 보호. 마스킹된 부분은 원문 예외임을 표시, 복사/비정상 본문·응답 헤더 비밀 노출 범위 확인. 평문 파일 기록 금지 |
+| 장애 재현(실제 Agent 경로 검증) | A 모의 서버 시나리오, B 임의 결과 입력/전송 UI | A: 별도 계약·가짜 DTO 방지. 기존 수동 호출로 실제 개발계 후속 검증 |
+| 상태 UI(HTTP 200과 업무 성공 혼동) | A HTTP와 업무 결과 분리, B 기존 HTTP 단계 유지하되 명확히 라벨링 | A: ACCEPTED/DUPLICATE와 실패/거절 구분. 상태 UI·테스트 변경 범위 승인 필요 |
+
+원문 요청 자체는 확정 요구. 선택지의 세부 동작은 구현 전 확인; 기존 보안·수동 실행 정책 변경은 별도 승인. Astra 별도 자문은 접근 가능한 도구가 없어 미실행(공통 장애 판정, 원문 마스킹/복사 범위, 단계 UI 분리 추가 검토 필요).
+
+### 완료 기준
+
+- T01~T30을 자동/실환경 증거별로 기록, 원문과 서버 실제 응답 비교, code 생략 허용 및 필수 resultId/status 검증. API Demo가 장애 결과를 실제로 전송하며 일반 Agent 동작을 바꾸지 않는지 확인. 기존 실행/SSO/큐/보안·빌드 회귀 통과.
+- 백엔드 가이드/Excel과 실제 폐쇄망 응답을 대조하고 실제 검증 여부를 구분한다. 구현 후 WPF 전체/Agent 사양서 및 CHANGELOG 동기화 여부 확인. 본 등록에서는 문서만 반영, 테스트/빌드/실환경 미실행.

@@ -148,3 +148,64 @@ TODO34·35·39에서 구현한 결과 상태·큐·복구를 다시 구현하는
 최종 장애 결정값과 현재 임시 예외의 처리 여부가 명시되고 단건 결과 상태와 큐/조회 동작이 실제 연동 증거와 일치한다.
 
 구현한 부분과 자동검증·실제 화면/원격 환경 확인을 구분하여 변경 이력과 Trello에 근거를 남긴다. 체크되지 않은 작업은 완료로 표시하지 않는다.
+
+## 2026-11-30 후속 TODO — 백엔드 결과 API 구현 기준 및 연동 검증
+
+상태: **문서화 완료 대상 · 구현/실환경 검증 대기**. 기존 계약 및 확정 정책 변경 없음. 기준 main `5825d2c`, 실제 Excel `docs/interfaces/WPF/WPF_SPEC_v3.11.xlsx` RESULT_REQUEST 16~17행/33행, RESULT_RESPONSE 6~10행/35행. 상세 원본: [계약서 §10.10·11·12·13](../interfaces/WPF/POPUP_INTERFACE_SPEC.md), [백엔드 장애 분기 정의서](../interfaces/Server/SERVER_WPF_ERROR_BRANCH_GUIDE.md), [POL-09](../policies/POL-09.md), [POL-12](../policies/POL-12.md). API Demo 보완 및 검증은 [TODO51 후속](51_DEMO_API_수동호출_팝업검증_TODO.md)과 함께 진행한다.
+
+### 백엔드 담당자 전달용 핵심 계약 (확정)
+
+HTTP 상태 코드, Agent 요청 resultCode, 서버 응답 status/code는 별개의 값이다. Agent는 HTTP 요청을 보내므로 서버에 HTTP 200/400을 반환하지 않는다. 정상 팝업 조회는 HTTP 200 + pollingIntervalSeconds + popup 객체 또는 명시 null(대상 없음은 정상), 조회 응답에 status/resultCode 없음.
+
+| 방향/항목 | 필수 여부 및 처리 |
+|---|---|
+| Agent → 결과 API resultId | 필수, 재전송 시 동일 ID·본문 |
+| Agent → 결과 API resultType | 일반 결과 필수(CLOSED/HIDDEN/LATER/SUBMITTED/VIDEO_WATCHED), 장애 결과에는 생략 |
+| Agent → 결과 API resultCode/resultDesc | 일반 결과 둘 다 생략(200을 보내지 않음). HTTP 200 조회 응답 해석·변환·표시 실패 시에만 정수 400 및 설명(UTF-8 최대 1,000 Byte), 확보한 deliveryId/popupId만 전송 |
+| 서버 → Agent resultId | 필수, 요청과 동일 |
+| 서버 → Agent status | 필수 string, ACCEPTED/DUPLICATE/REJECTED/RETRYABLE_ERROR/INTERNAL_ERROR만. 숫자 200은 status 값이 아님 |
+| 서버 → Agent code, message | 선택, 진단용. 둘 다 없어도 resultId/status가 유효하면 status대로 처리. 장애 status라도 code 없음 자체는 응답 형식 오류가 아님. 가능한 한 정의된 code 반환 권장 |
+| 서버 → Agent nextStatus | ACCEPTED/DUPLICATE 시 AVAILABLE 또는 EMPTY. 후보 확인 실패는 생략(+R2001 권장), WPF는 즉시 재조회(실패로 판단하지 않음). 그 외 status는 보내지 않음. API Demo는 수동 조회 유지 |
+
+간략 예시(전체 요청 필드는 계약서/Excel 참조):
+- 일반 요청: `{"resultId":"R001","deliveryId":"D001","popupId":"P001","resultType":"CLOSED"}`
+- 장애 요청: `{"resultId":"R002","deliveryId":"D002","popupId":"P002","resultCode":400,"resultDesc":"팝업 표시 실패"}`
+- 일반/장애 결과 저장 성공 응답: HTTP 200 + `{"resultId":"R001","status":"ACCEPTED","nextStatus":"EMPTY"}` (장애 요청의 경우 R002 그대로 반환)
+- code 없는 유효한 장애 응답: HTTP 200 + `{"resultId":"R001","status":"RETRYABLE_ERROR"}`. 큐 보관/재전송, code 누락을 이유로 잘못된 2xx 응답 상한을 적용하지 않음.
+- 잘못된 응답: HTTP 200 + `{"status":"ACCEPTED"}` 또는 요청과 다른 resultId, status 누락/미지원 값(숫자 200 포함), 빈 본문/잘못된 JSON. 정상 저장으로 오인하지 말고 기존 3회 상한 정책 적용.
+- 정상 표시 완료 이후 결과 생성·큐 적재 실패나 서버 저장 실패는 resultCode=400으로 변환하지 않는다. 일반 결과의 기존 처리/재전송을 유지한다. Show() 중 일부 화면 표시 직후 예외는 표시 실패 경로에 해당할 수 있다.
+
+### 서버 분기 및 코드 매핑
+
+| HTTP | status | code | 조건 |
+|---|---|---|---|
+| 200 | ACCEPTED | 생략 | 정상/장애 결과 저장 성공 |
+| 200 | DUPLICATE | 생략 | 동일 resultId 처리 완료(본문 비교 없이 중복 처리) |
+| 200 | ACCEPTED/DUPLICATE | R2001 | 저장/기처리 성공, 다음 후보 확인 실패(nextStatus 생략) |
+| 200 | REJECTED | R4000 | 결과 형식 오류/기타 업무 검증 오류 |
+| 200 | REJECTED | R4001 | 유효하지 않은 전달 건/소유·popupId 불일치 |
+| 200 | REJECTED | R4002 | 다른 resultId로 이미 처리된 전달 건 |
+| 200 | REJECTED | R4003 | 대상자/제출 가능 여부 검증 실패 |
+| 200 | REJECTED | R4004 | 팝업과 결과 유형 불일치 |
+| 200 | REJECTED | R4005 | 문항·선택지·답안 검증 실패 |
+| 200 | REJECTED | R4006 | 영상 정보 검증 실패 |
+| 200 | RETRYABLE_ERROR | R5030 | 확인된 일시 장애(연결·잠금·데드락·타임아웃 등) |
+| 200 | INTERNAL_ERROR | R5000 | 분류되지 않은 내부 오류 |
+| 400 | - | E4000 선택 | 결과 요청 본문 JSON 해석/역직렬화 실패 |
+| 401 | - | E4010 선택 | 인증 실패 |
+
+HTTP 400/401은 상태 코드 필수, 본문 선택. 426 버전 검사 사용 시 기존 계약 적용, 나머지 403·5xx 등 기존 처리기 유지. JSON 해석 성공 후 형식/업무 검증 실패는 HTTP 200 REJECTED. 장애 결과 요청에 400이 들어 있다는 이유로 HTTP 400을 반환하지 않는다. status는 업무 판정, code는 5 ASCII Byte 진단 값이며 서로 대체하지 않는다.
+
+### 구현 시 확인할 사항
+
+- [ ] **백엔드 인계·수신 검증**: 정상 요청의 resultCode 생략 허용, 장애 요청 resultType 생략 및 400/설명 검증, 확보한 ID만 처리. 400 외 resultCode·일반 resultType과 장애 코드 혼재·설명 길이 초과는 기존 검증 계약 대조. `WpfPopupController.java`, `WpfPopupService.java`, `WpfResultFailures.java`, `WpfResponseCodes.java`, `WpfApiExceptionHandler.java` 참고. 실제 폐쇄망 DTO/식별자(requestId 등), 전역 예외 처리기 대조.
+- [ ] **저장·멱등·예외**: 결과/영수증/전달 종료·유예를 동일 트랜잭션으로 저장하고 장애 시 롤백. 장애 결과는 완료·숨김·표시 정보를 바꾸지 않으며 deliveryId가 있으면 소유/팝업/미종료 검증 후 해당 전달 건만 ERROR 종료·재노출 유예, 없으면 영수증만. 동일 ID 중복 저장/유예 연장 금지. 일시 장애는 예외 타입·원인 체인으로 분류, SQL/스택은 서버 내부 로그만. `db/oracle/24_wpf_error_result_oracle.sql` 기존 적용 여부 확인(새 DDL 작업/실DB 적용은 별도).
+- [ ] **응답 필수/선택 검증**: 위 표 모든 status와 code 생략 사례, 동일/누락/불일치 resultId, 잘못된 status, nextStatus AVAILABLE/EMPTY/생략, R2001, 400/401/426/5xx를 검증한다. ACCEPTED/DUPLICATE/REJECTED는 종결, RETRYABLE_ERROR는 상한 없이 복구, INTERNAL_ERROR와 잘못된 2xx는 실행 중 3회 상한, HTTP 400 결과는 종결. 기존 수동/자동 재시도 정책과 메모리 큐 유지.
+- [ ] **계약 전달·완료 기준**: 담당자와 요청/응답 예제 및 매핑을 대조하고, 기존 백엔드 장애 분기 가이드/Excel 설명 보강 필요 여부 확인(계약 필드/ENUM/DB 변경 없음). 모의 HTTP/서버 테스트, 원격 개발 DB, 폐쇄망 실제 API/Agent 검증 증거 각각 기록. 개발계 전용 사용자·데이터와 승인된 장애 재현으로 수행. 새 endpoint/관리자 웹/구버전 계약 변경 없음; 기존 구버전의 장애 결과 지원 여부 확인. 실제 서버 변경·DB 적용·배포는 별도 작업.
+
+### 구현 전에 결정할 사항
+
+- 폐쇄망 실제 식별 필드·공통 응답 래퍼: 기존 계약 그대로 맞추는 안(A)과 별도 매핑 변경(B). 추천 A(Agent/구버전 영향 최소); 실제 계약이 다르면 차이를 기록하고 변경 승인 후 B 진행. 현재는 계약 수신/확인 대기.
+- 장애 테스트 환경: 격리 모의 서버(A)와 실제 개발계 제어된 테스트(B). 추천 A 우선 후 승인된 B(실제 백엔드/DB 증거 확보), 임의 운영 장애 주입 금지. API Demo의 세부 구현 결정은 TODO51 참조.
+
+본 후속은 문서/TODO 등록만 수행한다. 구현·테스트·DB·배포 완료 표시는 금지.

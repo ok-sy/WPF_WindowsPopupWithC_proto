@@ -1,5 +1,13 @@
 # 변경 이력
 
+## 2026-11-30-08 — doc: 45-51_백엔드결과계약_API_Demo_원문로그_TODO_추가
+
+- 이유: HTTP 200과 업무 status, Agent 장애 resultCode의 혼동 방지 및 실제 결과 API 연동 검증 보완.
+- 변경: TODO45에 정상/장애 요청, 필수 resultId/status, 선택 code/message, nextStatus, 코드표·저장/중복/예외 분기와 백엔드 확인 항목 정리. TODO51에 일반 Agent 대비 API Demo 장애 결과 전송 누락, HTTP 본문 가공 wrapper와 상태 표시 차이, REQ/RES 원문 표시·보안·회귀 T01~T30 및 구현 전 결정 항목 추가. ACTIVE_TASKS 연계.
+- 주요 파일: docs/design/45_단건_RESULT_재전송오류_정책검증_TODO.md, docs/design/51_DEMO_API_수동호출_팝업검증_TODO.md, docs/policies/ACTIVE_TASKS.md.
+- 검증: main 5825d2c 기준 C# 구현 및 실제 WPF_SPEC_v3.11.xlsx RESULT_REQUEST/RESULT_RESPONSE 셀, 백엔드 장애 분기 정의서 대조. 문서만 변경; 소스/정책/API/Excel/DB 변경 없음, 빌드·자동 테스트·실환경 미실행.
+- 상태: 구현 대기. 백엔드 가이드 설명 보강 및 실제 연동 검증은 후속 작업. Astra 자문 미실행.
+
 ## 2026-11-30-07 — dev: 61-24_미리보기기본글꼴공통화_수정
 
 - 이유: 폐쇄망에서 전역 MUI 테마 `typography.fontFamily`가 미리보기 창 안 Typography에 먼저 적용되어 기본 글꼴 지정이 일부 글자에 반영되지 않음(TODO61-24 원인 확인). 기본 글꼴을 한곳에서 정하고 미리보기 창 안에서만 상속되게 보정(선택지 A, 웹만).

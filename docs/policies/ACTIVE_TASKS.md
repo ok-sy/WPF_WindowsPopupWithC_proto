@@ -33,14 +33,14 @@
 | F200 | 미리보기 VIDEO 레이아웃·공통 헤더/푸터 WPF 정렬 | 진행 | 관리자 웹·WPF 캡처 나란히 비교 | [TODO61-17](../design/61_관리자_미리보기_컴포넌트화_TODO.md) |
 | F200 | 퀴즈·설문 에디터·공통코드 | 진행 | 채점 문항 최소 1개 등록 검증 반영. 로그인 실화면, 원격 개발 DB 저장 왕복, 폐쇄망 코드 0089·0090 확인 | [TODO73](../design/73_관리자웹_퀴즈설문_에디터_공통코드매핑_TODO.md) |
 | F200 | 공통 컴포넌트·최소 크기·MUI slotProps 인계 | 진행 | 폐쇄망·실환경 빌드와 화면 확인 · TODO68 IS063M02 신규 폼 가로·세로 초기값은 Git 샘플 구현·하네스 통과(2026-11-26), 폐쇄망 `code0101` 스토어 연결·0101 적용값 실측·저장 확인 대기 | [TODO67](../design/67_MUIdeprecated속성_미리보기호환검증_TODO.md)·[68](../design/68_팝업최소크기_300x300_공통화_TODO.md)·[69](../design/69_PopupcommonComponent_공통화_샘플페이지_TODO.md) |
-| F300 | API Demo 실제 서버 확인 | 대기 | 개발계·검증계 endpoint·계정 입력 후 51-9 실행 | [TODO51](../design/51_DEMO_API_수동호출_팝업검증_TODO.md) |
+| F300 | API Demo 실제 서버 확인·장애 결과 전송/REQ·RES 원문 로그 | 대기 | 2026-11-30 후속 TODO: 400 장애 전송 정합·원문 표시·code 생략/필수 필드 등 T01~T30 검증, 개발계·검증계 endpoint·계정 입력 후 51-9 실행 | [TODO51](../design/51_DEMO_API_수동호출_팝업검증_TODO.md) |
 | P100 | WEB 표시 기본값·SERVER 정책 분리 잔여 | 대기 | 2026-11-19 대조: 원본 미체크는 3건(WEB 항목은 모두 체크). 1건은 proto 저장 경로 유지 상시 원칙(완료 대상 아님), 2건은 서버의 명시값 거절·누락 기본값·정규화 후 재조회(SERVER 구현 의존). 서버 대응 구현 후 재조회 검증 | [20261030](../design/20261030_PopupcommonComponent_WEB표시기본값_SERVER정책_책임분리_TODO.md) |
 | P200 | PU001 P01~P06 요구사항 정합성 | 진행 | 실제 백엔드 조회·제출 왕복과 실화면 | [20261102](../design/20261102_PU001P01-P06_요구사항정의_정합성검토_TODO.md) |
 | P200 | 다중 PC·전달 건 만료/보존 | 대기 | 동시 표시 허용, 다른 PC 결과 수신, 시간 만료·보존 기간 결정 | [TODO47-5·7](../design/47_팝업유효성_게시중단_전달상태_정책검증_TODO.md)·[53-18](../design/53_프로젝트검증_후속구현_문서정합_통합검증_TODO.md) |
 | P200 | 영수증 스키마 D5 | 대기 | REJECTED·RESULT_CODE 스키마 변경 필요성 결정 | [TODO50-D5](../design/50_구조정합성_전수점검_정리_TODO.md) |
 | P200 | 실제 업무 계약 입력(코드표·연계 endpoint·인증·응답) | 대기 | 외부 계약 수신 후 매핑·실HTTP 연계 | [TODO65](../design/65_단건조회_공통매핑_CLOB파싱_샘플API_TODO.md)·[70](../design/70_DB없는_백엔드통신_Java조회API_TODO.md)·[72](../design/72_DTIY3111_사진스키마_단건샘플정합성_TODO.md) |
 | P200 | 원격 DB·실서버 + WPF 동시성·계약 통합 | 대기 | R1에서 원격 미검증 구간만 확인 | [TODO46](../design/46_API_WPF_관리자웹_계약통합검증_TODO.md)·[47-6](../design/47_팝업유효성_게시중단_전달상태_정책검증_TODO.md) |
-| P300 | WPF 오류 응답 정의서 전달 | 진행 | 장애별 분기 정의서·Excel·참고 소스 작성 완료(2026-11-17, `docs/interfaces/Server/SERVER_WPF_ERROR_BRANCH_GUIDE.md`). 폐쇄망 백엔드 전달 후 기존 예외 처리기로 응답 계약을 맞출 수 있는지 확인 | [POL-12](POL-12.md)·[CHANGELOG 2026-11-17-01](../../version-history/CHANGELOG.md) |
+| P300 | WPF 오류 응답 정의서 전달 | 진행 | 장애별 분기 정의서·Excel·참고 소스 작성 완료(2026-11-17, `docs/interfaces/Server/SERVER_WPF_ERROR_BRANCH_GUIDE.md`). 폐쇄망 백엔드 전달 후 기존 예외 처리기로 응답 계약을 맞출 수 있는지 확인. 2026-11-30 TODO45 후속: 정상/장애 요청 및 필수 resultId/status·선택 code/message·nextStatus 분기, 서버/DB 검증 | [POL-12](POL-12.md)·[CHANGELOG 2026-11-17-01](../../version-history/CHANGELOG.md) |
 | P300 | 결과 큐 메모리 전용·재전송 실환경 | 대기 | 실행 중 재전송·서버 재기동 복구를 R1·R2에서 확인 | [20261028](../design/20261028_결과큐_메모리전용_파일접근제거_TODO.md)·[TODO45](../design/45_단건_RESULT_재전송오류_정책검증_TODO.md)·[53-8~9](../design/53_프로젝트검증_후속구현_문서정합_통합검증_TODO.md) |
 | P400 | 폐쇄망 반입본 재생성 | 대기 | 20261116 미반입·삭제(2026-11-17). 20261112(9113308) 기준으로 새 날짜 반입본 생성 | [CHANGELOG 2026-11-16-09](../../version-history/CHANGELOG.md) |
 | P400 | BaseUrl `/p` 이동·개발/운영 빌드 설정 분리 | 진행 | 폐쇄망 appsettings 동시 교체, 운영 빌드 단일 EXE 실실행 확인 | [TODO74](../design/74_WPF_BaseUrl_p경로_API경로이동_TODO.md)·[75](../design/75_WPF_개발운영_빌드설정분리_TODO.md) |
