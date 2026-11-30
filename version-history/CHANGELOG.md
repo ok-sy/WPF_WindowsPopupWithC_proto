@@ -1,5 +1,18 @@
 # 변경 이력
 
+## 2026-12-01-02 — dev: 69_IS063저장검증_수정
+
+- 이유: 개발분 점검에서 IS063M02 샘플의 저장 예시가 화면과 다른 값을 내는 경우 두 가지를 확인. (1) 동영상+퀴즈 또는 동영상에서 일반 퀴즈로 바꾸면 영상 입력칸은 사라지지만 `changeSampleType`이 `videoEnabled`만 지우고 `SAMPLE_CONTENT_KEYS.QUIZ`에 `videoUrl`이 있어, 이전 영상 URL이 저장 JSON에 남음. (2) 저장 처리가 퀴즈 점수 규칙만 확인해 문항이 없는 설문도 저장 예시가 열림(등록 화면 `PopupEditorDialog`는 `validatePopupQuestions` 사용).
+- 변경:
+  - `sample/popupSampleData.ts` `toSampleScreenValues`: QUIZ는 `content.videoEnabled === true`일 때만 `videoEnabled`·`videoUrl`을 저장 값에 담음. 편집값은 유지해 동영상+퀴즈로 다시 바꾸면 입력한 영상 URL이 돌아옴.
+  - `sample/IS063M02Sample.tsx` `save`: 설문·퀴즈는 퀴즈 규칙 확인 다음에 규칙 적용값(`effective`) 기준 `validatePopupQuestions`를 호출해 기존 공통 오류 문구로 안내. `[옵션]` 주석을 실제 동작 설명으로 변경.
+  - 테스트 `scripts/verify-popup-common-sample-69.cjs`: 빈 설문 저장 → '문항을 한 개 이상' 안내·저장 예시 미표시, 동영상+퀴즈 영상 URL 저장 → 일반 퀴즈 전환 시 입력칸 숨김·저장 값에 `videoUrl`·`videoEnabled` 없음 → 동영상+퀴즈 복귀 시 URL 복원 검사 추가.
+  - 문서: `POPUP_FRONT_SAMPLE_HANDOVER.md` 샘플 저장 값·저장 행.
+- 보류: 로컬 첨부의 `blob:` 주소가 저장 예시에 표시되고 교체 시 해제되지 않는 점은 미리보기 전용 샘플이며 `[실연동]` 주석(업로드 응답 URL로 교체)이 있어 이번 범위에서 제외.
+- 주요 파일: `zero-rule-web/main/src/features/PopupcommonComponent/sample/popupSampleData.ts`, `sample/IS063M02Sample.tsx`, `scripts/verify-popup-common-sample-69.cjs`, `docs/interfaces/Web/POPUP_FRONT_SAMPLE_HANDOVER.md`.
+- 검증: 웹 `tsc` 0·eslint 0(변경 파일), `verify-popup-common-sample-69` 86건(기존 81 + 신규 5), `verify-popup-pick-fields` 34건 통과. 실화면 확인은 미실행.
+- 상태: 구현·자동 테스트 완료, 커밋·원격 반영.
+
 ## 2026-12-01-01 — dev: 51_Demo로그인로그분류_수정
 
 - 이유: 개발분 점검에서 로그인 경로를 `/p/api/closed/login`처럼 `/auth/`가 없는 경로로 바꾸면 로그인에 성공해도 Demo HTTP 로그가 `[HTTP]`로 표시되는 것을 확인. 로그 구분(`HttpCategory`)이 조회·결과는 설정 경로로 판정하면서 로그인만 `/auth/` 포함 여부로 판정해 2026-11-30-14·18의 경로 설정화와 어긋남.

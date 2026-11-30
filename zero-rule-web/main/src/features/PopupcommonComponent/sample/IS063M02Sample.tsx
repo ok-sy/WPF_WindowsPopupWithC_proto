@@ -9,7 +9,7 @@ import {
   richBlocksOrNull, PopupRichTextEditor, adaptiveWindowForImage, imageSizeMode,
   useNaturalImageSize, applyVideoFixedDescription, stripVideoFixedDescription,
   popupMaximumSize, PopupNumberField, applyPopupDefaultCodes, popupSizeInputMin, POPUP_DEFAULTS,
-  isSubmitPopupType, pickPopupFields, withPreviewFallback, plainTextToBlocks, readTextBlocks,
+  isSubmitPopupType, pickPopupFields, withPreviewFallback, plainTextToBlocks, readTextBlocks, validatePopupQuestions,
   type Size, type PopupCodeOption, type PopupTypeSelection,
 } from '@/features/PopupcommonComponent';
 import {
@@ -196,7 +196,7 @@ export default function IS063M02Sample({ defaultCodes }: IS063M02SampleProps) {
 
   // [실연동] 검증 통과 후 이 화면의 저장 API 형식으로 바꿔 호출하고 성공/실패 처리(toast·handleError)를 붙인다.
   //   저장 값은 화면이 입력하는 필드만(toSampleScreenValues). proto 저장 변환(toSaveRequest: 기간·활성·대상 그룹 등)은 이 화면에 없는 값이라 쓰지 않는다.
-  // [옵션] 필수 입력 규칙은 이 함수에서 추가·삭제한다(예: 문항 검증 validatePopupQuestions(popup.questions, popup.popupType === 'QUIZ', popup.passingScore)).
+  // [옵션] 필수 입력 규칙은 이 함수에서 추가·삭제한다. 설문·퀴즈 문항은 등록 화면(PopupEditorDialog)과 같이 validatePopupQuestions로 확인한다.
   const save = () => {
     if (!popup) { setError('컨텐츠 유형을 선택하고 폼 생성을 눌러 주세요.'); return; }
     if (!contentName.trim() || !popup.title.trim()) { setError('컨텐츠 명과 헤더 제목을 입력해 주세요.'); return; }
@@ -225,6 +225,11 @@ export default function IS063M02Sample({ defaultCodes }: IS063M02SampleProps) {
     }
     if (quiz.error) { setError(quiz.error); return; }
     const target = effective ?? popup;
+    // POL-06-01 : 문항·서식 — 빈 설문·제목 없는 문항·정답 없는 객관식 퀴즈 등은 공통 문항 검증 문구로 막는다(2026-12-01).
+    if (isQuestion) {
+      const questionError = validatePopupQuestions(target.questions ?? [], target.popupType === 'QUIZ', target.passingScore);
+      if (questionError) { setError(questionError); return; }
+    }
     const { attachedFileName: _file, ...content } = target.content;
     setError('');
     setSaved(toSampleScreenValues({ ...target, content }));

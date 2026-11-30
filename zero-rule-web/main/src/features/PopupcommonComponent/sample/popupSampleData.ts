@@ -112,7 +112,12 @@ const SAMPLE_QUESTION_KEYS = ['questionId', 'title', 'titleBlocks', 'questionTyp
  */
 export function toSampleScreenValues(popup: SamplePopupState): Record<string, unknown> {
   const question = popup.popupType === 'SURVEY' || popup.popupType === 'QUIZ';
+  // 영상 키(videoEnabled·videoUrl)는 동영상+퀴즈(videoEnabled === true)일 때만 내보낸다. 동영상(+퀴즈)에서 일반 퀴즈로 바꾸면
+  // 편집값의 videoUrl은 남겨 두되(다시 바꾸면 복원) 저장 값에는 넣지 않는다(2026-12-01).
+  const contentKeys = popup.popupType === 'QUIZ' && popup.content.videoEnabled !== true
+    ? SAMPLE_CONTENT_KEYS.QUIZ.filter((key) => key !== 'videoEnabled' && key !== 'videoUrl')
+    : SAMPLE_CONTENT_KEYS[popup.popupType];
   return question
-    ? pickPopupFields(popup, { topLevelKeys: [...SAMPLE_TOP_LEVEL_KEYS, 'passingScore', ...(popup.popupType === 'QUIZ' ? ['quizTypeCode'] as const : [])], contentKeys: SAMPLE_CONTENT_KEYS[popup.popupType], questionKeys: SAMPLE_QUESTION_KEYS })
+    ? pickPopupFields(popup, { topLevelKeys: [...SAMPLE_TOP_LEVEL_KEYS, 'passingScore', ...(popup.popupType === 'QUIZ' ? ['quizTypeCode'] as const : [])], contentKeys, questionKeys: SAMPLE_QUESTION_KEYS })
     : pickPopupFields(popup, { topLevelKeys: SAMPLE_TOP_LEVEL_KEYS, contentKeys: SAMPLE_CONTENT_KEYS[popup.popupType] ?? [] });
 }

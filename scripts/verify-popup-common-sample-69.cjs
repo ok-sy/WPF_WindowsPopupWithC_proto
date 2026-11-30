@@ -168,6 +168,10 @@ const check = (ok, message) => { if (!ok) throw Error(message); checks++; };
   await pickType('퀴즈 팝업'); await clickButton('폼 생성');
   check(await run(`${mid}.textContent.includes('문항 추가') && document.querySelector('input[aria-label="헤더 제목"]').value==='IS063 헤더'`),
     '[IS063] Type change rebuilds the question area and keeps common inputs');
+  // 2026-12-01: 설문·퀴즈 저장 전 공통 문항 검증(validatePopupQuestions). 문항 없는 설문은 저장 예시를 열지 않는다.
+  await pickType('설문조사 팝업'); await clickButton('폼 생성'); await clickButton('저장');
+  check(await run(`document.querySelector('[role=alert]')?.textContent.includes('문항을 한 개 이상') && !document.querySelector('[data-testid=is063-save-request]')`),
+    '[IS063] Empty survey save asks to add a question: ' + await run(`document.querySelector('[role=alert]')?.textContent`));
   // 불러오기 → 문항별 정답 선택이 서로 독립(원본의 공유 라디오 state 정리).
   await clickButton('불러오기');
   await run(`Array.from(document.querySelectorAll('[role=menuitem]')).find(o=>o.textContent.startsWith('SAMPLE-QUIZ')).click()`); await pause(500);
@@ -219,6 +223,21 @@ const check = (ok, message) => { if (!ok) throw Error(message); checks++; };
   check(rule.questions.every(q => q.questionType === 'SINGLE_CHOICE'), '[IS063] Sample quiz has only single choice questions');
   check(!('surveyTitle' in rule.content) && !('surveyTitleBlocks' in rule.content) && rule.questions.every(q => !('description' in q)), '[IS063] Quiz save omits the content title and question description');
   check(await run(`!document.querySelector('[data-testid=is063-mid]').textContent.includes('콘텐츠 제목') && !document.querySelector('[data-testid=is063-mid]').textContent.includes('문항 설명')`), '[IS063] Content title and question description inputs are removed');
+  // 2026-12-01: 동영상+퀴즈에서 일반 퀴즈로 바꾸면 저장 값에 영상 키(videoEnabled·videoUrl)가 없다. 다시 바꾸면 입력한 영상 URL이 돌아온다.
+  const videoUrlInput = `Array.from(document.querySelectorAll('label')).find(l=>l.textContent==='동영상 URL')?.parentElement.querySelector('input')`;
+  await pickType('동영상 + 퀴즈 팝업'); await clickButton('폼 생성');
+  await run(`(()=>{const e=${videoUrlInput};Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(e,'https://example.test/v.mp4');e.dispatchEvent(new Event('input',{bubbles:true}));})()`); await pause(200);
+  await clickButton('저장');
+  const withVideo = JSON.parse(await run(`document.querySelector('[data-testid=is063-save-request]').textContent`)); await clickButton('닫기');
+  check(withVideo.content.videoEnabled === true && withVideo.content.videoUrl === 'https://example.test/v.mp4', '[IS063] VIDEO+QUIZ saves videoEnabled and videoUrl: ' + JSON.stringify(withVideo.content).slice(0, 200));
+  await pickType('퀴즈 팝업'); await clickButton('폼 생성');
+  check(await run(`!(${videoUrlInput})`), '[IS063] Plain quiz hides the video URL input');
+  await clickButton('저장');
+  const noVideo = JSON.parse(await run(`document.querySelector('[data-testid=is063-save-request]').textContent`)); await clickButton('닫기');
+  check(!('videoUrl' in noVideo.content) && !('videoEnabled' in noVideo.content), '[IS063] Switching to plain quiz drops videoUrl·videoEnabled from the save value: ' + JSON.stringify(noVideo.content).slice(0, 200));
+  await pickType('동영상 + 퀴즈 팝업'); await clickButton('폼 생성');
+  check(await run(`(${videoUrlInput})?.value`) === 'https://example.test/v.mp4', '[IS063] Switching back to VIDEO+QUIZ restores the entered video URL');
+  await pickType('퀴즈 팝업'); await clickButton('폼 생성');
   // 69-11~18: 3분할을 유지한 채 중앙 문항 편집 영역 밀도를 높인다(폭 회귀·커서·저장값 포함).
   const measureMid = () => run(`(()=>{const m=${mid},del=document.querySelector('[aria-label="1번 문항 삭제"]'),card=del.parentElement.parentElement.parentElement;
     const title=card.querySelector('textarea[aria-label="1번 문항 제목"]')?.closest('.MuiInputBase-root')??card.querySelector('.ck-editor__editable');
