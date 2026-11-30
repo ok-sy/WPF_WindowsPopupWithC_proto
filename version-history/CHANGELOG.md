@@ -1,5 +1,12 @@
 # 변경 이력
 
+## 2026-11-30-09 — dev: 45-51_DB없는_조회결과_API_참고프로젝트_추가
+
+- 이유: 백엔드 결과 계약의 실행 가능한 최소 참고 서버 및 Agent API Demo 연동 대상 필요.
+- 변경: 독립 Maven Java 17/Spring Boot 3.4.1 프로젝트 wpf-api-reference 추가. 단건 TEXT 샘플 조회, 메모리 결과/영수증/중복/장애 분기, 고정 토큰 stub, 테스트 시나리오, MockMvc 테스트 및 HTTP 요청 예제. 원본 DTO/코드/예외 분류 복사. 기존 업무 모듈·DB·API 계약 미변경. TODO45/51/ACTIVE_TASKS 연계.
+- 검증: 원본 DTO와 조회 계약, API Demo 로그인 경로 소스 대조. Maven 미설치 및 외부 의존성 접근 불가로 빌드/자동 테스트/Agent 실행/폐쇄망 미실행.
+- 상태: 샘플 소스 등록, 실행 검증 대기. Astra 자문 미실행.
+
 ## 2026-11-30-08 — doc: 45-51_백엔드결과계약_API_Demo_원문로그_TODO_추가
 
 - 이유: HTTP 200과 업무 status, Agent 장애 resultCode의 혼동 방지 및 실제 결과 API 연동 검증 보완.

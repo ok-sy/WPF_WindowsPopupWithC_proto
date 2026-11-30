@@ -1,0 +1,53 @@
+@base = http://127.0.0.1:18080/p/api/wpf
+@token = reference-local-only
+
+### 접속 stub
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{"lgonId":"REF","classCode":"","linkYn":"N"}
+
+### 조회: deliveryId/popupId 복사
+POST {{base}}/popups
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{}
+
+### 저장: 조회 ID를 입력. 동일 resultId/본문 재실행은 DUPLICATE
+POST {{base}}/popups/results
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"resultId":"ref-001","deliveryId":"조회 ID","popupId":"REF-TEXT-001","resultType":"CLOSED"}
+
+### 식별자 미확보 장애 결과
+POST {{base}}/popups/results
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"resultId":"err-001","resultCode":400,"resultDesc":"JSON 구문 오류"}
+
+### code 없는 RETRYABLE_ERROR: 새로운 ID 및 조회 ID 입력
+POST {{base}}/popups/results
+Authorization: Bearer {{token}}
+X-Reference-Result: retryable
+X-Reference-Omit-Code: true
+Content-Type: application/json
+
+{"resultId":"ref-002","deliveryId":"조회 ID","popupId":"REF-TEXT-002","resultType":"CLOSED"}
+
+### 잘못된 JSON
+POST {{base}}/popups/results
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+
+### 인증 실패
+POST {{base}}/popups
+
+### 잘못된 조회 응답
+POST {{base}}/popups
+Authorization: Bearer {{token}}
+X-Reference-Query: bad-json

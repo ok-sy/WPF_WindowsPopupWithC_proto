@@ -213,3 +213,7 @@ Trello: https://trello.com/c/AV0U32nH (진행 확정).
 
 - T01~T30을 자동/실환경 증거별로 기록, 원문과 서버 실제 응답 비교, code 생략 허용 및 필수 resultId/status 검증. API Demo가 장애 결과를 실제로 전송하며 일반 Agent 동작을 바꾸지 않는지 확인. 기존 실행/SSO/큐/보안·빌드 회귀 통과.
 - 백엔드 가이드/Excel과 실제 폐쇄망 응답을 대조하고 실제 검증 여부를 구분한다. 구현 후 WPF 전체/Agent 사양서 및 CHANGELOG 동기화 여부 확인. 본 등록에서는 문서만 반영, 테스트/빌드/실환경 미실행.
+
+### 독립 참고 서버 (2026-11-30)
+
+[조회/결과 저장 DB 없는 Java 샘플](../../wpf-api-reference/README.md)을 TODO45와 연계해 등록. 입력 로그인 모드에 고정 토큰 stub 제공, API Demo의 기존 BaseURL/LoginPath 입력으로 연결 가능하도록 구성. 실제 WPF 연동 및 기존 장애 결과 전송/원문 로그 개선은 여전히 미실행·구현 대기. 실제 서버 기능/인증/DB 변경 없음.

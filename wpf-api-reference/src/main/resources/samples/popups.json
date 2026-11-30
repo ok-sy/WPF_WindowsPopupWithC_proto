@@ -1,0 +1,62 @@
+[
+  {
+    "popupId": "REF-TEXT-001",
+    "popupType": "TEXT",
+    "title": "API 검증 샘플 1",
+    "displayMode": "SEQUENTIAL",
+    "sizeMode": "FIXED",
+    "width": 560,
+    "height": 420,
+    "widthRatio": 0.7,
+    "heightRatio": 0.75,
+    "minimumWidth": 480,
+    "minimumHeight": 320,
+    "maximumWidth": 1200,
+    "maximumHeight": 900,
+    "showHeader": true,
+    "showFooterButton": true,
+    "showFooter": true,
+    "footerAction": "CLOSE",
+    "useBackgroundOverlay": false,
+    "backgroundOverlayOpacity": 0.45,
+    "popupPosition": "CENTER",
+    "showDoNotShowAgain": true,
+    "hideDays": 7,
+    "questions": [],
+    "content": {
+      "plainText": "DB 없이 조회하고 결과를 저장하는 샘플입니다.",
+      "showPlainText": true
+    },
+    "showLater": true
+  },
+  {
+    "popupId": "REF-TEXT-002",
+    "popupType": "TEXT",
+    "title": "API 검증 샘플 2",
+    "displayMode": "SEQUENTIAL",
+    "sizeMode": "FIXED",
+    "width": 560,
+    "height": 420,
+    "widthRatio": 0.7,
+    "heightRatio": 0.75,
+    "minimumWidth": 480,
+    "minimumHeight": 320,
+    "maximumWidth": 1200,
+    "maximumHeight": 900,
+    "showHeader": true,
+    "showFooterButton": true,
+    "showFooter": true,
+    "footerAction": "CLOSE",
+    "useBackgroundOverlay": false,
+    "backgroundOverlayOpacity": 0.45,
+    "popupPosition": "CENTER",
+    "showDoNotShowAgain": true,
+    "hideDays": 7,
+    "questions": [],
+    "content": {
+      "plainText": "두 번째 팝업입니다. 닫은 뒤 popup=null을 확인하세요.",
+      "showPlainText": true
+    },
+    "showLater": true
+  }
+]
