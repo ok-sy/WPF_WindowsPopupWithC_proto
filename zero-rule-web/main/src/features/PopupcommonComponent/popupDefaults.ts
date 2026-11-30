@@ -47,6 +47,15 @@ export const POPUP_DEFAULTS = {
     defaultVolume: 0.7,
     videoQuizCompletionRatio: 0.8,
   },
+  /**
+   * 미리보기 기본 글꼴(TODO61-24, 2026-11-30). 우측(인라인)·실제 크기 미리보기 공통 PopupPreview 창 안에만 쓰는 웹 표시 전용 값이다.
+   * 폐쇄망 전역 CSS 별칭 YouandiModern을 쓰고, 없는 환경(로컬 등)은 WPF 한글 기본 대체 글꼴과 같은 맑은 고딕, 그다음 sans-serif로 그린다
+   * (sans-serif만 두면 로컬 Chrome이 Arial 등으로 그려 WPF와 글자 폭이 달라진다).
+   * 공통코드 0101·편집값·저장 API·DB·WPF 기본 글꼴과 무관하다(applyPopupDefaultCodes가 바꾸지 않음). 서식에서 글꼴을 고른 구간은 이 값보다 우선한다.
+   */
+  font: {
+    family: '"YouandiModern", "Malgun Gothic", sans-serif',
+  },
 };
 export type PopupDefaults = typeof POPUP_DEFAULTS;
 

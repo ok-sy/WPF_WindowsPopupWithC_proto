@@ -274,9 +274,9 @@ function PopupBody({
         {/* 2026-11-24 VIDEO 설명 서식(descriptionBlocks): 글자가 있으면 문단 정렬·서식을 살려 그리고, 없으면 일반 텍스트. WPF VideoPopupView DescriptionRich와 같다.
             고정 안내 문구는 등록 화면 effective(applyVideoFixedDescription)가 서식 맨 앞 문단(오른쪽 정렬)으로 넣는다. */}
         {showDescription && (videoDescriptionBlocks || description) && (
-          // 2026-11-25 글꼴·굵기를 테마 본문 값으로 고정: 지정이 없으면 body를 이어받아 폐쇄망 전역 CSS(body 700·YouandiNewKr)에서 설명 전체가 굵게·다른 글꼴로 보였다.
-          <Box sx={{ fontSize: POPUP_DEFAULT_FONT_SIZES.videoDescription, color: POPUP_COLORS.description, flexShrink: 0,
-            fontFamily: (theme) => theme.typography.fontFamily, fontWeight: 400 }}>
+          // 2026-11-25 굵기를 400으로 고정: 지정이 없으면 폐쇄망 전역 CSS(body 700)를 이어받아 설명 전체가 굵게 보였다.
+          // 글꼴은 창의 미리보기 기본 글꼴(POPUP_DEFAULTS.font.family)을 이어받는다(TODO61-24, 이전 테마 글꼴 고정 삭제).
+          <Box sx={{ fontSize: POPUP_DEFAULT_FONT_SIZES.videoDescription, color: POPUP_COLORS.description, flexShrink: 0, fontWeight: 400 }}>
             {videoDescriptionBlocks ? <PopupRichBlocks blocks={videoDescriptionBlocks} />
               : <Typography sx={{ font: 'inherit', color: 'inherit', whiteSpace: 'pre-line' }}>{description}</Typography>}
           </Box>
@@ -613,6 +613,11 @@ export default function PopupPreview({
           bgcolor: isSurvey ? surveyColors.content : 'white',
           // WPF PopupBodyBorder BorderThickness=0과 같이 IMAGE 창 테두리를 그리지 않는다.
           ...(popup.popupType === 'IMAGE' ? {boxSizing: 'border-box'} : {}),
+          // 미리보기 기본 글꼴(TODO61-24): 창 안에만 POPUP_DEFAULTS.font.family를 두고, 테마 글꼴을 직접 선언하는 MUI 요소는 글꼴만 이 값을 상속하게 한다.
+          // 테마 typography.fontFamily·폐쇄망 '&.MuiTypography-body1' 재정의(0,2,0)보다 높게 '&&'(0,3,0). 굵기·크기·줄 높이는 건드리지 않고,
+          // 서식 구간(PopupRichBlocks Run)은 MUI 요소가 아닌 span이라 대상이 아니므로 고른 글꼴(richFontCss)이 그대로 우선한다.
+          fontFamily: POPUP_DEFAULTS.font.family,
+          '&& .MuiTypography-root, && .MuiButton-root, && .MuiFormControlLabel-label, && .MuiInputBase-root': { fontFamily: 'inherit' },
         }}
       >
         {popup.showHeader && (

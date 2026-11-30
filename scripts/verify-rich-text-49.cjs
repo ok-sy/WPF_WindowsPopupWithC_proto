@@ -370,8 +370,8 @@ const check = (ok, message) => { if (!ok) throw Error(message); checks++; };
   check(JSON.stringify(kept.map(r => [r.text, r.font ?? null, r.bold ?? false])) === JSON.stringify([['기존','Batang',false],['본문','YouandiNewKr Text',true],['미등록','Other Font',false],['기본끝',null,false]]),
     '[28] built-in name, registered family and unregistered name survive re-edit unchanged: ' + JSON.stringify(kept));
   const css = await run(`(()=>{const f=t=>{const el=Array.from(document.querySelectorAll('#preview span')).find(x=>x.textContent===t);return el&&getComputedStyle(el).fontFamily;};return {legacy:f('기존'),reg:f('본문'),other:f('미등록'),plain:f('기본')};})()`);
-  check(css.legacy.includes('Batang') && css.reg === 'YouandiNewKrText, sans-serif' && css.other.replace(/["']/g,'') === 'Other Font' && !/Youandi|Other|Batang/.test(css.plain),
-    '[28] preview uses the registered CSS alias for a family name, built-in css for built-in names, the name itself for unregistered fonts: ' + JSON.stringify(css));
+  check(css.legacy.includes('Batang') && css.reg === 'YouandiNewKrText, sans-serif' && css.other.replace(/["']/g,'') === 'Other Font' && /^YouandiModern,/.test(css.plain) && !/YouandiNewKr|Other|Batang/.test(css.plain),
+    '[28] preview uses the registered CSS alias for a family name, built-in css for built-in names, the name itself for unregistered fonts, the preview default font (TODO61-24) for runs without a font: ' + JSON.stringify(css));
   await run(`window.select(0,4,6)`); await pause(100);
   await run(`document.querySelector('.ck-editor__editable').dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true,button:2,clientX:100,clientY:100}))`); await pause(200);
   const opts = await run(`Array.from(document.querySelectorAll('select[aria-label^="글꼴"] option')).map(o=>o.value+'|'+o.textContent)`);

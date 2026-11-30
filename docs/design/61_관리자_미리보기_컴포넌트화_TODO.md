@@ -480,11 +480,18 @@
 
 **2026-11-27 검증 기록:** Git main 88e2f11의 UI·스크롤·서식 코드 정적 대조 및 제공 사진 관찰만 수행. 해상도 표시 모드 구현, 신규 회귀 테스트 코드, 웹 빌드·WPF 실행·폐쇄망 실측은 미실행. Astra 도구는 현재 환경에서 사용할 수 없어 표시 모드와 브라우저 줌 혼합(devicePixelRatio) 및 Windows 고DPI 정합성은 구현 전 별도 재검토 필요.
 
-## 61-24 우측·실제 크기 미리보기 기본 글꼴 공통화 (2026-11-30, TODO — 구현 대기)
+## 61-24 우측·실제 크기 미리보기 기본 글꼴 공통화 (2026-11-30, 구현 완료 — 로컬 하네스 검증, 폐쇄망 재검증 대기)
 
 **목적:** 폐쇄망 웹의 `YouandiModern` 전역 CSS 별칭을 팝업 미리보기 기본 글꼴로 쓰되, 등록 화면별 하드코딩을 없애고 두 미리보기에 동일하게 적용한다. 기존 Run 별도 지정 글꼴은 보존한다.
 
-**승인된 작업 방향(이번 TODO 범위):** 기본 표시 글꼴을 `popupDefaults.ts` 한 곳의 `POPUP_DEFAULTS.font.family`로 정의하고, 공통 렌더러 `PopupPreview.tsx`가 읽는다. `InlinePopupPreview.tsx`는 크기·배치·버튼만 처리하고 등록 화면(`IS063M02` 등)에서 중복 지정하지 않는다. **현재는 설계/TODO만 반영하며 코드 구현 완료로 표시하지 않는다.**
+**승인된 작업 방향(이번 TODO 범위):** 기본 표시 글꼴을 `popupDefaults.ts` 한 곳의 `POPUP_DEFAULTS.font.family`로 정의하고, 공통 렌더러 `PopupPreview.tsx`가 읽는다. `InlinePopupPreview.tsx`는 크기·배치·버튼만 처리하고 등록 화면(`IS063M02` 등)에서 중복 지정하지 않는다.
+
+**2026-11-30 구현 기록(선택지 A, 웹만):**
+- `POPUP_DEFAULTS.font.family = '"YouandiModern", "Malgun Gothic", sans-serif'`. TODO 초안의 `"YouandiModern", sans-serif`에 맑은 고딕을 대체 글꼴로 추가: YouandiModern이 없는 로컬에서 `sans-serif`만 두면 Chrome이 Arial 등으로 그려 WPF(한글 대체 글꼴 맑은 고딕)와 글자 폭이 달라져 popup-parity(버튼 폭 118 vs 120.9)·strike-62가 실패했다. 폐쇄망은 별칭이 있어 영향 없음. 공통코드 0101·`applyPopupDefaultCodes`·저장 데이터와 무관.
+- `PopupPreview.tsx` 팝업 창 `<Paper>`: `fontFamily: POPUP_DEFAULTS.font.family`와 `'&& .MuiTypography-root, && .MuiButton-root, && .MuiFormControlLabel-label, && .MuiInputBase-root': { fontFamily: 'inherit' }`(0,3,0 — 테마 `typography.fontFamily`·폐쇄망 `&.MuiTypography-body1`(0,2,0)보다 우선). **글꼴 속성만** 상속시키고 굵기·크기·줄 높이는 건드리지 않는다. 서식 Run은 MUI 요소가 아닌 `span`이라 선택자 대상이 아니므로 `richFontCss(run.font)`가 그대로 우선한다(아래 '금지/예외'의 `& .MuiTypography-root` 일괄 덮어쓰기와 달리 글꼴 하나만, Run 제외 — 하네스로 확인).
+- VIDEO 설명·`SurveyPreview` 선택지의 `fontFamily: (theme) => theme.typography.fontFamily` 삭제(창 글꼴 상속). VIDEO 설명 `fontWeight: 400`은 유지. 전역 `createTheme`·`theme/typography.ts`·`globalStyle.ts`, `InlinePopupPreview.tsx`, 등록 화면은 수정하지 않음.
+- 검증: `verify-popup-preview-61` 486건(신규 13건 — TEXT/IMAGE/VIDEO/SURVEY/QUIZ/VIDEO+QUIZ × body1 규칙 꺼짐·켜짐, 인라인·모달 창 안 글자가 모두 기본 글꼴이고 모달 도구 줄 등 창 바깥은 하네스 테마 글꼴 유지 / 서식 Run 미지정 → 기본 글꼴, 바탕 지정 → 바탕, 굵게 700 유지), `verify-rich-text-49` 116(미지정 Run 기대값을 기본 글꼴로 갱신), popup-parity 149, strike-62 343, survey-rich-text-55 81, image-preview 49, common-sample-69 81, completion-ux-43 86, guide-registry 674, guide-render 34, `tsc`·eslint 통과. `measure-text-wrap-61`(배율 100%) 줄바꿈 차이 1·높이 차 2px 초과 4건으로 61-23 수정 후와 같음. `verify-closed-net-global-style`은 변경 전 코드에서도 같은 4건 실패(하네스 환경, 이번 변경과 무관).
+- 미실행: 폐쇄망 DevTools Computed·Rendered Fonts 재검증(전역 테마 원상 복구 상태), 로컬 실화면, 폰트 미설치 PC 대체 확인. WPF 기본 글꼴(선택지 B)은 미승인으로 그대로.
 
 ### 폐쇄망 확인 — 전역 MUI 테마 글꼴과 미리보기 상속 충돌 (2026-11-30)
 
@@ -505,11 +512,11 @@
 
 ### 구현 시 확인할 사항
 
-- [ ] **기본값 출처:** `zero-rule-web/main/src/features/PopupcommonComponent/popupDefaults.ts`의 `POPUP_DEFAULTS`에 `font: { family: '"YouandiModern", sans-serif' }` 추가. 웹 미리보기 기본 표시 전용 값이며 공통코드 0101, 편집값 `AdminPopupDetail`, 저장 API·DB 필드를 추가하지 않는다. 기존 `POPUP_BASE_DEFAULTS` 및 `applyPopupDefaultCodes()`의 객체 복제·갱신 경로와 충돌하지 않는지 확인한다.
-- [ ] **렌더러 적용:** 같은 폴더의 `PopupPreview.tsx`에서 팝업 내부 `<Paper>`에 `fontFamily: POPUP_DEFAULTS.font.family` 적용. `InlinePopupPreview.tsx`와 `PopupPreviewDialog.tsx`가 동일 `PopupPreview`를 쓰는 경로를 확인한다. 미리보기 바깥쪽 제목·버튼이나 관리자 등록 폼의 글꼴은 건드리지 않는다.
-- [ ] **명시적 상속 방해 확인:** MUI `Typography`의 `theme.typography.fontFamily` 지정과 선택자 우선순위 때문에 `<Paper>` 설정만으로 안쪽 글꼴이 바뀌지 않을 수 있다. `PopupPreview.tsx` 헤더·TEXT·IMAGE·VIDEO 본문·푸터, `SurveyPreview.tsx` 선택지(`fontFamily: (theme) => theme.typography.fontFamily`), `PopupRichBlocks.tsx` 문단을 실제 Computed/Rendered Fonts로 확인하고 기본 글꼴이 필요한 부분에만 국소적으로 `inherit` 또는 기본값을 적용한다. `& .MuiTypography-root` 전역 강제 지정처럼 구간별 서식까지 덮는 방식은 피한다.
-- [ ] **서식 우선순위:** `PopupRichBlocks.tsx`의 `richFontCss(run.font)`가 적용되는 Run은 기본 글꼴보다 우선. 별도 폰트 미지정 Run·일반 제목·본문·버튼은 기본 글꼴을 쓰도록 비교하고 Bold·Italic·폰트 크기·줄바꿈·WPF와의 글자 배치에 영향이 없는지 확인한다. `registerPopupRichFonts()`는 선택 글꼴 등록 경로이지 미리보기 기본 글꼴의 저장 경로가 아님을 유지한다.
-- [ ] **회귀·검증:** `scripts/verify-popup-preview-61.cjs`에서 인라인과 모달의 TEXT/IMAGE/VIDEO/SURVEY/QUIZ 기본 글꼴, 서식 미지정·지정 Run, 굵기 400/700 및 미설치 대체, 테마·전역 CSS 우선순위를 확인한다. 필요시 `scripts/verify-rich-text-49.cjs`의 명시 글꼴 왕복 테스트를 보완한다. 웹 타입 검사·린트·브라우저 실화면과 폐쇄망 DevTools Rendered Fonts는 별도 결과로 기록하며, 실제 WPF 팝업과의 차이는 기존 TODO61-20/23 및 TODO28 정합성 항목에 연결한다.
+- [x] **기본값 출처:** `zero-rule-web/main/src/features/PopupcommonComponent/popupDefaults.ts`의 `POPUP_DEFAULTS`에 `font: { family: '"YouandiModern", sans-serif' }` 추가. 웹 미리보기 기본 표시 전용 값이며 공통코드 0101, 편집값 `AdminPopupDetail`, 저장 API·DB 필드를 추가하지 않는다. 기존 `POPUP_BASE_DEFAULTS` 및 `applyPopupDefaultCodes()`의 객체 복제·갱신 경로와 충돌하지 않는지 확인한다.
+- [x] **렌더러 적용:** 같은 폴더의 `PopupPreview.tsx`에서 팝업 내부 `<Paper>`에 `fontFamily: POPUP_DEFAULTS.font.family` 적용. `InlinePopupPreview.tsx`와 `PopupPreviewDialog.tsx`가 동일 `PopupPreview`를 쓰는 경로를 확인한다. 미리보기 바깥쪽 제목·버튼이나 관리자 등록 폼의 글꼴은 건드리지 않는다.
+- [x] **명시적 상속 방해 확인(로컬 하네스, 폐쇄망 재검증 대기):** MUI `Typography`의 `theme.typography.fontFamily` 지정과 선택자 우선순위 때문에 `<Paper>` 설정만으로 안쪽 글꼴이 바뀌지 않을 수 있다. `PopupPreview.tsx` 헤더·TEXT·IMAGE·VIDEO 본문·푸터, `SurveyPreview.tsx` 선택지(`fontFamily: (theme) => theme.typography.fontFamily`), `PopupRichBlocks.tsx` 문단을 실제 Computed/Rendered Fonts로 확인하고 기본 글꼴이 필요한 부분에만 국소적으로 `inherit` 또는 기본값을 적용한다. `& .MuiTypography-root` 전역 강제 지정처럼 구간별 서식까지 덮는 방식은 피한다.
+- [x] **서식 우선순위:** `PopupRichBlocks.tsx`의 `richFontCss(run.font)`가 적용되는 Run은 기본 글꼴보다 우선. 별도 폰트 미지정 Run·일반 제목·본문·버튼은 기본 글꼴을 쓰도록 비교하고 Bold·Italic·폰트 크기·줄바꿈·WPF와의 글자 배치에 영향이 없는지 확인한다. `registerPopupRichFonts()`는 선택 글꼴 등록 경로이지 미리보기 기본 글꼴의 저장 경로가 아님을 유지한다.
+- [x] **회귀·검증(로컬 하네스, 폐쇄망 실화면 미실행):** `scripts/verify-popup-preview-61.cjs`에서 인라인과 모달의 TEXT/IMAGE/VIDEO/SURVEY/QUIZ 기본 글꼴, 서식 미지정·지정 Run, 굵기 400/700 및 미설치 대체, 테마·전역 CSS 우선순위를 확인한다. 필요시 `scripts/verify-rich-text-49.cjs`의 명시 글꼴 왕복 테스트를 보완한다. 웹 타입 검사·린트·브라우저 실화면과 폐쇄망 DevTools Rendered Fonts는 별도 결과로 기록하며, 실제 WPF 팝업과의 차이는 기존 TODO61-20/23 및 TODO28 정합성 항목에 연결한다.
 
 ### 구현 전에 결정할 사항
 
@@ -517,6 +524,6 @@
   - **이유:** 현재 WPF 기본 글꼴은 웹 전역 `YouandiModern` 별칭과 동일하다고 보장되지 않는다. 미리보기만 변경하면 글자 폭·줄바꿈이 달라질 수 있다.
   - **선택지 A:** 이번에 합의한 웹 미리보기 기본값 `YouandiModern`만 분리·적용하고 WPF 기본값은 유지한다. **추천/현재 TODO 범위.** 구현 및 검증 대상은 관리자 웹이고 API 계약·서버·DB·WPF 코드 변경은 없다. WPF와 일치하지 않는 부분은 실측 후 별도 판단한다.
   - **선택지 B:** WPF 기본 글꼴도 동일 계열로 바꾸어 양쪽의 기본 표시를 통일한다. WPF 변경·실기기 배포·기존 표시 회귀가 추가되어 별도 정책 승인 없이는 이번 구현에 포함하지 않는다.
-  - **결정 상태:** A 범위의 TODO 정리만 요청받음. B는 미승인.
+  - **결정 상태:** A로 구현(2026-11-30). B는 미승인.
 
 **완료 기준:** 인라인·실제 크기 미리보기가 같은 기본 `YouandiModern` 계열을 사용하고(실제 로드되지 않는 환경은 대체 폰트 확인), 등록 화면의 테마·전역 CSS에 의해 달라지지 않으며, 명시적 Run 글꼴과 저장값은 변하지 않는다. `tsx` 수정·타입 검사·로컬 실행·폐쇄망 실화면은 구현 단계에서 별도로 검증한다.

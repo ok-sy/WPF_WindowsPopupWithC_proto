@@ -57,6 +57,16 @@ export const NOTICE_STATUS_LABELS: Record<NoticeStatus, string> = {
 
 export const GUIDE_NOTICES: GuideNotice[] = [
   {
+    id: '2026-11-30-preview-default-font', date: '2026-11-30', category: 'CHANGED', status: 'DONE', doneDate: '2026-11-30',
+    title: '미리보기 기본 글꼴을 한곳(POPUP_DEFAULTS.font.family)에서 정하고 창 안에만 적용',
+    body: ['우측(인라인)·실제 크기 미리보기의 팝업 창 안 글자는 POPUP_DEFAULTS.font.family("YouandiModern", "Malgun Gothic", sans-serif)를 씁니다. 폐쇄망은 전역 CSS 별칭 YouandiModern으로, 별칭이 없는 환경은 맑은 고딕으로 그립니다.',
+      '화면 테마의 Typography 글꼴(createTheme typography.fontFamily, 폐쇄망 body1 규칙)이 창 안 제목·본문·버튼에 먼저 적용되던 문제를 미리보기 창 안에서만 글꼴 속성 상속으로 바로잡았습니다. 굵기·크기·줄 높이는 그대로이고, 서식에서 글꼴을 고른 구간은 그 글꼴이 우선합니다.',
+      '전역 테마·등록 화면·창 바깥 도구 줄의 글꼴은 바뀌지 않습니다. 저장 데이터·공통코드·WPF 변경은 없습니다.'],
+    components: ['PopupPreview'],
+    action: '호출부 수정은 필요 없습니다. 등록 화면에서 미리보기 글꼴을 따로 지정했다면 지우고, 전역 테마 typography.fontFamily를 임시로 주석 처리했다면 원래대로 되돌립니다. PopupcommonComponent 폴더(popupDefaults.ts·PopupPreview.tsx·SurveyPreview.tsx) 교체만 반영합니다.',
+    tab: 'component',
+  },
+  {
     id: '2026-11-30-text-body-line-height', date: '2026-11-30', category: 'CHANGED', status: 'DONE', doneDate: '2026-11-30',
     title: 'TEXT 본문 줄 간격을 실제 팝업(WPF)과 같게',
     body: ['웹 미리보기와 WPF의 본문 줄바꿈·줄 간격을 Windows 배율 100~175%에서 측정했습니다. 줄바꿈 위치는 거의 같았고(42문단 중 41), 배율에 따라 달라지지 않았습니다. 차이가 큰 곳은 TEXT 본문 줄 간격이었습니다(WPF 24px, 미리보기 22.5px — 줄마다 1.5px씩 짧아짐).',

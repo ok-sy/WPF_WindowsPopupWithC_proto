@@ -672,6 +672,31 @@ const check = (ok, message) => { if (!ok) throw Error(message); checks++; if (pr
     }
   }
   await run('window.body1Rule = false');
+  // TODO61-24 미리보기 기본 글꼴: 하네스 테마 글꼴(Malgun Gothic)·폐쇄망 body1 규칙과 관계없이 팝업 창 안 글자는 POPUP_DEFAULTS.font.family,
+  //   창 바깥(모달 도구 줄 등)은 테마 글꼴 그대로. 서식에서 고른 글꼴 구간은 기본 글꼴보다 우선한다.
+  const PREVIEW_FONT = 'YouandiModern, "Malgun Gothic", sans-serif'; // getComputedStyle는 따옴표 없는 이름으로 돌려준다.
+  const fontsIn = scope => run(`(()=>{const head=Array.from(document.querySelectorAll(${JSON.stringify(scope + ' p')})).find(e=>e.textContent===${JSON.stringify(HEAD)});
+    if(!head)return null;const paper=head.closest('.MuiPaper-root');const inside={},outside={};
+    const add=(m,e)=>{const f=getComputedStyle(e).fontFamily;(m[f]=m[f]||[]).push(e.textContent.trim().slice(0,12));};
+    for(const e of document.querySelectorAll(${JSON.stringify(scope + ' *')})){if(!Array.from(e.childNodes).some(n=>n.nodeType===3&&n.textContent.trim()))continue;add(paper.contains(e)?inside:outside,e);}
+    return {inside,outside};})()`);
+  for (const rule of [false, true]) {
+    await run(`window.body1Rule = ${rule}`);
+    for (const type of ['TEXT', 'IMAGE', 'VIDEO', 'SURVEY', 'QUIZ', 'VIDEO+QUIZ']) {
+      const [popupType, extra] = type === 'VIDEO+QUIZ' ? ['QUIZ', {videoEnabled: true}] : [type, {}];
+      await render(popupType, {}, extra, true, true); await openPreview();
+      const inline = await fontsIn('#root'), dialog = await fontsIn('.MuiDialog-root');
+      const only = m => m && Object.keys(m.inside).length === 1 && Object.keys(m.inside)[0] === PREVIEW_FONT;
+      check(only(inline) && only(dialog) && Object.keys(dialog.outside).length > 0 && !(PREVIEW_FONT in dialog.outside),
+        `[61-24] ${type} preview text uses the preview default font in both previews, outside UI keeps the theme font (body1 rule ${rule}): ` + JSON.stringify({inline: inline?.inside, dialog: dialog?.inside, outside: dialog && Object.keys(dialog.outside)}));
+      await escape();
+    }
+  }
+  await run('window.body1Rule = false');
+  await render('TEXT', {}, {showPlainText: true, plainText: '기본 글꼴 구간', textBlocks: [{alignment: 'LEFT', runs: [{text: '기본 글꼴 구간'}, {text: '바탕 구간', font: 'Batang'}, {text: '굵은 구간', bold: true}]}]});
+  const runFonts = await run(`(()=>{const f=t=>{const e=Array.from(document.querySelectorAll('#root span')).find(s=>s.textContent===t);return e?getComputedStyle(e).fontFamily+'/'+getComputedStyle(e).fontWeight:null;};return {plain:f('기본 글꼴 구간'),batang:f('바탕 구간'),bold:f('굵은 구간')};})()`);
+  check(runFonts.plain === PREVIEW_FONT + '/400' && /Batang/.test(runFonts.batang) && runFonts.bold === PREVIEW_FONT + '/700',
+    '[61-24] rich runs: no font → preview default, chosen font (Batang) wins, bold keeps 700: ' + JSON.stringify(runFonts));
   check(await run('window.__errors.length') === 0, 'No runtime errors: ' + await run('JSON.stringify(window.__errors)'));
   console.log('PASS: ' + checks + ' TODO61 preview component checks');
 })().catch(error => {console.error(error); process.exitCode = 1;}).finally(() => {socket?.close(); browser?.kill(); server?.close();});

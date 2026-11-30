@@ -1,5 +1,18 @@
 # 변경 이력
 
+## 2026-11-30-07 — dev: 61-24_미리보기기본글꼴공통화_수정
+
+- 이유: 폐쇄망에서 전역 MUI 테마 `typography.fontFamily`가 미리보기 창 안 Typography에 먼저 적용되어 기본 글꼴 지정이 일부 글자에 반영되지 않음(TODO61-24 원인 확인). 기본 글꼴을 한곳에서 정하고 미리보기 창 안에서만 상속되게 보정(선택지 A, 웹만).
+- 변경:
+  - `popupDefaults.ts`: `POPUP_DEFAULTS.font.family = '"YouandiModern", "Malgun Gothic", sans-serif'`(웹 미리보기 표시 전용, 공통코드·저장값 무관). 맑은 고딕은 별칭이 없는 로컬에서 WPF 한글 대체 글꼴과 글자 폭을 맞추기 위한 대체 글꼴(`sans-serif`만 두면 popup-parity 버튼 폭·strike-62가 WPF와 어긋남).
+  - `PopupPreview.tsx`: 팝업 창 `<Paper>`에 기본 글꼴, 안쪽 `.MuiTypography-root`·`.MuiButton-root`·`.MuiFormControlLabel-label`·`.MuiInputBase-root`에 `'&&'`로 `fontFamily: inherit`(글꼴 속성만, 서식 Run span은 대상 아님). VIDEO 설명의 테마 글꼴 고정 삭제(굵기 400 유지).
+  - `SurveyPreview.tsx`: 선택지의 테마 글꼴 고정 삭제(창 글꼴 상속).
+  - 하네스: `verify-popup-preview-61.cjs` 기본 글꼴 검사 13건(6유형 × body1 규칙 꺼짐·켜짐 × 인라인·모달, 창 바깥 테마 글꼴 유지, 서식 Run 미지정·바탕 지정·굵게). `verify-rich-text-49.cjs` 미지정 Run 기대값을 미리보기 기본 글꼴로 갱신.
+  - 문서: TODO61-24 구현 기록·체크리스트, `ADMIN_POPUP_PREVIEW_COMPONENTS.md`, ACTIVE_TASKS, 가이드 공지.
+- 주요 파일: `zero-rule-web/main/src/features/PopupcommonComponent/popupDefaults.ts`, `PopupPreview.tsx`, `SurveyPreview.tsx`, `guide/guideNotices.ts`, `scripts/verify-popup-preview-61.cjs`, `scripts/verify-rich-text-49.cjs`.
+- 검증: preview-61 486·rich-text-49 116·popup-parity 149·strike-62 343·survey-rich-text-55 81·image-preview 49·common-sample-69 81·completion-ux-43 86·guide-registry 674·guide-render 34 통과, `tsc --noEmit`·eslint 오류 0. `measure-text-wrap-61`(100%) 줄바꿈 차이 1·높이 차 2px 초과 4건으로 변경 전과 같음. `verify-closed-net-global-style`은 변경 전 코드에서도 같은 4건 실패(하네스 환경 요인). 폐쇄망 Rendered Fonts 재검증·로컬 실화면·WPF 기본 글꼴 변경(선택지 B)은 미실행.
+- 상태: 원격 반영(main 푸시).
+
 ## 2026-11-30-06 — doc: 61-24_미리보기기본글꼴공통화_TODO_추가
 
 - 이유: 등록 화면과 인라인 미리보기에서 기본 글꼴 설정이 중복·상속되면서 실제 표시 글꼴이 달라질 수 있어, 웹 미리보기 기본 글꼴의 단일 출처와 적용·검증 범위를 TODO61에 정의.
