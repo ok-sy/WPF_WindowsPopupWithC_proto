@@ -6,7 +6,13 @@
 - 변경 ·
   - 인터페이스 `WPF_Popup_API_Interface_v3.7.docx`·`.pdf` 재생성(`export-interface-word.ps1`·`export-interface-pdf.vbs`) — 부록 B 원본 `WPF_POPUP_ALL_SPEC.md`가 바뀜. Excel `WPF_SPEC_v3.11.xlsx`는 원본(계약서·서버 분기 가이드) 변경이 없어 그대로.
   - `scripts/export-offline-package.ps1`: 3-popup-frameWork에 `scripts/set-wpf-api-target.ps1`·`scripts/wpf-api-targets.json` 추가. `OFFLINE_WPF_BUILD.md` 3절이 빌드 전 이 스크립트 실행을 안내하는데 반입 목록에 없었음. 참고 서버 `wpf-api-reference`·`run-wpf-api-reference.ps1`는 서버 성격이라 기본 제외 유지.
-- 상태 · 반입본 생성 전 준비 커밋, 원격 반영.
+  - 변경 요약 `.offline-cache/notes-20261202.md`(API 경로 설정·빌드 전 스크립트와 Closed 프리셋 최초 입력, Demo 화면, 취소선 보정, 기본 글꼴, 줄 간격, 실제 크기 보기, IS063 0101 스토어·초기값, `loadPopupDefaultCodes` 삭제, 0101 기본 ≤ 최대, IS063 저장 검사, import 진입점, 문서·Word·PDF, 폐쇄망 확인 요청 3건).
+  - 히스토리 번들 `bash scripts/export-git-history-bundle.sh -d 20261202 -p (20261126 번들)`: 연속(main 6ba5040 → 7495df3, 32개 추가), 민감값·제외 경로·트리 차이 점검 0.
+  - 옵션 `-Date 20261202 -PreviousExport 20261126 -PreviousCommit 53d4d41 -NotesFile -GitHistoryDir -VerifyBuild`(서버·DB 제외). CI 이미지는 506e3ec 블록을 작업 트리 스크립트에만 넣어 생성하고 원복.
+  - 구성: 웹 A 60·M 22·D 3, WPF 소스 105(설정 스크립트 2 포함), 문서 227 + CI 이미지 2, 히스토리 번들 5. npm 변경 없음, 새 삭제 0(누적 24).
+- 검증 · 폴더형 publish·단일 EXE(91,918,158 Byte). TAR 4개 검증, TGZ SHA256 `ec2319a76c832350738e1cb7d0349b468fee04e7acbdccb8d3cb024961b3d763` 일치(26,745,798 Byte). 누락 점검: `set-wpf-api-target.ps1`·`wpf-api-targets.json`·Word·PDF·`WPF_SPEC_v3.11.xlsx`·CI 이미지 포함, RgstPop·`globalStyle.ts`·`wpf-api-reference`·`run-wpf-api-reference.ps1` 없음, scene-router RgstPop 참조 0. `IS063M02Sample.tsx`·`popupDefaults.ts`·`popupSampleData.ts`·`PopupPreview.tsx`·`DemoWindow.Api.cs`·`appsettings.json`이 작업 트리와 같음(줄바꿈 제외). README-IMPORT 기준 1594813·직전 20261126(53d4d41).
+- 미완료 · 폐쇄망 반입·적용, Closed 프리셋 값 입력, 폐쇄망 확인 요청(취소선·기본 글꼴·전체 화면).
+- 상태 · 반입본 생성·검증 완료(`offline-export/20261202`). 이 기록은 커밋에 포함, 원격 반영. 이 기록 자체는 반입본의 CHANGELOG에 없음.
 
 ## 2026-12-01-03 — dev: 68_0101기본크기최대검증_추가
 
