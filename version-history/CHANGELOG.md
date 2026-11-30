@@ -7,7 +7,7 @@
 - 주요 파일: `docs/design/61_관리자_미리보기_컴포넌트화_TODO.md`, `version-history/CHANGELOG.md`.
 - 검증: Git main 실제 렌더러·기본값 코드 정적 확인 및 TODO/변경이력 구성 검토만 수행. 웹 코드 수정·타입 검사·빌드·실행·폐쇄망 화면 검증 없음.
 - 후속 보완(2026-11-30): 폐쇄망 `createTheme().typography.fontFamily`를 일시 주석 처리하면 미리보기 기본 글꼴 적용이 정상화되는 비교 결과를 **TODO61-24 확인된 원인**으로 기록. Git `PopupPreview.tsx` 내부 MUI `Typography`, `SurveyPreview.tsx` 선택지, VIDEO 설명의 테마 직접 참조와 `PopupRichBlocks.tsx` 명시 Run 우선순위를 대조해, 전역 테마는 복구·유지하고 미리보기 범위만 국소 보정하도록 구현 및 검증 조건 구체화. 폐쇄망 원인 확인 외 수정·빌드·재검증 미실행.
-- 후속 보완(2026-11-30, 폐쇄망 임시 적용 위치): `PopupPreview.tsx` 헤더 `Typography`(644행 부근)에서 `&&&`로 `YouandiNewKr` 적용 확인, TEXT 본문 `Box`의 조건부 스타일(702행 부근)에 지정해 동일 글꼴 적용 확인(사용자 관찰). 헤더·TEXT 본문의 별도 스타일 경로를 TODO61-24에 기록하고 명시적 Run 글꼴·기타 유형·실제 크기 모달 회귀는 미검증으로 분리. `YouandiNewKr`는 시험 글꼴이며 합의된 TODO 기본값 `YouandiModern`과 구분함. Git 구현 코드는 변경하지 않음.
+- 후속 보완(2026-11-30, 폐쇄망 임시 적용 위치): `PopupPreview.tsx` 헤더 `Typography`(644행 부근)에서 `&&&`로 `YouandiNewKr` 적용 확인, TEXT 본문 `Box`의 조건부 스타일(폐쇄망 697행)에 지정해 동일 글꼴 적용 확인(사용자 관찰). 헤더·TEXT 본문의 별도 스타일 경로를 TODO61-24에 기록하고 명시적 Run 글꼴·기타 유형·실제 크기 모달 회귀는 미검증으로 분리. `YouandiNewKr`는 시험 글꼴이며 합의된 TODO 기본값 `YouandiModern`과 구분함. Git 구현 코드는 변경하지 않음.
 - 상태: TODO 문서 반영(main). 구현 미착수.
 
 
