@@ -494,6 +494,15 @@
 - **금지/예외:** `PopupPreview` 최상위에서 `& .MuiTypography-root` 등 모든 후손을 강제로 덮어쓰면 `PopupRichBlocks`의 **Run 별도 글꼴·굵기·크기**까지 깨질 수 있으므로 사용하지 않는다. 관리자 등록 폼·다른 업무 화면·CKEditor 편집 글꼴·미리보기 바깥 제목/도구 UI는 영향 대상이 아니다.
 - **검증/완료 기준:** 전역 MUI `typography.fontFamily`를 **원상 복구한 상태**에서 TEXT/IMAGE/VIDEO/SURVEY/QUIZ의 기본 텍스트가 `YouandiModern`으로 렌더링되어야 한다. 인라인과 실제 크기 모달에서 DevTools **Computed + Rendered Fonts** 모두 확인하고, Run에 개별 글꼴이 있는 경우 기본 글꼴로 덮이지 않음을 확인한다. 테마 적용·주석 해제/재적용 전후 회귀, 폰트 미설치 fallback, 글자 크기·줄바꿈 비교를 포함한다. 폐쇄망 원인 확인은 증적이며 **수정 후 재검증은 미실행**이다.
 
+### 폐쇄망 임시 적용 결과 — 헤더·TEXT 본문 위치 확인 (2026-11-30)
+
+- **확인 범위:** 사용자가 폐쇄망 관리자 웹에서 임시로 `YouandiNewKr` 글꼴을 적용해 비교함. `PopupPreview.tsx` **644행 부근 헤더 `Typography`의 `'&&&'` 우선순위 보정**으로 헤더에 `YouandiNewKr`가 적용됐음을 확인. 이어서 **702행 부근 TEXT 본문 `<Box>`의 유형별 스타일 분기**에 글꼴을 지정했을 때 TEXT 본문에도 적용됐음을 확인(사용자 실화면·진술 기준).
+- **해석:** 헤더 `Typography`와 TEXT 본문은 서로 다른 스타일 적용 경로를 사용하므로, 공통 `<Paper>`의 상속만으로 모든 글꼴이 바뀌지 않는다는 현상을 재현. `&&&`는 국소 임시 재현 수단이지 모든 영역에 일괄 적용할 확정 구현은 아니다.
+- **파일·위치 주의:** 행 번호 644/702는 **폐쇄망 실험 및 당시 Git 코드 대조 기준**이다. Git `main`의 해당 범위에는 아직 본 임시 `YouandiNewKr` 변경이 반영되지 않았다. 실제 구현 시 행 번호 대신 헤더 `Typography`의 `sx`와 `popup.popupType === 'TEXT'` 본문 스타일 분기를 찾아 수정한다.
+- **기본값 정책 유지:** `YouandiNewKr`는 **CSS 우선순위 충돌 확인용 시험 글꼴**로 사용했으며, TODO61-24의 웹 미리보기 기본값 `YouandiModern` 변경 승인으로 해석하지 않는다. 최종 적용에서는 `POPUP_DEFAULTS.font.family`를 참조해 고정 문자열을 없앤다.
+- **잔여 확인:** TEXT 내부 서식 Run(`PopupRichBlocks.tsx`의 `richFontCss(run.font)`)이 명시적 글꼴을 유지하는지, 미지정 Run은 기본 글꼴을 따르는지, 헤더/본문 400·600·700 굵기와 글자 크기를 확인한다. IMAGE·VIDEO·SURVEY·QUIZ, 푸터, 실제 크기 모달 및 WPF 표시 일치 여부는 **미검증**. 최종 수정 후 브라우저 실화면·타입 검사·회귀 검증을 별도로 실시한다.
+
+
 ### 구현 시 확인할 사항
 
 - [ ] **기본값 출처:** `zero-rule-web/main/src/features/PopupcommonComponent/popupDefaults.ts`의 `POPUP_DEFAULTS`에 `font: { family: '"YouandiModern", sans-serif' }` 추가. 웹 미리보기 기본 표시 전용 값이며 공통코드 0101, 편집값 `AdminPopupDetail`, 저장 API·DB 필드를 추가하지 않는다. 기존 `POPUP_BASE_DEFAULTS` 및 `applyPopupDefaultCodes()`의 객체 복제·갱신 경로와 충돌하지 않는지 확인한다.
