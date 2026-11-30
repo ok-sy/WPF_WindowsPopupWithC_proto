@@ -53,7 +53,7 @@ SDK 설치 파일은 개발 의존 묶음(E-dev-deps)으로 포함하거나 저�
 
 ## 3. 폐쇄망에서 빌드
 
-SDK 설치 후 저장소 루트에서 실행한다.
+SDK 설치 후 저장소 루트에서 실행한다. Release EXE는 빌드 때의 `appsettings.json`만 읽으므로, 빌드 전에 폐쇄망 서버 주소·API 경로를 맞춘다(`.\scripts\set-wpf-api-target.ps1 -Target Closed`, 값은 `scripts/wpf-api-targets.json`의 `Closed`. 설명: `popup-frameWork/README.md` 4-1).
 
 ```powershell
 Set-ExecutionPolicy -Scope Process Bypass

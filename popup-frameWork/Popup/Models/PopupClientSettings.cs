@@ -73,6 +73,13 @@ namespace Popup.Models
         public string AuthLoginPath { get; set; } =
             "/p/api/wpf/auth/login";
 
+        /* POL-09-01 : 3 API 순서 — BaseUrl 뒤에 붙는 단건 조회·결과 저장 경로(appsettings PopupApi.QueryPath·ResultPath). 환경마다 다르면 여기만 바꾼다. */
+        public string QueryPath { get; set; } =
+            Popup.Services.PopupApiService.DefaultQueryPath;
+
+        public string ResultPath { get; set; } =
+            Popup.Services.PopupApiService.DefaultResultPath;
+
         public int AuthPeriodicLoginMinutes { get; set; } =
             60;
 

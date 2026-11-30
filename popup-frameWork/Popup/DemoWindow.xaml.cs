@@ -65,6 +65,7 @@ namespace Popup
             InitializeDemoSettings();
             UpdateServerState();
             if (apiDemoSettings != null) InitializeApiDemo(apiDemoSettings);
+            InitializeModeSwitch();
         }
 
         /// <summary>
@@ -203,7 +204,7 @@ namespace Popup
             string request = JsonSerializer.Serialize(new
             {
                 method = "POST",
-                url = "/p/api/wpf/popups",
+                url = PopupApiService.QueryPath,
                 headers = new Dictionary<string, string> { [ClientVersion.HeaderName] = ClientVersion.Value },
                 body = new { }
             });
@@ -220,13 +221,13 @@ namespace Popup
             if (_httpDetails.TryGetValue(ResultLogList.SelectedIndex, out HttpExchangeRecord? record))
             {
                 // POL-14-02 : Demo 모드 (TODO51 원문 표시) — 본문은 받은 문자열 그대로(토큰 값만 마스킹), 상태·헤더·시간은 위 메타데이터 칸.
-                // 보기 전환(TODO51, 2026-11-30): HTTP 원문(요청줄·헤더·빈 줄·본문 원문) / JSON(본문 들여쓰기).
-                HttpViewFormat format = JsonViewRadio.IsChecked == true ? HttpViewFormat.Json : HttpViewFormat.Http;
+                // 보기 전환(TODO51, 2026-11-30): 'HTTP 포함' 체크 = HTTP 원문(요청줄·헤더·빈 줄·본문 원문), 해제 = JSON(본문 들여쓰기).
+                HttpViewFormat format = HttpIncludeCheck.IsChecked == false ? HttpViewFormat.Json : HttpViewFormat.Http;
                 var (request, response) = record.ToDetailView(ApiRevealSecrets, format);
                 ShowHttpDetails(request, response);
                 CopyStatusText.Text = $"{HttpCategory(record.Url)} {record.Summary(_apiService?.BaseUrl ?? string.Empty)}"
                     + (ApiRevealSecrets ? " · 토큰 평문 표시 중" : " · 토큰 가림")
-                    + (format == HttpViewFormat.Http ? " · HTTP 원문(본문은 받은 그대로)" : " · JSON 보기(들여쓰기 표시)");
+                    + (format == HttpViewFormat.Http ? " · HTTP 포함(본문은 받은 그대로)" : " · HTTP 미포함 · JSON 보기(들여쓰기 표시)");
             }
             else if (_resultDetails.TryGetValue(ResultLogList.SelectedIndex, out var details))
                 ShowResultDetails(details);

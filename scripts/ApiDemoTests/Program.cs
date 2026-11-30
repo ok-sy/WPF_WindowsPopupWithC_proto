@@ -42,6 +42,8 @@ using Popup.Views.Windows;
  *       Dev 주소가 빈 설정이면 Base URL을 비우고 안내
  * 개발계/검증계 실제 서버 확인은 이 검증의 범위가 아니다(수동 확인 항목).
  *   실행: dotnet run --project scripts/ApiDemoTests
+ *   경로 변경 검증: WPF_TEST_QUERY_PATH·WPF_TEST_RESULT_PATH 환경변수(모의 서버도 같은 경로로 받음). 참고 서버 연동(WPF_REFERENCE_BASE_URL)을
+ *     다른 경로로 띄운 서버에 돌릴 때는 WPF_TEST_LOGIN_PATH도 함께 준다(scripts/run-wpf-api-reference.ps1로 같은 appsettings 경로로 기동).
  * 내부(internal·private) 멤버는 리플렉션으로 접근하므로 이름을 바꾸면 이 검증도 함께 고친다. 실제 창을 잠깐 띄운다.
  */
 internal static class Program
@@ -60,6 +62,13 @@ internal static class Program
     {
         // 창 이벤트·await 이후 코드가 UI 스레드에서 이어지도록 WPF 동기화 컨텍스트를 둔다(Application 없이 실행).
         SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext(Dispatcher.CurrentDispatcher));
+        // 2026-11-30: WPF_TEST_QUERY_PATH·WPF_TEST_RESULT_PATH를 주면 그 경로로 실제 호출·모의 서버·판정을 모두 돌린다(폐쇄망 경로 가정 검증).
+        string? testQueryPath = Environment.GetEnvironmentVariable("WPF_TEST_QUERY_PATH"), testResultPath = Environment.GetEnvironmentVariable("WPF_TEST_RESULT_PATH");
+        if (!string.IsNullOrWhiteSpace(testQueryPath) || !string.IsNullOrWhiteSpace(testResultPath))
+        {
+            PopupApiService.ConfigurePaths(testQueryPath, testResultPath);
+            Console.WriteLine($"PATHS: query={PopupApiService.QueryPath} result={PopupApiService.ResultPath}");
+        }
         CheckLaunchArguments();
         CheckRecordMasking();
         CheckLoginFailureText();
@@ -74,6 +83,7 @@ internal static class Program
         CheckApiDemoFlow(server);
         CheckErrorResultsAndRaw51(server);
         CheckFaultInjection51(server);
+        CheckFaultHiddenWithoutReferenceServer(server);
         string? referenceUrl = Environment.GetEnvironmentVariable("WPF_REFERENCE_BASE_URL");
         if (!string.IsNullOrWhiteSpace(referenceUrl)) CheckReferenceServer51(referenceUrl.Trim().TrimEnd('/'));
         else Console.WriteLine("SKIP: reference server checks (set WPF_REFERENCE_BASE_URL to run against wpf-api-reference)");
@@ -81,6 +91,9 @@ internal static class Program
         CheckLoginTokenSources(server);
         CheckDemoHeaderTokenLogin(server);
         CheckDemoSsoProcessMode(server);
+        // 경로를 바꿔 돌렸으면 끝까지 그 경로였는지 확인한다(중간에 설정 읽기 등으로 기본값으로 덮이면 검증이 무의미해진다).
+        if (!string.IsNullOrWhiteSpace(testQueryPath))
+            Check(PopupApiService.QueryPath == testQueryPath.Trim().TrimEnd('/'), "[paths] the test path stayed in effect for the whole run: " + PopupApiService.QueryPath);
         Console.WriteLine($"PASS: {_checks} API demo checks (design 51, TODO54)");
     }
 
@@ -94,6 +107,12 @@ internal static class Program
         Check(Parse("-Api") == new LaunchArguments(false, true, false), "[51-1] -Api alone is parsed but not demo");
         Check(Parse("--restarted", "-demo", "C:\\path\\api", "api") == new LaunchArguments(true, false, false),
             "[51-1] unknown arguments and non-dash values are ignored");
+        // 2026-11-30 모드 전환 버튼: 모드 인자·--restarted를 바꾸고 나머지 인자는 유지한다.
+        string Join(string[] args) => string.Join(" ", args);
+        string[] Flip(string[] args, bool toApi) => (string[])typeof(DemoWindow).GetMethod("ModeSwitchArguments", Flags)!.Invoke(null, new object[] { args, toApi })!;
+        Check(Join(Flip(new[] { "--demo", "--tray" }, true)) == "--tray -Demo -Api --restarted"
+              && Join(Flip(new[] { "-Demo", "-API", "--restarted" }, false)) == "--demo --restarted",
+            "[mode switch] arguments flip the demo mode and keep other arguments");
         Check(Parse("-show-main").ShowMain && Parse("--show-main").ShowMain, "[51-1] show-main accepts single and double dash");
         // 51-11: 설정(DemoMode·DemoType)만으로 API Demo. 인자가 우선, 설정 충돌·모르는 값은 예외.
         (bool, bool) Resolve(bool demoMode, string? type, params string[] args) => Parse(args).ResolveDemo(demoMode, type);
@@ -147,7 +166,7 @@ internal static class Program
             "[51 T29] metadata holds method/URL and HTTP status separately from the body");
         // 본문 없음 · 빈 본문 · 응답 없음 · HTML 본문을 구분한다.
         HttpExchangeRecord NoBody(string? requestBody, int? status, string? body, string? error)
-            => new(DateTimeOffset.Now, "POST", "http://h/p/api/wpf/popups", Array.Empty<KeyValuePair<string, string>>(), requestBody, status, status == null ? null : "OK", body, 1, error);
+            => new(DateTimeOffset.Now, "POST", "http://h" + PopupApiService.QueryPath, Array.Empty<KeyValuePair<string, string>>(), requestBody, status, status == null ? null : "OK", body, 1, error);
         var (noContent, emptyResponse) = NoBody(null, 200, "", null).ToDetailView(false, HttpViewFormat.Http);
         var (_, noResponse) = NoBody("{}", null, null, "시간 초과 또는 취소").ToDetailView(false, HttpViewFormat.Http);
         var (_, html) = NoBody("{}", 200, "<html><body>err</body></html>", null).ToDetailView(false, HttpViewFormat.Http);
@@ -160,7 +179,7 @@ internal static class Program
             "[51 T29] no request body, empty response, no response and HTML body are told apart; HTML stays as-is in both views");
         // 결과 저장 업무 판정(HTTP 200 ≠ 저장 성공)
         (bool, string) Outcome(string body, int status = 200)
-            => new HttpExchangeRecord(DateTimeOffset.Now, "POST", "http://h/p/api/wpf/popups/results", Array.Empty<KeyValuePair<string, string>>(),
+            => new HttpExchangeRecord(DateTimeOffset.Now, "POST", "http://h" + PopupApiService.ResultPath, Array.Empty<KeyValuePair<string, string>>(),
                 "{\"resultId\":\"R1\",\"resultType\":\"CLOSED\"}", status, "OK", body, 1, null).ReadResultOutcome();
         Check(Outcome("{\"resultId\":\"R1\",\"status\":\"ACCEPTED\",\"nextStatus\":\"EMPTY\"}") == (true, "ACCEPTED · nextStatus EMPTY")
               && Outcome("{\"resultId\":\"R1\",\"status\":\"DUPLICATE\"}").Item1
@@ -185,9 +204,21 @@ internal static class Program
     private static void CheckHttpCategory54()
     {
         string Category(string url) => (string)typeof(DemoWindow).GetMethod("HttpCategory", Flags)!.Invoke(null, new object[] { url })!;
-        Check(Category("http://h/p/api/wpf/popups") == "[조회]" && Category("http://h/p/api/wpf/popups/results") == "[결과]"
+        Check(Category("http://h" + PopupApiService.QueryPath) == "[조회]" && Category("http://h" + PopupApiService.ResultPath) == "[결과]"
               && Category("http://h/p/api/wpf/auth/login") == "[로그인]" && Category("http://h/p/api/auth/sso/login") == "[로그인]" && Category("http://h/p/other") == "[HTTP]",
             "[54-7] request kind is derived from the path");
+
+        // 2026-11-30 경로 설정화: appsettings QueryPath·ResultPath가 실제 호출과 Demo 판정에 같이 적용된다.
+        string savedQuery = PopupApiService.QueryPath, savedResult = PopupApiService.ResultPath;
+        PopupApiService.ConfigurePaths("p/api/closed/popup/next/", "/p/api/closed/popup/result");
+        Check(PopupApiService.QueryPath == "/p/api/closed/popup/next" && PopupApiService.ResultPath == "/p/api/closed/popup/result"
+              && Category("http://h/ctx/p/api/closed/popup/next") == "[조회]" && Category("http://h/ctx/p/api/closed/popup/result") == "[결과]"
+              && Category("http://h" + PopupApiService.DefaultQueryPath) == "[HTTP]",
+            "[paths] configured query/result paths drive the demo log category");
+        PopupApiService.ConfigurePaths(null, "  ");
+        Check(PopupApiService.QueryPath == PopupApiService.DefaultQueryPath && PopupApiService.ResultPath == PopupApiService.DefaultResultPath,
+            "[paths] empty settings fall back to the default paths");
+        PopupApiService.ConfigurePaths(savedQuery, savedResult);
     }
 
     private static void CheckConnectionKey()
@@ -873,17 +904,17 @@ internal static class Program
         server.PopupMode = "RAW";
         Query(window);
         var details = (Dictionary<int, HttpExchangeRecord>)typeof(DemoWindow).GetField("_httpDetails", Flags)!.GetValue(window)!;
-        int rawIndex = details.Last(pair => pair.Value.Url.EndsWith("/p/api/wpf/popups") && pair.Value.ResponseBody == MockServer.RawNullBody).Key;
+        int rawIndex = details.Last(pair => pair.Value.Url.EndsWith(PopupApiService.QueryPath) && pair.Value.ResponseBody == MockServer.RawNullBody).Key;
         ListBox list = (ListBox)window.FindName("ResultLogList");
         list.SelectedIndex = -1;
         list.SelectedIndex = rawIndex;
         Pump(() => false, 100);
         TextBox responseBody = (TextBox)window.FindName("ResponseJsonText"), responseMeta = (TextBox)window.FindName("ResponseMetaText");
         TextBox requestBody = (TextBox)window.FindName("RequestJsonText"), requestMeta = (TextBox)window.FindName("RequestMetaText");
-        Check(((FrameworkElement)window.FindName("HttpViewBar")).Visibility == Visibility.Visible && ((RadioButton)window.FindName("HttpViewRadio")).IsChecked == true,
-            "[51 view] an HTTP log entry shows the HTTP/JSON view switch, HTTP first");
+        Check(((FrameworkElement)window.FindName("HttpViewBar")).Visibility == Visibility.Visible && ((CheckBox)window.FindName("HttpIncludeCheck")).IsChecked == true,
+            "[51 view] an HTTP log entry shows the HTTP include checkbox, checked first");
         Check(responseBody.Text.StartsWith("HTTP/1.1 200 OK\n") && responseBody.Text.EndsWith("\n\n" + MockServer.RawNullBody)
-              && requestBody.Text.StartsWith("POST /p/api/wpf/popups HTTP/1.1\nHost: localhost:") && requestBody.Text.EndsWith("\n\n{}")
+              && requestBody.Text.StartsWith("POST " + PopupApiService.QueryPath + " HTTP/1.1\nHost: localhost:") && requestBody.Text.EndsWith("\n\n{}")
               && requestBody.Text.Contains("Authorization: Bearer ********") && !requestBody.Text.Contains("Bearer tok-")
               && responseMeta.Visibility == Visibility.Visible && responseMeta.Text.StartsWith("HTTP 200") && requestMeta.Text.StartsWith("POST http://"),
             "[51 T29·T30] HTTP view shows the real request/response messages with the body exactly as received and the token masked: " + responseBody.Text);
@@ -893,11 +924,11 @@ internal static class Program
         Pump(() => false, 100);
         Check(requestBody.Text.Contains("Bearer tok-"), "[51 T30] reveal shows the token on screen only");
         reveal.IsChecked = false;
-        ((RadioButton)window.FindName("JsonViewRadio")).IsChecked = true;
+        ((CheckBox)window.FindName("HttpIncludeCheck")).IsChecked = false;
         Pump(() => false, 100);
         Check(responseBody.Text == "{\n  \"popup\": null,\n  \"pollingIntervalSeconds\": 1800\n}" && requestBody.Text == "{}" && responseMeta.Text.Contains("JSON 보기"),
             "[51 view] JSON view shows the indented response body: " + responseBody.Text);
-        ((RadioButton)window.FindName("HttpViewRadio")).IsChecked = true;
+        ((CheckBox)window.FindName("HttpIncludeCheck")).IsChecked = true;
         Pump(() => false, 100);
         Check(responseBody.Text.EndsWith(MockServer.RawNullBody), "[51 view] switching back shows the raw HTTP message again");
         window.Close();
@@ -926,9 +957,13 @@ internal static class Program
         ((TextBox)window.FindName("ApiLoginBodyText")).Text = "{\"lgonId\":\"E3003\",\"classCode\":\"A1\",\"linkYn\":\"N\"}";
         Check(FaultHeader(window) == "장애 주입: 꺼짐" && !((Expander)window.FindName("ApiFaultExpander")).IsExpanded,
             "[51 fault] fault injection starts off and collapsed: " + FaultHeader(window));
+        Expander faultPanel = (Expander)window.FindName("ApiFaultExpander");
+        Check(faultPanel.Visibility == Visibility.Collapsed, "[51 fault] fault injection is hidden until the reference server answers");
         int before = server.FaultHeaders.Count;
         Query(window);
         Check(server.FaultHeaders.Skip(before).All(h => h.Query == null && h.Result == null && h.OmitCode == null), "[51 fault] no scenario header is sent while injection is off");
+        Check(faultPanel.Visibility == Visibility.Visible && Logs(window).Any(l => l.StartsWith("[장애 주입] 참고 서버")),
+            "[51 fault] a reference server response (X-Reference-Server) shows fault injection");
 
         SelectTag(window, "ApiFaultQueryCombo", "bad-json");
         SelectTag(window, "ApiFaultResultCombo", "retryable");
@@ -942,11 +977,13 @@ internal static class Program
         Query(window);
         var sent = server.FaultHeaders.Skip(before).ToList();
         Check(sent.Any(h => h.Path == "/p/api/wpf/auth/login" && h.Query == null && h.Result == null)
-              && sent.Any(h => h.Path == "/p/api/wpf/popups" && h.Query == "bad-json" && h.Result == null && h.OmitCode == null),
+              && sent.Any(h => h.Path == PopupApiService.QueryPath && h.Query == "bad-json" && h.Result == null && h.OmitCode == null),
             "[51 fault] login has no scenario header, the query carries only X-Reference-Query");
+        Check(((Expander)window.FindName("ApiFaultExpander")).Visibility == Visibility.Visible,
+            "[51 fault] changing only the login user on the same reference server keeps fault injection");
         Check(Logs(window).Any(l => l.Contains("[조회] POST") && l.Contains("[주입 bad-json]")), "[51 fault] the HTTP log line marks the injected request");
         var details = (Dictionary<int, HttpExchangeRecord>)typeof(DemoWindow).GetField("_httpDetails", Flags)!.GetValue(window)!;
-        HttpExchangeRecord injected = details.Values.Last(r => r.Url.EndsWith("/p/api/wpf/popups"));
+        HttpExchangeRecord injected = details.Values.Last(r => r.Url.EndsWith(PopupApiService.QueryPath));
         Check(injected.ToDetailView(false, HttpViewFormat.Http).Request.Body.Contains("X-Reference-Query: bad-json"), "[51 fault] the injected header is visible in the HTTP request view");
 
         // 결과 저장에는 X-Reference-Result·Omit-Code만
@@ -955,8 +992,8 @@ internal static class Program
         Query(window);
         before = server.FaultHeaders.Count;
         CloseShownPopup(window);
-        Pump(() => server.FaultHeaders.Skip(before).Any(h => h.Path == "/p/api/wpf/popups/results") && !IsBusy(window));
-        var result = server.FaultHeaders.Skip(before).First(h => h.Path == "/p/api/wpf/popups/results");
+        Pump(() => server.FaultHeaders.Skip(before).Any(h => h.Path == PopupApiService.ResultPath) && !IsBusy(window));
+        var result = server.FaultHeaders.Skip(before).First(h => h.Path == PopupApiService.ResultPath);
         Check(result.Result == "retryable" && result.OmitCode == "true" && result.Query == null, "[51 fault] the result request carries X-Reference-Result and X-Reference-Omit-Code");
 
         // 끄면 헤더가 다시 붙지 않는다
@@ -978,7 +1015,9 @@ internal static class Program
      */
     private static void CheckReferenceServer51(string baseUrl)
     {
-        DemoWindow window = new(new PopupClientSettings { DemoMode = true, DemoApi = true, BaseUrl = baseUrl, AuthMode = "None", AuthLoginPath = "/p/api/wpf/auth/login" });
+        // 참고 서버를 다른 로그인 경로로 띄웠으면 WPF_TEST_LOGIN_PATH로 맞춘다(scripts/run-wpf-api-reference.ps1은 appsettings Auth.LoginPath를 넘김).
+        string loginPath = Environment.GetEnvironmentVariable("WPF_TEST_LOGIN_PATH") is { Length: > 0 } login ? login : "/p/api/wpf/auth/login";
+        DemoWindow window = new(new PopupClientSettings { DemoMode = true, DemoApi = true, BaseUrl = baseUrl, AuthMode = "None", AuthLoginPath = loginPath });
         window.Show();
         ((TextBox)window.FindName("ApiLoginBodyText")).Text = "{\"lgonId\":\"REF\",\"classCode\":\"\",\"linkYn\":\"N\"}";
         TextBlock steps = (TextBlock)window.FindName("ApiStepText");
@@ -1046,6 +1085,35 @@ internal static class Program
         Console.WriteLine($"[ref] wpf-api-reference {baseUrl}: {Results().Count} result requests checked");
     }
 
+    /* 2026-11-30: 참고 서버 헤더가 없는 서버(개발계·검증계)에서는 장애 주입 칸이 보이지 않는다. */
+    private static void CheckFaultHiddenWithoutReferenceServer(MockServer server)
+    {
+        server.ReferenceHeader = false;
+        server.PopupMode = "NULL";
+        try
+        {
+            DemoWindow window = new(new PopupClientSettings { DemoMode = true, DemoApi = true, BaseUrl = server.BaseUrl, AuthMode = "None", AuthLoginPath = "/p/api/wpf/auth/login" });
+            window.Show();
+            ((TextBox)window.FindName("ApiLoginBodyText")).Text = "{\"lgonId\":\"E3009\",\"classCode\":\"A1\",\"linkYn\":\"N\"}";
+            Query(window);
+            Check(((Expander)window.FindName("ApiFaultExpander")).Visibility == Visibility.Collapsed && Logs(window).Any(l => l.Contains("popup=null")),
+                "[51 fault] a server without X-Reference-Server keeps fault injection hidden");
+            // 참고 서버 확인 후 다른 Base URL로 바꾸면 숨기고 고른 장애를 끈다.
+            server.ReferenceHeader = true;
+            Query(window);
+            Expander panel = (Expander)window.FindName("ApiFaultExpander");
+            SelectTag(window, "ApiFaultQueryCombo", "bad-json");
+            Check(panel.Visibility == Visibility.Visible && FaultHeader(window).Contains("bad-json"), "[51 fault] reference server confirmed, injection chosen");
+            ((TextBox)window.FindName("ApiBaseUrlText")).Text = server.BaseUrl.Replace("localhost", "127.0.0.1");
+            typeof(DemoWindow).GetMethod("EnsureApiConnection", Flags)!.Invoke(window, new object[] { false });
+            Pump(() => false, 100);
+            Check(panel.Visibility == Visibility.Collapsed && FaultHeader(window) == "장애 주입: 꺼짐",
+                "[51 fault] switching to another base URL hides fault injection and turns it off: " + FaultHeader(window));
+            window.Close();
+        }
+        finally { server.ReferenceHeader = true; }
+    }
+
     private static void Query(DemoWindow window)
     {
         Task task = (Task)typeof(DemoWindow).GetMethod("QueryApiAsync", Flags)!.Invoke(window, null)!;
@@ -1075,7 +1143,7 @@ internal static class Program
     {
         var details = (Dictionary<int, HttpExchangeRecord>)typeof(DemoWindow).GetField("_httpDetails", Flags)!.GetValue(window)!;
         HttpExchangeRecord login = details.Values.First(r => r.Url.EndsWith("/auth/login"));
-        HttpExchangeRecord query = details.Values.First(r => r.Url.EndsWith("/api/wpf/popups"));
+        HttpExchangeRecord query = details.Values.First(r => r.Url.EndsWith(PopupApiService.QueryPath));
         var (_, loginResponse) = login.ToDetailView(false, HttpViewFormat.Http);
         var (queryRequest, _) = query.ToDetailView(false, HttpViewFormat.Http);
         var (_, loginJson) = login.ToDetailView(false, HttpViewFormat.Json);
@@ -1131,6 +1199,8 @@ internal static class Program
         public List<string> SsoLoginBodies { get; } = new();
         public int SsoGetCount;
         public volatile string SsoMode = "OK";
+        /* 참고 서버 식별 헤더(X-Reference-Server)를 붙일지. 기본은 참고 서버처럼 붙인다(장애 주입 칸 표시). */
+        public volatile bool ReferenceHeader = true;
 
         public void InvalidateToken()
         {
@@ -1153,9 +1223,12 @@ internal static class Program
         {
             string body = new StreamReader(context.Request.InputStream, Encoding.UTF8).ReadToEnd();
             string path = context.Request.Url!.AbsolutePath;
+            if (ReferenceHeader) context.Response.Headers["X-Reference-Server"] = "wpf-api-reference";
             string authorization = context.Request.Headers["Authorization"] ?? string.Empty;
             lock (_lock) FaultHeaders.Add((path, context.Request.Headers["X-Reference-Query"], context.Request.Headers["X-Reference-Result"], context.Request.Headers["X-Reference-Omit-Code"]));
-            switch (path)
+            // 조회·저장 경로는 PopupApiService 설정값(appsettings QueryPath·ResultPath 또는 WPF_TEST_*_PATH)을 따른다.
+            string route = path == PopupApiService.QueryPath ? "QUERY" : path == PopupApiService.ResultPath ? "RESULT" : path;
+            switch (route)
             {
                 case "/p/api/wpf/auth/login":
                     lock (_lock)
@@ -1222,7 +1295,7 @@ internal static class Program
                         else Write(context, 200, "{\"msgId\":\"FW00000009\",\"msgCn\":\"mismatch\"}");
                     }
                     return;
-                case "/p/api/wpf/popups":
+                case "QUERY":
                     lock (_lock)
                     {
                         PopupRequests.Add((body, context.Request.Headers["Authorization"], context.Request.Headers[ClientVersion.HeaderName],
@@ -1246,7 +1319,7 @@ internal static class Program
                         case "RAW": Write(context, 200, RawNullBody); return;
                         default: Write(context, 200, PopupJson(PopupMode == "BADTYPE" ? "UNKNOWN_TYPE" : null)); return;
                     }
-                case "/p/api/wpf/popups/results":
+                case "RESULT":
                     lock (_lock) ResultBodies.Add(body);
                     if (ResultMode == "500")
                     {

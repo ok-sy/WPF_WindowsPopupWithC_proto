@@ -13,6 +13,9 @@ namespace Popup
         internal record Issue(string Severity, string Path, string Description);
         internal record Outcome(List<Issue> Issues, string Normalized);
         internal static readonly string[] Types = { "TEXT", "IMAGE", "VIDEO", "SURVEY", "QUIZ", "VIDEO_QUIZ" };
+        /* 화면 표시용 JSON: 한글을 \uXXXX로 바꾸지 않는다(기본 인코더는 비 ASCII를 이스케이프해 "예시"가 \uC608\uC2DC로 보임). */
+        internal static readonly JsonSerializerOptions Readable = new() { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
+        internal static readonly JsonSerializerOptions ReadableIndented = new() { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
         private static readonly Dictionary<string, JsonNode?> CommonDefaults = new()
         {
             ["displayMode"] = JsonValue.Create("SEQUENTIAL"), ["sizeMode"] = JsonValue.Create("FIXED"),
@@ -48,13 +51,13 @@ namespace Popup
         private static void CheckType(JsonObject o, string key, string path, Func<JsonNode?,bool> check, string expected, List<Issue> issues)
         {
             if (o[key] != null && !check(o[key]))
-                issues.Add(new("ERROR", path + "." + key, "타입 불일치 — 예상: " + expected + ", 실제: " + o[key]!.ToJsonString()));
+                issues.Add(new("ERROR", path + "." + key, "타입 불일치 — 예상: " + expected + ", 실제: " + o[key]!.ToJsonString(Readable)));
         }
         private static void Default(JsonObject o, string key, JsonNode? value, string path, List<Issue> issues)
         {
             if (o[key] != null) return;
             o[key] = value?.DeepClone();
-            issues.Add(new("WARNING", path + "." + key, "누락/null → 기본값 " + (value?.ToJsonString() ?? "null") + " 적용 예정"));
+            issues.Add(new("WARNING", path + "." + key, "누락/null → 기본값 " + (value?.ToJsonString(Readable) ?? "null") + " 적용 예정"));
         }
         internal static Outcome Validate(string raw, bool responseMode)
         {
@@ -192,7 +195,7 @@ namespace Popup
                 if (!KnownTop.Contains(kv.Key)) issues.Add(new("WARNING", prefix + "." + kv.Key, "계약 외 최상위 필드입니다."));
             if (!issues.Any(i => i.Severity == "ERROR"))
                 issues.Add(new("PASS", prefix, "필수 콘텐츠 및 검사 대상 타입 검증 통과 (실제 WPF 표시 보증 아님)"));
-            return new(issues, popup.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
+            return new(issues, popup.ToJsonString(ReadableIndented));
         }
         internal static string Example(string selected, bool minimal)
         {
@@ -216,7 +219,34 @@ namespace Popup
                 var normalized = Validate(p.ToJsonString(), true);
                 p = JsonNode.Parse(normalized.Normalized)!.AsObject();
             }
-            return p.ToJsonString(new JsonSerializerOptions { WriteIndented = true });
+            return p.ToJsonString(ReadableIndented);
+        }
+
+        /*
+         * POL-14-02 : Demo 모드 (TODO51 장애 샘플, 2026-11-30)
+         * ■ 조회 응답 장애 샘플 — WPF 수신 모드에서 ERROR가 나와야 하는 응답 본문(참고 서버 장애 주입 조회 시나리오와 같은 형태).
+         * - out: (Id, 설명, 본문). 본문은 서버 응답 envelope {pollingIntervalSeconds, popup} 형태. 빈 본문·깨진 JSON은 원문 그대로.
+         * - Agent는 이런 응답을 받으면 장애 결과(resultCode=400)를 보낸다(PopupErrorResult.FromQueryFailure). 검증기는 판정만 하고 전송하지 않는다.
+         */
+        internal static IReadOnlyList<(string Id, string Label, string Json)> FaultSamples()
+        {
+            var indented = ReadableIndented;
+            string Envelope(Action<JsonObject> change)
+            {
+                var popup = JsonNode.Parse(Example("TEXT", true))!.AsObject();
+                change(popup);
+                return new JsonObject { ["pollingIntervalSeconds"] = 1800, ["popup"] = popup }.ToJsonString(indented);
+            }
+            return new List<(string, string, string)>
+            {
+                ("FAULT-01", "HTTP 200 빈 본문", ""),
+                ("FAULT-02", "HTTP 200 깨진 JSON(본문 잘림)", "{\"pollingIntervalSeconds\":1800,\"popup\":"),
+                ("FAULT-03", "필드 타입 오류 — width가 객체", Envelope(p => p["width"] = new JsonObject { ["invalid"] = true })),
+                ("FAULT-04", "지원하지 않는 popupType(UNSUPPORTED)", Envelope(p => p["popupType"] = "UNSUPPORTED")),
+                ("FAULT-05", "deliveryId 없음(ID 일부만 확보)", Envelope(p => p.Remove("deliveryId"))),
+                ("FAULT-06", "content 없음", Envelope(p => p.Remove("content"))),
+                ("FAULT-07", "showHeader 문자열 \"true\"(타입 불일치)", Envelope(p => p["showHeader"] = "true"))
+            };
         }
     }
 }

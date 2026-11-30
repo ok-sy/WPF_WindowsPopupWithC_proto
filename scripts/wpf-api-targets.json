@@ -1,0 +1,16 @@
+{
+  "Local": {
+    "BaseUrl": "http://localhost:8080/zero-rule-server",
+    "QueryPath": "/p/api/wpf/popups",
+    "ResultPath": "/p/api/wpf/popups/results",
+    "LoginPath": "/p/api/wpf/auth/login",
+    "SsoUrl": "http://localhost:8099/sso/encriptloginprocess.aspx"
+  },
+  "Closed": {
+    "BaseUrl": "",
+    "QueryPath": "",
+    "ResultPath": "",
+    "LoginPath": "/p/api/auth/sso/login",
+    "SsoUrl": ""
+  }
+}

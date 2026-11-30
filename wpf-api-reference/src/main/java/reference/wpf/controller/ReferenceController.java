@@ -9,9 +9,11 @@ import server.web.api.payload.popup.wpf.WpfResultRequest;
 import java.util.Map;
 import java.util.Set;
 
-/** 두 업무 API와 API Demo 연결용 고정 토큰 stub. 테스트용 헤더는 실제 계약 아님. */
+/**
+ * 두 업무 API와 API Demo 연결용 고정 토큰 stub. 테스트용 헤더는 실제 계약 아님.
+ * 경로는 reference.query-path·result-path·login-path 설정값(기본 /p/api/wpf/...). WPF appsettings 경로와 맞춰 실행한다.
+ */
 @RestController
-@RequestMapping("/p/api/wpf")
 public class ReferenceController {
     public static final String TOKEN="reference-local-only";
     private final MemoryPopupService service;
@@ -25,10 +27,10 @@ public class ReferenceController {
         this.service=service;this.queryMode=queryMode;this.resultMode=resultMode;this.omitCode=omitCode;
         if(!QUERY.contains(queryMode)||!RESULT.contains(resultMode)) throw new IllegalArgumentException("Unknown reference scenario");
     }
-    @PostMapping("/auth/login")
+    @PostMapping("${reference.login-path:/p/api/wpf/auth/login}")
     public Map<String,String> login(){return Map.of("accessToken",TOKEN,"tokenType","Bearer");}
 
-    @PostMapping("/popups")
+    @PostMapping("${reference.query-path:/p/api/wpf/popups}")
     public ResponseEntity<?> query(@RequestHeader(value="Authorization",required=false) String auth,
         @RequestHeader(value="X-Reference-Query",required=false) String scenario) {
         if(!authorized(auth)) return ResponseEntity.status(401).build();
@@ -51,7 +53,7 @@ public class ReferenceController {
             default -> ResponseEntity.ok(service.query());
         };
     }
-    @PostMapping("/popups/results")
+    @PostMapping("${reference.result-path:/p/api/wpf/popups/results}")
     public ResponseEntity<?> result(@RequestHeader(value="Authorization",required=false) String auth,
         @RequestHeader(value="X-Reference-Result",required=false) String scenario,
         @RequestHeader(value="X-Reference-Omit-Code",required=false) Boolean omit,

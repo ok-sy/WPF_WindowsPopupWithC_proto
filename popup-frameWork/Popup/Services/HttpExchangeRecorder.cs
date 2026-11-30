@@ -132,7 +132,7 @@ namespace Popup.Services
         {
             if (format != HttpViewFormat.Json || string.IsNullOrEmpty(body)) return;
             target.AppendLine().Append(BodyKind(body, 200) == "JSON"
-                ? "JSON 보기 — 들여쓰기한 표시(공백·줄바꿈은 원문과 다를 수 있음, 원문은 HTTP 원문 보기)"
+                ? "JSON 보기 — 들여쓰기한 표시(공백·줄바꿈은 원문과 다를 수 있음, 원문은 'HTTP 포함' 체크)"
                 : "JSON 아님 — 원문 그대로 표시");
         }
 
@@ -185,10 +185,10 @@ namespace Popup.Services
             }
         }
 
-        /// <summary>결과 저장 요청(…/popups/results)인지.</summary>
+        /// <summary>결과 저장 요청(<see cref="PopupApiService.ResultPath"/>)인지.</summary>
         public bool IsResultRequest
             => (Uri.TryCreate(Url, UriKind.Absolute, out Uri? uri) ? uri.AbsolutePath : Url).TrimEnd('/')
-                .EndsWith("/popups/results", StringComparison.OrdinalIgnoreCase);
+                .EndsWith(PopupApiService.ResultPath, StringComparison.OrdinalIgnoreCase);
 
         /*
          * POL-09-03 : 저장 응답 (TODO51 HTTP 상태·업무 status 분리, 2026-11-30)

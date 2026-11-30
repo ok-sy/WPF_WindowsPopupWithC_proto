@@ -1,5 +1,94 @@
 # 변경 이력
 
+## 2026-11-30-18 — dev: 51_참고서버_경로설정화·appsettings경로_실행스크립트_추가
+
+- 이유: WPF 조회·저장·로그인 경로를 appsettings로 바꿔도 참고 서버(wpf-api-reference)는 경로가 코드(컨트롤러·토큰 필터·테스트)에 고정돼 있어 같은 경로로 연동 검증하려면 Java를 고치고 다시 빌드해야 했음.
+- 변경:
+  - 참고 서버: `application.properties`에 `reference.query-path`·`result-path`·`login-path`(기본 기존 경로). `ReferenceController`는 클래스 경로 대신 `@PostMapping("${reference.…}")`, `ReferenceTokenFilter`는 같은 설정값으로 토큰 검사. 필터 경로 비교를 `getServletPath()`에서 요청 URI(컨텍스트 경로 제외)로 변경 — MockMvc 등에서 서블릿 경로가 비어 필터 검사가 건너뛰어지던 문제(토큰 없는 깨진 본문이 401 대신 400) 보완. `ReferencePathConfigTest`(설정 경로 응답·토큰 필터 401·기본 경로 404) 추가. `api-test.http`에 기본 경로 기준 안내.
+  - `scripts/run-wpf-api-reference.ps1`(신규): `popup-frameWork/Popup/appsettings.json`의 `QueryPath`·`ResultPath`·`Auth.LoginPath`를 읽어 `--reference.*-path`로 jar 실행. `-Background`(PID 출력)·`-WhatIf`·`-Port`·`-SettingsPath`·`-JavaHome`, JDK 탐색(JAVA_HOME → `C:\Program Files\Java\jdk-17*` → PATH). 문구 ASCII(PowerShell 5.1).
+  - WPF `MainWindow.xaml.cs`: 경로 적용(`ConfigurePaths`)을 설정 읽기 함수에서 앱 시작(생성자)으로 이동 — 설정만 읽는 검증 코드가 전역 경로를 되돌리지 않게 함.
+  - 테스트 `scripts/ApiDemoTests`: 참고 서버 연동 로그인 경로를 `WPF_TEST_LOGIN_PATH`로 지정 가능, 경로를 바꿔 실행하면 끝까지 그 경로였는지 검사.
+  - 문서: `wpf-api-reference/README.md` 'WPF appsettings 경로로 실행하기 (단계별)'(실행 위치·파일 위치·1 빌드 → 2 경로 → 3 실행 → 4 Demo 연결 → 5 자동 검증), `popup-frameWork/README.md` 4-1 안내.
+- 주요 파일: `wpf-api-reference/src/main/java/reference/wpf/controller/ReferenceController.java`, `ReferenceTokenFilter.java`, `src/main/resources/application.properties`, `src/test/java/reference/wpf/ReferencePathConfigTest.java`, `scripts/run-wpf-api-reference.ps1`, `popup-frameWork/Popup/MainWindow.xaml.cs`, `scripts/ApiDemoTests/Program.cs`, `wpf-api-reference/README.md`.
+- 검증: 참고 서버 `mvn package` 9건 통과·jar 재빌드. 스크립트로 변경 경로(`/p/api/closed/popup/next`·`/result`·`/p/api/closed/login`) 기동 시 변경 로그인 200·기본 조회 경로 404 확인. WPF 빌드 경고·오류 0, ApiDemoTests 기본 203 / 변경 경로(모의) 204 / 변경 경로 + 스크립트로 띄운 참고 서버 연동 214, BehaviorTests 1717, RecoveryTests 255 통과. 폐쇄망 실제 경로는 미적용.
+- 상태: 구현·자동 테스트 완료, 커밋·원격 반영.
+
+## 2026-11-30-17 — dev: 51_API주소·경로_설정스크립트·가이드_추가
+
+- 이유: 로컬과 폐쇄망의 BaseUrl·조회/저장/로그인 경로·SSO 주소가 달라 환경을 옮길 때마다 appsettings 여러 줄을 손으로 고쳐야 했고, Release EXE는 빌드 때 설정만 읽어 빌드 전에 값이 맞는지 확인할 수단이 필요함.
+- 변경:
+  - `scripts/set-wpf-api-target.ps1`(신규): `-Target Local|Closed`로 `scripts/wpf-api-targets.json` 프리셋 값을 `Popup/appsettings.json`의 `PopupApi.BaseUrl`·`QueryPath`·`ResultPath`·`Auth.LoginPath`·`Auth.SsoUrl` 줄에 반영. 값 직접 지정(`-BaseUrl` 등, 프리셋보다 우선), `-Show`(현재 값), `-WhatIf`(미리보기). 줄 단위 치환으로 주석·배치 유지, UTF-8(BOM 없음)·원래 줄바꿈 유지. 프리셋의 BaseUrl·QueryPath·ResultPath가 비면 오류로 중단(로컬 주소가 남은 채 빌드 방지), 경로는 앞 `/` 보정·끝 `/` 제거, BaseUrl은 http(s) 검사. PowerShell 5.1 호환을 위해 스크립트 문구는 ASCII.
+  - `scripts/wpf-api-targets.json`(신규): Local(현재 로컬 값)·Closed(LoginPath만 `/p/api/auth/sso/login`, 나머지 빈 값 — 폐쇄망 값은 최초 1회 입력).
+  - 문서: `popup-frameWork/README.md` 4-1 'API 주소·경로 설정 (로컬 / 폐쇄망)'(실행 위치 = 저장소 루트, 관련 파일 위치표, `$PSScriptRoot` 기준이라 전체 경로 실행 가능), `OFFLINE_WPF_BUILD.md` 3절 빌드 전 설정, 루트 `README.md` 안내.
+- 주요 파일: `scripts/set-wpf-api-target.ps1`, `scripts/wpf-api-targets.json`, `popup-frameWork/README.md`, `OFFLINE_WPF_BUILD.md`, `README.md`.
+- 검증: appsettings 사본으로 `-Show`, 빈 Closed 프리셋 오류 중단, `-Target Closed` + 값 지정(경로 `/` 보정·BaseUrl 끝 `/` 제거, SsoUrl 유지), `-Target Local` 복귀 후 원본과 파일 해시 동일 확인(Windows PowerShell 5.1). 실제 폐쇄망 값 적용·Release 빌드는 미실행.
+- 상태: 구현·검증 완료(폐쇄망 값 미입력), 커밋·원격 반영.
+
+## 2026-11-30-16 — dev: 51_API_Demo_장애주입_참고서버연결시만_표시_수정
+
+- 이유: '장애 주입'은 참고 서버(wpf-api-reference)에서만 동작하는데 개발계·검증계 연결에서도 항상 보여 혼동 여지가 있고, 실서버 요청에 시나리오 헤더가 붙을 수 있음. 장애 동작 설명은 Error Sample 창이 맡고, 장애 주입은 참고 서버 연결에서만 쓰도록 한정.
+- 변경:
+  - 참고 서버 `ReferenceTokenFilter.java`: 모든 응답(401·400 포함)에 `X-Reference-Server: wpf-api-reference` 헤더 추가(식별용, 실제 계약 아님). `ReferenceApiTest`에 로그인 200·조회 401 응답 헤더 검사 추가.
+  - `DemoWindow.xaml`·`DemoWindow.Api.cs`: 장애 주입 칸 기본 숨김. 현재 Base URL 응답에서 `X-Reference-Server`를 받으면 표시하고 로그 `[장애 주입] 참고 서버 … 확인`. 다른 Base URL로 연결을 바꾸면 숨기고 고른 장애를 '꺼짐'으로 되돌림(같은 주소에서 인증 대상만 바꾸면 유지).
+  - 테스트 `scripts/ApiDemoTests`: 모의 서버 식별 헤더(기본 켬), 첫 응답 전 숨김·응답 후 표시, 인증 대상만 바꾸면 유지, 헤더 없는 서버는 숨김, 다른 Base URL 전환 시 숨김·꺼짐 검사.
+  - 문서: `wpf-api-reference/README.md`, `WPF_POPUP_ALL_SPEC.md`.
+- 주요 파일: `wpf-api-reference/src/main/java/reference/wpf/controller/ReferenceTokenFilter.java`, `wpf-api-reference/src/test/java/reference/wpf/ReferenceApiTest.java`, `popup-frameWork/Popup/DemoWindow.Api.cs`, `DemoWindow.xaml`, `scripts/ApiDemoTests/Program.cs`.
+- 검증: 참고 서버 — JDK 17·Maven(IntelliJ 포함본, 오프라인 캐시 `D:\Apps\maven-repo`) `mvn package` 테스트 8건 통과·jar 재빌드, jar 기동 후 로그인 응답 헤더 확인. WPF — 빌드 경고·오류 0, ApiDemoTests 203(모의 서버) / 213(새 jar 참고 서버 연동 포함), BehaviorTests 1717 통과. Demo 화면 실조작은 미실행.
+- 상태: 구현·자동 테스트 완료, 커밋·원격 반영.
+
+## 2026-11-30-15 — dev: 51_Demo_모드전환버튼_추가
+
+- 이유: 인메모리 Demo와 API Demo를 오갈 때마다 실행 인자를 바꿔 다시 실행해야 해 확인 흐름이 끊김. 모드마다 결과 큐·HTTP 연결·로그가 달라 창 안 전환 대신 프로세스 재실행으로 상태 혼합을 피함.
+- 변경:
+  - `DemoWindow.ModeSwitch.cs`(신규)·`DemoWindow.xaml`·`DemoWindow.xaml.cs`: 상단 모드 배지 옆 전환 버튼(인메모리 → 'API 모드로 전환', API → '로컬 샘플로 전환'). 확인 창(API 모드는 미전송 결과 건수 안내) 후 반대 모드 인자(`--demo` ↔ `-Demo -Api`) + `--restarted`로 같은 EXE를 실행하고 `App.ExitAgent`로 정상 종료. 단일 실행 잠금은 기존 `--restarted` 대기(최대 5초)를 사용, 그 밖의 인자(`--tray` 등)는 유지.
+  - 테스트 `scripts/ApiDemoTests`: 전환 인자 계산(모드 인자 교체·`--restarted` 중복 제거·기타 인자 유지) 검사.
+  - 문서: `popup-frameWork/README.md` Demo Mode 설명.
+- 주요 파일: `popup-frameWork/Popup/DemoWindow.ModeSwitch.cs`, `DemoWindow.xaml`, `DemoWindow.xaml.cs`, `scripts/ApiDemoTests/Program.cs`.
+- 검증: WPF 빌드 경고·오류 0, BehaviorTests 1714, ApiDemoTests 197 통과. Debug EXE에서 버튼 클릭·확인으로 `--demo` → `-Demo -Api --restarted`('Popup Demo Mode — API'), 다시 `--demo --restarted`('Popup Demo Mode') 전환과 이전 프로세스 종료 확인. 단일 EXE(Release) 전환은 미실행.
+- 상태: 구현·자동 테스트 완료, 커밋·원격 반영.
+
+## 2026-11-30-14 — dev: 51_조회·결과저장_API경로_설정화_수정
+
+- 이유: 로컬과 폐쇄망의 단건 조회·결과 저장 API 경로가 달라 환경을 옮길 때마다 코드 문자열을 고쳐야 했고, 같은 경로가 실제 호출·API Demo 판정·장애 샘플 창 등 여러 곳에 중복돼 하나만 바꾸면 Demo 로그 구분·단계 표시가 어긋남.
+- 변경:
+  - `Services/PopupApiService.cs`: 경로를 `QueryPath`·`ResultPath`(기본 `DefaultQueryPath`·`DefaultResultPath`) 한 곳으로 모으고 `ConfigurePaths`로 설정값 적용(앞 `/` 보정, 끝 `/` 제거, 빈 값은 기본값). 조회 2곳·결과 저장 1곳 호출이 이 값을 사용.
+  - `appsettings.json`·`Models/PopupClientSettings.cs`·`MainWindow.xaml.cs`: `PopupApi.QueryPath`·`ResultPath` 항목 추가, 설정 로드 시 `ConfigurePaths` 호출.
+  - 경로 판정 통일: `DemoWindow.Api.cs`(로그 구분 `HttpCategory`, 단계 표시), `Services/HttpExchangeRecorder.cs`(`IsResultRequest`), `Services/DemoFaultHeaderHandler.cs`(장애 주입 헤더 대상), `DemoWindow.xaml.cs`(로컬 Demo 조회 로그 url), `DemoFaultScenarios.cs`(장애 샘플 창 표시)가 위 값을 참조. 기존 `…/popups`·`…/popups/results` 끝 문자열 비교를 설정 경로 비교로 변경.
+  - 테스트 `scripts/ApiDemoTests`: 설정 경로로 로그 구분이 바뀌는지, 빈 값이 기본값으로 돌아가는지 검사.
+  - 후속: 테스트 모의 서버(`MockServer`)가 고정 경로 대신 `PopupApiService.QueryPath`·`ResultPath`로 조회·저장을 받고, 테스트의 경로 기대값도 같은 값을 참조. 환경변수 `WPF_TEST_QUERY_PATH`·`WPF_TEST_RESULT_PATH`로 경로를 바꿔 API Demo 흐름 전체를 돌릴 수 있음(참고 서버 연동은 기본 경로 전용). 경로 설정 검사는 끝나면 원래 값으로 복원.
+  - 문서: `popup-frameWork/README.md` 설정표, `WPF_AGENT_SPEC.md` 3.1·설정 예시.
+- 주요 파일: `popup-frameWork/Popup/Services/PopupApiService.cs`, `appsettings.json`, `Models/PopupClientSettings.cs`, `MainWindow.xaml.cs`, `DemoWindow.Api.cs`, `DemoWindow.xaml.cs`, `DemoFaultScenarios.cs`, `Services/HttpExchangeRecorder.cs`, `Services/DemoFaultHeaderHandler.cs`, `scripts/ApiDemoTests/Program.cs`.
+- 검증: WPF 빌드 경고·오류 0, BehaviorTests 1714, RecoveryTests 255, ApiDemoTests 196 통과. 후속: ApiDemoTests 기본 경로 203 / 변경 경로 203 통과로 기록했으나, 검사 중 설정 읽기(`LoadPopupClientSettings`)가 경로를 appsettings 값으로 되돌려 변경 경로 실행의 후반부는 기본 경로로 돌았음 — 2026-11-30-18에서 수정·재검증. 폐쇄망 실제 경로 값 적용·실서버 호출은 미실행(폐쇄망 경로 값은 appsettings에 직접 입력). 기본값은 기존 경로와 같아 로컬 동작 변화 없음.
+- 상태: 구현·자동 테스트 완료, 커밋·원격 반영.
+
+## 2026-11-30-13 — dev: 51_JSON_Validator_샘플창통합·장애샘플창_추가
+
+- 이유: JSON Validator의 '유형별 JSON 예시'와 '3117 옵션 샘플'이 별도 창으로 나뉘어 있고, 조회 응답 장애 형태를 참고 서버 없이 확인할 샘플이 없었음. 내장 서버 방식은 범위가 커 채택하지 않고 검증기 샘플로 한정.
+- 변경:
+  - `DemoJsonValidator.cs`: `FaultSamples()` 추가 — 조회 응답 장애 샘플 7건(HTTP 200 빈 본문, 깨진 JSON, width 객체, popupType UNSUPPORTED, deliveryId 없음, content 없음, showHeader 문자열). 응답 envelope 형태이며 WPF 수신 모드에서 ERROR 기대.
+  - `DemoWindow.JsonValidator.cs`: '유형별 JSON 예시'·'3117 옵션 샘플' 버튼을 '샘플' 하나로 통합. 그룹 필터(유형별 예시 / 3117 전체·유형별·규칙 위반), 그룹 설명(3117은 기존 가짓수 산정), JSON 보기·복사, 입력창 적용 시 그룹에 맞게 검증 모드(WPF 수신 / 3117) 전환, 검증 후 팝업 띄우기. 기존 예시 창·`ShowSamples3117Dialog` 제거. 장애 샘플 창(`FaultSamplesButton_Click`, 버튼·창 이름 'Error Sample') 추가: 카테고리(결과 수신 / 결과 저장) → 샘플 선택 → WPF·Server 2열 × 요청·수신 2행(WPF 요청 · Server 수신+서버 처리 · WPF 수신+WPF 처리 · Server 응답). 'JSON만 보기' 체크 시 1행은 요청 본문, 2행은 응답 본문만 표시(HTTP 줄·헤더·처리 설명 제외, 본문 없으면 안내 문구). '코드표' 버튼: 서버 응답 code(E4000·E4010·E4030·E4260·E5000, R2001·R4000~R4006·R5000·R5030)·결과 status(ACCEPTED·DUPLICATE)·장애 결과 resultCode 400과 WPF 처리를 표(`DemoFaultScenarios.CodeTable`, DataGrid)로 표시. 첫 열은 결과 status(HTTP 오류 본문·장애 결과는 -), 응답 열은 HTTP 상태.
+  - 표시 JSON 이스케이프 보정: `DemoJsonValidator`의 예시·정규화 결과·장애 본문·이슈 문구가 기본 인코더로 직렬화돼 한글이 `예시`처럼 보이던 문제를 `UnsafeRelaxedJsonEscaping`(`Readable`·`ReadableIndented`)으로 수정. JSON 값은 같고 표시만 바뀜.
+  - `DemoFaultScenarios.cs`(신규): 결과 수신 9건(Validator 장애 본문 7건 + HTTP 401·500), 결과 저장 11건(RETRYABLE R5030, INTERNAL R5000, REJECTED R4001, DUPLICATE(같은 resultId 재전송 — 정상 종결), REJECTED R4002(다른 resultId로 재저장)·R4004, ACCEPTED+R2001, resultId 불일치, HTTP 400·401·500). 결과 수신의 WPF 처리 칸은 일반 실행과 같은 역직렬화 옵션 → `PopupService.CreatePopupOptions` → `PopupErrorResult.FromQueryFailure`를 실제로 실행해 장애 결과 본문(확보 ID·resultDesc)을 표시. 결과 저장의 서버·WPF 처리 문장은 참고 서버 결과 규칙과 `PopupResultQueue` 종결/보관 규칙을 옮긴 것.
+  - 확인 사항: deliveryId 없는 조회 응답(FAULT-05)은 Validator에서는 ERROR지만 Agent 역직렬화·표시 변환은 통과해 장애 결과가 생기지 않음(현행 동작 그대로 표시, 코드 변경 없음).
+  - `DemoWindow.xaml`: 'JSON Validator' 버튼 옆에 '장애 샘플' 버튼(`FaultSamplesButton`) 추가. 아래 여백(기본 버튼 스타일 Margin 0,0,0,8)을 맞춰 Validator 버튼과 높이 통일.
+  - 테스트 `Popup.BehaviorTests`(`CheckJsonSamples3117`): 통합 샘플 구성(예시 12 + 3117 전체, 예시는 WPF 수신 모드 통과), 장애 본문 7건 ERROR 판정, 장애 시나리오 구성(수신 9·저장 11, 네 칸 채움, SAVE-04 DUPLICATE·SAVE-05 R4002 구분)과 실제 처리 결과(빈 본문 → ID 없는 장애 결과, width 타입 오류 → ID 확보, HTTP 401·500 → 장애 결과 없음).
+  - 문서: `DTIY3117-option-samples.md` 진입 경로, `WPF_POPUP_ALL_SPEC.md` Demo JSON Validator 설명.
+- 주요 파일: `popup-frameWork/Popup/DemoJsonValidator.cs`, `DemoFaultScenarios.cs`, `DemoWindow.JsonValidator.cs`, `DemoWindow.xaml`, `Popup.BehaviorTests/Program.cs`, `docs/interfaces/examples/DTIY3117-option-samples.md`, `docs/interfaces/WPF/WPF_POPUP_ALL_SPEC.md`.
+- 검증: WPF 빌드 경고·오류 0, BehaviorTests 1717(DUPLICATE 샘플·코드표·이스케이프 검사 포함), ApiDemoTests 197 통과. 샘플 창·장애 샘플 창 화면 실조작은 미실행. 결과 저장 칸은 설명용 고정 응답이며 실제 서버 호출 검증은 API Demo 장애 주입·참고 서버로 함.
+- 상태: 구현·자동 테스트 완료, 커밋·원격 반영.
+
+## 2026-11-30-12 — dev: 51_Demo_HTTP포함_체크박스_보기전환
+
+- 이유: 상세 영역의 'HTTP 원문 / JSON' 라디오 전환이 HTTP 포함·미포함 여부를 직관적으로 드러내지 못해 체크박스로 정리.
+- 변경:
+  - `DemoWindow.xaml`: `HttpViewRadio`·`JsonViewRadio` → `HttpIncludeCheck`("HTTP 포함 (요청줄·헤더, 해제 시 본문 JSON만)", 기본 체크). 체크 = HTTP 원문, 해제 = 본문 JSON 들여쓰기(기존 `HttpViewFormat` 그대로).
+  - `DemoWindow.xaml.cs`: 보기 형식 판정을 체크박스 기준으로 변경, 하단 안내 문구를 'HTTP 포함 / HTTP 미포함'으로 표기.
+  - `Services/HttpExchangeRecorder.cs`: JSON 보기 요약 문구의 원문 안내를 'HTTP 포함' 체크로 정정.
+  - 테스트 `scripts/ApiDemoTests`: 보기 전환 검사를 체크박스 조작으로 변경.
+- 주요 파일: `popup-frameWork/Popup/DemoWindow.xaml`, `DemoWindow.xaml.cs`, `Services/HttpExchangeRecorder.cs`, `scripts/ApiDemoTests/Program.cs`.
+- 검증: WPF 빌드 경고·오류 0, ApiDemoTests 194 통과(참고 서버 연동 건은 미실행). Demo 화면 실조작 미실행.
+- 상태: 구현·자동 테스트 완료, 커밋·원격 반영.
+
 ## 2026-11-30-11 — dev: 51_Demo장애주입·HTTP_JSON보기·참고서버연동검증_추가
 
 - 이유: API Demo에서 관련 장애를 직접 주입해 실제로 오가는 요청·응답을 확인하고, 같은 교환을 HTTP 메시지 형태와 JSON 형태로 모두 볼 수 있어야 함. 참고 서버(wpf-api-reference)의 빌드·실행·Agent 연동 검증도 미실행 상태였음.

@@ -274,6 +274,7 @@ Popup/appsettings.json
 | `DemoType` | `DemoMode=true`일 때 Demo 종류. `InMemory`(기본, 내장 샘플)·`Api`(API Demo, 실행 인자 없이 설정만으로 진입). `DemoMode=false`에 `Api`·모르는 값이면 설정 오류. 실행 인자가 우선(설계 51-11) |
 | `DemoSsoLoginTest` | `DemoMode`에서 Demo 화면에 SSO 테스트·로그인 테스트 버튼을 따로 표시(기본 false). `Auth.SsoUrl`·`BaseUrl`+`Auth.LoginPath` 사용. API Demo(`-Demo -Api`)에서는 표시하지 않음 |
 | `BaseUrl` | Zero Spring 서버 주소(컨텍스트 경로까지, `/p` 제외). API 경로 `/p/api/...`를 뒤에 붙인다 |
+| `QueryPath`·`ResultPath` | `BaseUrl` 뒤에 붙는 단건 조회·결과 저장 경로(기본 `/p/api/wpf/popups`·`/p/api/wpf/popups/results`, 빈 값이면 기본값). 폐쇄망처럼 경로가 다른 환경은 이 두 값만 바꾼다(코드 수정 불필요). 실제 호출과 Demo 화면(API Demo 로그 구분·단계 표시·장애 주입 헤더, 장애 샘플 창)이 함께 따른다 |
 | `AutoLoadOnStartup` | 프로그램 시작 시 자동 팝업 조회 |
 | `PollingIntervalSeconds` | 기본 팝업 재조회 간격 |
 | `SurveyDesignVersion` | SURVEY·QUIZ(VIDEO+QUIZ 포함) 문항 디자인 버전. `V1` 무채색, `V2` 색 규칙(기본·최신). 없거나 모르는 값이면 최신. 다시 빌드하지 않고 바꾸려면 EXE 옆 `appsettings.json`에 지정 |
@@ -298,6 +299,60 @@ http://localhost:8099/sso/encriptloginprocess.aspx
 는 실제 사내 SSO가 아니라 `popup-frameWork/MockSso` 테스트 서버다.
 
 폐쇄망 실연동에서는 이 값을 실제 SSO 주소로 바꾼다.
+
+---
+
+## 4-1. API 주소·경로 설정 (로컬 / 폐쇄망)
+
+로컬과 폐쇄망은 서버 주소와 API 경로가 다르다. 코드는 고치지 않고 `Popup/appsettings.json`의 아래 다섯 값만 바꾼다.
+
+| appsettings 항목 | 뜻 | 로컬 기본값 |
+|---|---|---|
+| `PopupApi.BaseUrl` | 서버 주소(컨텍스트 경로까지, `/p` 제외) | `http://localhost:8080/zero-rule-server` |
+| `PopupApi.QueryPath` | 단건 조회 경로(BaseUrl 뒤에 붙음) | `/p/api/wpf/popups` |
+| `PopupApi.ResultPath` | 결과 저장 경로 | `/p/api/wpf/popups/results` |
+| `PopupApi.Auth.LoginPath` | 로그인 경로 | `/p/api/wpf/auth/login` (폐쇄망 `/p/api/auth/sso/login`) |
+| `PopupApi.Auth.SsoUrl` | SSO 주소(SsoPrototype 인증) | `http://localhost:8099/sso/encriptloginprocess.aspx` |
+
+- 실제 조회·저장 호출과 Demo 화면(API Demo 로그 구분·단계 표시·장애 주입, Error Sample 표시)이 모두 `QueryPath`·`ResultPath`를 따른다(`PopupApiService.QueryPath`·`ResultPath`).
+- 빈 값이면 기본 경로. 앞의 `/`는 없으면 붙이고 끝의 `/`는 뗀다.
+- **Release(폐쇄망 반입 EXE)는 빌드 때 넣은 appsettings만 읽는다(설계 75).** 값을 바꾼 뒤 반드시 다시 빌드한다. Debug 실행은 EXE 옆 appsettings.json이 있으면 그 파일이 우선.
+
+### 설정 스크립트 `scripts/set-wpf-api-target.ps1`
+
+appsettings.json의 주석·배치는 그대로 두고 위 다섯 줄의 값만 바꾼다. 환경별 값은 `scripts/wpf-api-targets.json`에 한 번 적어 두고 이름으로 고른다.
+
+**실행 위치: 저장소 루트**(`WPF_WindowsPopupWithC_proto`, `scripts`·`popup-frameWork` 폴더가 있는 곳. 예: `D:\work\PopupProject2026\WPF_WindowsPopupWithC_proto`). Windows PowerShell 5.1에서 검증했다(PowerShell 7은 미확인).
+
+| 파일 | 위치(저장소 루트 기준) |
+|---|---|
+| 스크립트 | `scripts\set-wpf-api-target.ps1` |
+| 환경별 값(프리셋) | `scripts\wpf-api-targets.json` |
+| 바뀌는 설정 파일 | `popup-frameWork\Popup\appsettings.json` |
+
+- 스크립트는 자기 위치(`$PSScriptRoot`) 기준으로 위 두 파일을 찾으므로, 다른 폴더에서 `D:\...\WPF_WindowsPopupWithC_proto\scripts\set-wpf-api-target.ps1`처럼 전체 경로로 실행해도 같은 파일을 바꾼다. 다른 appsettings를 바꾸려면 `-SettingsPath`, 다른 프리셋은 `-PresetPath`.
+- 아래 예시의 `.\scripts\...`·`dotnet run --project scripts/ApiDemoTests`는 저장소 루트에서 실행하는 기준이다.
+
+```powershell
+cd D:\work\PopupProject2026\WPF_WindowsPopupWithC_proto   # 저장소 루트
+Set-ExecutionPolicy -Scope Process Bypass
+
+.\scripts\set-wpf-api-target.ps1 -Show            # 현재 값 보기
+.\scripts\set-wpf-api-target.ps1 -Target Closed   # 폐쇄망 값으로 바꾸기(wpf-api-targets.json의 Closed)
+.\scripts\set-wpf-api-target.ps1 -Target Local    # 로컬 값으로 되돌리기
+.\scripts\set-wpf-api-target.ps1 -Target Closed -WhatIf   # 바뀔 값만 출력(파일 미변경)
+
+# 프리셋 없이 값 직접 지정(지정한 값이 프리셋보다 우선)
+.\scripts\set-wpf-api-target.ps1 -BaseUrl http://10.1.2.3:8080/zero -QueryPath /p/api/xxx/popups -ResultPath /p/api/xxx/results
+
+.\scripts\build-wpf-offline.ps1 -SingleFile        # 바꾼 값으로 다시 빌드
+```
+
+- 처음 한 번: `scripts/wpf-api-targets.json`의 `Closed`에 폐쇄망 `BaseUrl`·`QueryPath`·`ResultPath`(필요하면 `SsoUrl`)를 채운다. 비어 있으면 `-Target Closed`는 바꾸지 않고 오류로 멈춘다(로컬 주소가 남은 채 빌드되는 것 방지). `LoginPath`·`SsoUrl`이 비어 있으면 현재 값을 유지하고 그렇다고 출력한다.
+- `BaseUrl`은 `http://`·`https://`로 시작해야 하고 끝의 `/`는 뗀다. 경로 값은 앞 `/`를 붙이고 끝 `/`를 뗀다.
+- 파일은 UTF-8(BOM 없음)·원래 줄바꿈으로 저장한다. Git으로 바뀐 줄을 확인할 수 있다.
+- 경로를 바꾼 채 자동 검사: `$env:WPF_TEST_QUERY_PATH='...'; $env:WPF_TEST_RESULT_PATH='...'; dotnet run --project scripts/ApiDemoTests`(모의 서버도 같은 경로로 받음).
+- 참고 서버(`wpf-api-reference`)를 같은 경로로 띄우기: `.\scripts\run-wpf-api-reference.ps1`(appsettings의 조회·저장·로그인 경로를 실행 인자로 넘김, Java 재빌드 불필요). 단계별 설명은 `wpf-api-reference/README.md`의 'WPF appsettings 경로로 실행하기'.
 
 ---
 
@@ -1021,7 +1076,7 @@ Java API와 DB 없이 WPF 화면만 시연할 수 있다.
 }
 ```
 
-Demo Mode에서는 프로그램 시작 시 Demo 관리 화면이 표시된다(실행 인자 `--demo`·`-Demo`로도 켤 수 있다. 실제 API를 수동 호출하는 `-Demo -Api`는 아래 "API Demo" 참고).
+Demo Mode에서는 프로그램 시작 시 Demo 관리 화면이 표시된다(실행 인자 `--demo`·`-Demo`로도 켤 수 있다. 실제 API를 수동 호출하는 `-Demo -Api`는 아래 "API Demo" 참고). 상단 모드 배지 옆 `API 모드로 전환`/`로컬 샘플로 전환` 버튼은 확인 후 반대 모드 인자로 EXE를 다시 실행한다(로그·입력값·메모리 결과 큐 초기화, 그 밖의 실행 인자는 유지).
 `시연할 샘플` 목록에서 텍스트·이미지·동영상·설문·퀴즈·동영상 + 퀴즈·푸터 바로가기 7종 중 하나를 골라
 `선택한 샘플 실행`으로 열거나, `전체 실행`으로 모두 확인할 수 있다. 세부 버튼은 아래 "Demo 관리 화면"을 참고한다.
 
@@ -1047,6 +1102,7 @@ popupSample.exe -Demo -Api
 
 - 실행 인자: 단일·이중 하이픈과 대소문자를 구분하지 않는다(`-demo -api`, `--Demo --Api` 동일, 순서 무관).
   `-Demo`(또는 `--demo`) 단독은 기존 인메모리 Demo, `-Api` 단독은 효과 없음(일반 실행). appsettings `DemoMode=true`에 `-Api`만 붙여도 API Demo가 된다.
+- 상세 보기: HTTP 로그 줄을 고르면 `HTTP 포함` 체크(기본 켜짐)로 요청줄·헤더·본문 원문, 해제하면 본문 JSON(들여쓰기)만 보여 준다.
 - 설정만으로 실행(51-11): appsettings `PopupApi.DemoMode=true` + `PopupApi.DemoType="Api"`이면 인자 없이 API Demo. 실행 인자가 우선한다(`-Demo`만 주면 `DemoType=Api`여도 인메모리).
   `DemoMode=false` + `DemoType="Api"`, 또는 `InMemory`·`Api` 외의 값은 설정 오류로 시작하지 않는다(오설정 방지). 운영 빌드는 내장 설정만 읽으므로 이 값도 재빌드로 바꾼다(설계 75).
 - 연결 대상 전환: `로컬 서버 사용` 체크박스를 체크하면 `Base URL`·`로그인 경로`를 appsettings `DemoApiTargets.Local` 값으로, 해제하면 `Dev` 값으로 함께 채운다.

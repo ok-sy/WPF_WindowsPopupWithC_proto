@@ -88,6 +88,11 @@ namespace Popup
             _popupService = new PopupService();
 
             PopupClientSettings settings = LoadPopupClientSettings();
+            // POL-09-01 : 3 API 순서 — 조회·저장 경로를 앱 시작 때 한 번 정한다(실제 호출·Demo 화면 공통).
+            // 설정 읽기(LoadPopupClientSettings)는 경로 전역값을 바꾸지 않는다(검증 코드가 설정만 읽을 때 영향 없음).
+            PopupApiService.ConfigurePaths(settings.QueryPath, settings.ResultPath);
+            settings.QueryPath = PopupApiService.QueryPath;
+            settings.ResultPath = PopupApiService.ResultPath;
             Settings = settings;
             // 로그 파일 기록 여부(appsettings Logging). 설정을 읽기 전 예외는 기본값(true)대로 기록된다.
             CrashGuard.FileLogEnabled = settings.CrashLogEnabled;
@@ -221,7 +226,9 @@ namespace Popup
                 BaseUrl = GetString(api, "BaseUrl").Trim(),
                 AutoLoadOnStartup = GetBoolean(api, "AutoLoadOnStartup", true),
                 PollingIntervalSeconds = Math.Clamp(GetInt32(api, "PollingIntervalSeconds", 1800), 1800, 3600),
-                DevUserId = GetString(api, "DevUserId").Trim()
+                DevUserId = GetString(api, "DevUserId").Trim(),
+                QueryPath = GetString(api, "QueryPath", PopupApiService.DefaultQueryPath).Trim(),
+                ResultPath = GetString(api, "ResultPath", PopupApiService.DefaultResultPath).Trim()
             };
 
             string configuredDesign = GetString(api, "SurveyDesignVersion");

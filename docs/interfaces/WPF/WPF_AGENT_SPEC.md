@@ -147,6 +147,8 @@ sequenceDiagram
 
 조회도 POST입니다. 서버가 조회 과정에서 전달 건을 만들거나 기존 전달 건을 다시 사용하기 때문입니다. 목록 배열을 받는 GET API나 결과 여러 건을 한꺼번에 보내는 API는 사용하지 않습니다.
 
+조회·결과 경로는 `PopupApi.QueryPath`·`PopupApi.ResultPath`로 바꿀 수 있습니다(빠지거나 빈 값이면 위 기본 경로). 로그인 경로는 `PopupApi.Auth.LoginPath`입니다. 환경(로컬·폐쇄망)마다 경로가 다르면 설정만 고칩니다.
+
 전체 주소는 `PopupApi.BaseUrl`과 위 경로를 붙여 만듭니다. 예를 들어 BaseUrl이 `https://example.company/zero-rule-server`라면 조회 주소는 `https://example.company/zero-rule-server/p/api/wpf/popups`입니다. BaseUrl은 서버 주소(컨텍스트 경로까지)이며 `/p`는 넣지 않습니다. `/p`는 서버 컨트롤러 경로의 일부라 위 경로에 포함되어 있습니다.
 
 폐쇄망 로그인은 `Auth.LoginPath=/p/api/auth/sso/login`으로 바꿉니다. `/p/api/wpf/auth/login`은 로컬 프로토타입의 기본 로그인 경로입니다.
@@ -860,6 +862,8 @@ API Demo는 자동 폴링과 `nextStatus`에 따른 연속 조회를 하지 않�
   "PopupApi": {
     "DemoMode": false,
     "BaseUrl": "https://example.company/zero-rule-server",
+    "QueryPath": "/p/api/wpf/popups",
+    "ResultPath": "/p/api/wpf/popups/results",
     "AutoLoadOnStartup": true,
     "PollingIntervalSeconds": 1800,
     "DevUserId": "",

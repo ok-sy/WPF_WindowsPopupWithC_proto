@@ -3,7 +3,7 @@
 - 작성: 2026-11-03 (KST)
 - 대상: DTIY3117 `POPU_BLTN_CN` 저장 형태(popup 본체, deliveryId·pollingIntervalSeconds 없음)
 - 기준: `popup-full-json-defaults.yml`(정책 `3117-REG-2026-11-22`), [WPF 전체 기능 정의서](../WPF/WPF_POPUP_ALL_SPEC.md), [기본값 전체 JSON](DTIY3117-register-defaults-full.txt)
-- 소스: `popup-frameWork/Popup/DemoJsonSamples3117.cs`(옵션 영역·가짓수·샘플 생성), WPF Demo JSON Validator "3117 옵션 샘플" 창
+- 소스: `popup-frameWork/Popup/DemoJsonSamples3117.cs`(옵션 영역·가짓수·샘플 생성), WPF Demo JSON Validator "샘플" 창의 `3117 ·` 그룹
 
 ## 1. 산정 기준
 
@@ -94,8 +94,8 @@
 
 ## 5. WPF Demo에서 보기
 
-1. Demo 화면 → `JSON Validator · JSON 검증 / 유형별 예시` → `3117 옵션 샘플`.
-2. 유형(전체·TEXT~VIDEO_QUIZ·규칙 위반)을 고르면 위쪽에 이론 가짓수·옵션 영역 산식·샘플 수가 나오고, 목록에서 샘플 JSON을 볼 수 있다.
+1. Demo 화면 → `JSON Validator · JSON 검증 / 유형별 예시` → `샘플`(유형별 예시·3117 옵션 샘플 통합 창, 2026-11-30).
+2. 그룹 `3117 · 전체`·`3117 · TEXT`~`VIDEO_QUIZ`·`3117 · 규칙 위반`을 고르면 위쪽에 이론 가짓수·옵션 영역 산식·샘플 수가 나오고, 목록에서 샘플 JSON을 볼 수 있다.
 3. `검증 후 팝업 띄우기`(또는 목록 더블클릭): 3117 모드로 검증해 ERROR가 없으면 기본값이 채워진 정규화 JSON으로 실제 팝업을 띄운다.
 4. `입력창에 적용(3117 모드)`: 검증 창 입력란에 넣고 모드를 "서버 저장 JSON (3117)"로 바꾼다. 수정한 뒤 `Submit · 검증` 또는 `팝업 띄우기`로 확인한다.
 

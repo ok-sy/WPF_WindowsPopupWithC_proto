@@ -35,6 +35,12 @@ class ReferenceApiTest {
             .header("X-Reference-Result",mode).header("X-Reference-Omit-Code",Boolean.toString(omit))
             .contentType("application/json").content(body));
     }
+    @Test void everyResponseNamesReferenceServer() throws Exception {
+        mvc.perform(post("/p/api/wpf/auth/login").contentType("application/json").content("{}"))
+            .andExpect(status().isOk()).andExpect(header().string("X-Reference-Server","wpf-api-reference"));
+        mvc.perform(post(PATH).contentType("application/json").content("{}"))
+            .andExpect(status().isUnauthorized()).andExpect(header().string("X-Reference-Server","wpf-api-reference"));
+    }
     @Test void normalDuplicateAndEmpty() throws Exception {
         String body=request("r1");
         assertEquals(body,request("r1"));

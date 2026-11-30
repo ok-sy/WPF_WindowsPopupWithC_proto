@@ -58,13 +58,21 @@
             <StackPanel>
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="Popup Demo" FontSize="24" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                    <!-- POL-14-02 : Demo 모드 — 모드는 실행 인자로 정한다(demo 로컬 샘플, demo + api API 연결). 창 안 전환은 하지 않고 현재 모드만 표시한다. -->
+                    <!-- POL-14-02 : Demo 모드 — 모드는 실행 인자로 정한다(demo 로컬 샘플, demo + api API 연결). 창 안에서 화면만 바꾸지 않고,
+                         전환 버튼은 반대 모드 인자로 EXE를 다시 실행한다(2026-11-30, DemoWindow.ModeSwitch.cs). -->
                     <Border x:Name="ModeBadge" Background="#E8F1EC" CornerRadius="10" Padding="10,3" Margin="12,0,0,0" VerticalAlignment="Center">
                         <TextBlock x:Name="ModeBadgeText" Text="로컬 샘플" Foreground="#1F6B45" FontWeight="SemiBold" FontSize="12"/>
                     </Border>
+                    <Button x:Name="ModeSwitchButton" Content="API 모드로 전환" Click="ModeSwitchButton_Click" Margin="8,0,0,0" Padding="10,3"
+                            VerticalAlignment="Center" FontSize="12"/>
                 </StackPanel>
                 <TextBlock x:Name="HeaderSubtitleText" Text="서버 없이 팝업과 결과 전송을 확인합니다." Foreground="#68707C" Margin="0,6,0,0" TextWrapping="Wrap"/>
-                <Button Content="JSON Validator · JSON 검증 / 유형별 예시" Click="JsonValidatorButton_Click" HorizontalAlignment="Left" Margin="0,8,0,0" Padding="12,5" ToolTip="API 호출 없이 JSON 검증·예시 복사·보정 결과 확인"/>
+                <!-- POL-14-02 : Demo 모드 (TODO51 장애 샘플, 2026-11-30) — Validator 옆에 Error Sample(장애 샘플: 결과 수신·결과 저장) 창 버튼을 둔다. -->
+                <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                    <Button Content="JSON Validator · JSON 검증 / 유형별 예시" Click="JsonValidatorButton_Click" Padding="12,5" ToolTip="API 호출 없이 JSON 검증·예시 복사·보정 결과 확인"/>
+                    <Button x:Name="FaultSamplesButton" Content="Error Sample" Click="FaultSamplesButton_Click" Margin="8,0,0,8" Padding="12,5"
+                            ToolTip="결과 수신(조회 응답)·결과 저장(결과 응답) 장애를 WPF·Server 요청/수신으로 봅니다. API 미호출."/>
+                </StackPanel>
                 <TextBlock x:Name="ModeHintText" Foreground="#8A919C" FontSize="12" Margin="0,2,0,0" TextWrapping="Wrap"
                            Text="API 연결로 확인하려면 popupSample.exe --demo --api 로 실행"/>
             </StackPanel>
@@ -184,7 +192,8 @@
                             </Expander>
                             <!-- POL-14-02 : Demo 모드 (TODO51 장애 주입, 2026-11-30) — 참고 서버(wpf-api-reference)의 호출별 시나리오 헤더(X-Reference-*)를 보낸다.
                                  응답은 서버가 실제로 돌려준 것이며 요청 헤더에도 그대로 보인다. 실제 개발계·검증계 서버는 이 헤더를 무시한다. -->
-                            <Expander x:Name="ApiFaultExpander" Header="장애 주입: 꺼짐" IsExpanded="False" Margin="0,0,0,10">
+                            <!-- 참고 서버 응답 헤더(X-Reference-Server)를 받은 연결에서만 보인다(2026-11-30). 연결을 바꾸면 숨기고 선택을 끈다. -->
+                            <Expander x:Name="ApiFaultExpander" Header="장애 주입: 꺼짐" IsExpanded="False" Margin="0,0,0,10" Visibility="Collapsed">
                             <StackPanel Margin="0,8,0,0">
                                 <TextBlock Text="조회 응답" Margin="0,0,0,4"/>
                                 <ComboBox x:Name="ApiFaultQueryCombo" SelectedIndex="0" Margin="0,0,0,8" AutomationProperties.Name="조회 응답 장애 주입"
@@ -278,11 +287,10 @@
                              ScrollViewer.HorizontalScrollBarVisibility="Auto"/>
                     <GridSplitter Grid.Row="3" AutomationProperties.Name="로그·상세 영역 높이 조절" Height="4" HorizontalAlignment="Stretch" Background="#E0E3E8" ResizeDirection="Rows" ResizeBehavior="PreviousAndNext"/>
                     <DockPanel Grid.Row="4">
-                    <!-- POL-14-02 : Demo 모드 (TODO51 보기 전환, 2026-11-30) — HTTP 원문(요청줄·헤더·빈 줄·본문 원문) / JSON(본문 들여쓰기 표시). -->
+                    <!-- POL-14-02 : Demo 모드 (TODO51 보기 전환, 2026-11-30) — 체크 = HTTP 포함(요청줄·헤더·빈 줄·본문 원문), 해제 = HTTP 미포함(본문 JSON 들여쓰기). -->
                     <StackPanel x:Name="HttpViewBar" DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,8,0,0" Visibility="Collapsed">
-                        <TextBlock Text="보기" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="#374151"/>
-                        <RadioButton x:Name="HttpViewRadio" Content="HTTP 원문" GroupName="HttpView" IsChecked="True" Margin="0,0,12,0" Checked="HttpView_Changed"/>
-                        <RadioButton x:Name="JsonViewRadio" Content="JSON" GroupName="HttpView" Checked="HttpView_Changed"/>
+                        <CheckBox x:Name="HttpIncludeCheck" Content="HTTP 포함 (요청줄·헤더, 해제 시 본문 JSON만)" IsChecked="True" VerticalAlignment="Center"
+                                  Checked="HttpView_Changed" Unchecked="HttpView_Changed"/>
                     </StackPanel>
                     <TabControl x:Name="DetailTabs" BorderThickness="0">
                         <TabItem Header="Request · 요청">

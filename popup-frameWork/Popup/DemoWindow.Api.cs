@@ -57,6 +57,11 @@ namespace Popup
         /* POL-14-02 : Demo 모드 (TODO51 장애 주입) — 화면에서 고른 값. 요청 스레드(DemoFaultHeaderHandler)가 요청마다 읽는다. */
         private DemoFaultSelection _fault = DemoFaultSelection.None;
         internal DemoFaultSelection ApiFault => Volatile.Read(ref _fault);
+        /* 참고 서버(wpf-api-reference)가 모든 응답에 붙이는 식별 헤더. 이 헤더를 받은 연결에서만 '장애 주입' 칸을 보여 준다. */
+        internal const string ReferenceServerHeader = "X-Reference-Server";
+        private bool _referenceServerConnected;
+        /* 참고 서버 헤더를 확인한 Base URL. 같은 주소에서 인증 대상만 바꾼 연결은 장애 주입 표시·선택을 유지한다. */
+        private string? _referenceServerBaseUrl;
         /* POL-14-02 : Demo 모드 — 단계별 상태(○ 대기 · ✓ 성공 · ✕ 실패 · - 해당 없음)와 마지막 HTTP 상태 */
         /* "SSO" 단계는 SSO 프로세스 모드에서만 표시한다(설계 51-12). */
         private static readonly string[] ApiSteps = { "연결", "SSO", "로그인", "인증 준비", "팝업 조회", "표시", "결과 전송" };
@@ -458,6 +463,8 @@ namespace Popup
             _apiService = new PopupApiService(baseUrl, auth, null, _apiHttpClient);
             _apiQueue = new PopupResultQueue(_apiService);
             _apiConnectionKey = key;
+            // 다른 서버로 바뀌면 참고 서버 응답을 받기 전까지 장애 주입을 숨긴다(같은 주소에서 인증 대상만 바꾸면 유지).
+            if (_referenceServerBaseUrl == null || !SameBaseUrl(baseUrl, _referenceServerBaseUrl)) SetReferenceServerConnected(false);
             _apiAuthModeLabel = mode == "LOGIN" ? "입력 모드 로그인 토큰" : "SSO 프로세스 로그인 토큰";
             _apiStepStates.Clear();
             _apiLastHttp = "-";
@@ -567,14 +574,43 @@ namespace Popup
         internal static string HttpCategory(string url)
         {
             string path = Uri.TryCreate(url, UriKind.Absolute, out Uri? uri) ? uri.AbsolutePath.TrimEnd('/') : url;
-            if (path.EndsWith("/popups/results", StringComparison.OrdinalIgnoreCase)) return "[결과]";
-            if (path.EndsWith("/popups", StringComparison.OrdinalIgnoreCase)) return "[조회]";
+            if (path.EndsWith(PopupApiService.ResultPath, StringComparison.OrdinalIgnoreCase)) return "[결과]";
+            if (path.EndsWith(PopupApiService.QueryPath, StringComparison.OrdinalIgnoreCase)) return "[조회]";
             if (path.Contains("/auth/", StringComparison.OrdinalIgnoreCase)) return "[로그인]";
             return "[HTTP]";
         }
 
+        /*
+         * POL-14-02 : Demo 모드 (TODO51 장애 주입, 2026-11-30)
+         * ■ 장애 주입 칸 표시 — 참고 서버 응답(X-Reference-Server)을 받으면 보이고, 다른 Base URL로 연결을 바꾸면 숨긴다.
+         * 숨길 때 고른 장애를 '꺼짐'으로 되돌려 실서버 요청에 시나리오 헤더(X-Reference-*)가 붙지 않게 한다.
+         */
+        private void SetReferenceServerConnected(bool connected)
+        {
+            if (_referenceServerConnected == connected && ApiFaultExpander.Visibility == (connected ? Visibility.Visible : Visibility.Collapsed)) return;
+            _referenceServerConnected = connected;
+            _referenceServerBaseUrl = connected ? _apiService?.BaseUrl : null;
+            ApiFaultExpander.Visibility = connected ? Visibility.Visible : Visibility.Collapsed;
+            if (connected)
+            {
+                AppendLog("[장애 주입] 참고 서버(wpf-api-reference) 응답 확인 — '장애 주입' 칸을 표시합니다.");
+                return;
+            }
+            ApiFaultExpander.IsExpanded = false;
+            if (!ApiFault.IsActive) return;
+            ApiFaultQueryCombo.SelectedIndex = 0;
+            ApiFaultResultCombo.SelectedIndex = 0;
+            ApiFaultOmitCodeCheck.IsChecked = false;
+        }
+
+        private static bool FromReferenceServer(HttpExchangeRecord record)
+            => record.ResponseHeaders?.Any(h => h.Key.Equals(ReferenceServerHeader, StringComparison.OrdinalIgnoreCase)) == true;
+
         private void AppendHttpLog(HttpExchangeRecord record)
         {
+            if (!_referenceServerConnected && FromReferenceServer(record) && _apiService != null
+                && record.Url.StartsWith(_apiService.BaseUrl, StringComparison.OrdinalIgnoreCase))
+                SetReferenceServerConnected(true);
             int index = ResultLogList.Items.Count;
             _httpDetails[index] = record;
             ApplyHttpStep(record);
@@ -606,13 +642,13 @@ namespace Popup
             bool success = record.StatusCode is >= 200 and < 300;
             string path = Uri.TryCreate(record.Url, UriKind.Absolute, out Uri? uri) ? uri.AbsolutePath : record.Url;
             if (IsSsoRequest(record.Url)) SetApiStep("SSO", success ? '✓' : '✕');
-            else if (path.EndsWith("/p/api/wpf/popups/results", StringComparison.OrdinalIgnoreCase))
+            else if (path.TrimEnd('/').EndsWith(PopupApiService.ResultPath, StringComparison.OrdinalIgnoreCase))
             {
                 var (saved, text) = record.ReadResultOutcome();
                 if (success) _apiLastHttp += " · 업무 " + text;
                 SetApiStep("결과 전송", success && saved ? '✓' : '✕');
             }
-            else if (path.EndsWith("/p/api/wpf/popups", StringComparison.OrdinalIgnoreCase))
+            else if (path.TrimEnd('/').EndsWith(PopupApiService.QueryPath, StringComparison.OrdinalIgnoreCase))
                 SetApiStep("팝업 조회", success && HttpExchangeRecord.BodyKind(record.ResponseBody, record.StatusCode) == "JSON" ? '✓' : '✕');
             else if (!success) SetApiStep("로그인", '✕');
             else RenderApiSteps();

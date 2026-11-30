@@ -76,6 +76,32 @@ namespace Popup.Services
             };
 
         /*
+         * POL-09-01 : 3 API 순서
+         * ■ 단건 조회·결과 저장 API 경로(BaseUrl 뒤에 붙음) — appsettings PopupApi.QueryPath·ResultPath(2026-11-30 설정화)
+         * - 설정을 읽을 때 ConfigurePaths로 한 번 정한다. 빠지거나 빈 값이면 아래 기본값(로컬 Git 서버 경로).
+         * - 실제 호출과 Demo 화면(API Demo 로그 구분·단계 표시·장애 주입 헤더·HTTP 기록 판정, 장애 샘플 창, 로컬 Demo 조회 로그)이
+         *   모두 QueryPath·ResultPath를 참조하므로 설정만 바꾸면 함께 바뀐다. 폐쇄망·로컬처럼 경로가 다른 환경은 appsettings만 고친다.
+         */
+        public const string DefaultQueryPath = "/p/api/wpf/popups";
+        public const string DefaultResultPath = "/p/api/wpf/popups/results";
+        public static string QueryPath { get; private set; } = DefaultQueryPath;
+        public static string ResultPath { get; private set; } = DefaultResultPath;
+
+        /// <summary>조회·저장 경로를 정한다. 앞에 / 를 붙이고 끝의 / 는 뗀다. null·빈 값은 기본값.</summary>
+        public static void ConfigurePaths(string? queryPath, string? resultPath)
+        {
+            QueryPath = NormalizePath(queryPath, DefaultQueryPath);
+            ResultPath = NormalizePath(resultPath, DefaultResultPath);
+        }
+
+        private static string NormalizePath(string? path, string fallback)
+        {
+            string value = (path ?? string.Empty).Trim().TrimEnd('/');
+            if (value.Length == 0) return fallback;
+            return value.StartsWith('/') ? value : "/" + value;
+        }
+
+        /*
          * 서버 JSON을 C# DTO로 변환할 때 사용하는 옵션이다.
          */
         private readonly JsonSerializerOptions
@@ -207,8 +233,7 @@ namespace Popup.Services
         /// </summary>
         public Task<WpfNextPopupResponseDto> GetNextPopupAsync()
             => SendWithAuthAsync<WpfNextPopupResponseDto>(
-                // [변경 지점] 단건 조회 API 경로. BaseUrl 뒤에 붙는다. 서버 WpfPopupController와 인터페이스 명세를 함께 맞춘다.
-                HttpMethod.Post, $"{_baseUrl}/p/api/wpf/popups", new { });
+                HttpMethod.Post, _baseUrl + QueryPath, new { });
 
         /// <summary>
         /// POL-14-02 : Demo 모드
@@ -220,8 +245,7 @@ namespace Popup.Services
             if (requestBody.ValueKind != JsonValueKind.Object)
                 throw new ArgumentException("단건 조회 요청 본문은 JSON 객체여야 합니다.", nameof(requestBody));
             return SendWithAuthAsync<WpfNextPopupResponseDto>(
-                // [변경 지점] 단건 조회 API 경로(API Demo 입력 본문). 아래 기본 조회와 같이 바꾼다.
-                HttpMethod.Post, $"{_baseUrl}/p/api/wpf/popups", requestBody);
+                HttpMethod.Post, _baseUrl + QueryPath, requestBody);
         }
 
         /// <summary>이 인스턴스가 요청하는 서버 기본 주소(끝 슬래시 제거). API Demo 로그의 경로 표시에 쓴다.</summary>
@@ -237,8 +261,7 @@ namespace Popup.Services
         {
             ArgumentNullException.ThrowIfNull(item);
             return SendWithAuthAsync<WpfResultResponseDto>(
-                // [변경 지점] 결과 저장 API 경로. BaseUrl 뒤에 붙는다. 서버 WpfPopupController와 인터페이스 명세를 함께 맞춘다.
-                HttpMethod.Post, $"{_baseUrl}/p/api/wpf/popups/results", item);
+                HttpMethod.Post, _baseUrl + ResultPath, item);
         }
 
         /// <summary>

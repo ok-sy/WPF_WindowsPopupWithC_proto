@@ -1,3 +1,4 @@
+# 기본 경로 기준. 서버를 다른 경로(--reference.*-path, scripts/run-wpf-api-reference.ps1)로 띄웠다면 아래 요청 줄의 경로를 그 값으로 바꾼다.
 @base = http://127.0.0.1:18080/p/api/wpf
 @token = reference-local-only
 

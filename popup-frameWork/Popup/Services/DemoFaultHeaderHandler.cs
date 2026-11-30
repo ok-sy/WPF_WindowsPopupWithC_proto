@@ -64,12 +64,12 @@ namespace Popup.Services
             request.Headers.Remove(OmitCodeHeader);
             DemoFaultSelection fault = _current();
             string path = request.RequestUri?.AbsolutePath.TrimEnd('/') ?? string.Empty;
-            if (path.EndsWith("/popups/results", StringComparison.OrdinalIgnoreCase))
+            if (path.EndsWith(PopupApiService.ResultPath, StringComparison.OrdinalIgnoreCase))
             {
                 if (fault.Result != null) request.Headers.TryAddWithoutValidation(ResultHeader, fault.Result);
                 if (fault.OmitCode) request.Headers.TryAddWithoutValidation(OmitCodeHeader, "true");
             }
-            else if (path.EndsWith("/popups", StringComparison.OrdinalIgnoreCase) && fault.Query != null)
+            else if (path.EndsWith(PopupApiService.QueryPath, StringComparison.OrdinalIgnoreCase) && fault.Query != null)
             {
                 request.Headers.TryAddWithoutValidation(QueryHeader, fault.Query);
             }
