@@ -6,6 +6,7 @@
 - 변경: 기존 `docs/design/61_관리자_미리보기_컴포넌트화_TODO.md`에 61-24 추가. `popupDefaults.ts`의 `POPUP_DEFAULTS.font.family` 기본값(`YouandiModern` CSS 별칭), `PopupPreview.tsx` 공통 렌더러 적용, MUI Typography 상속·Run 명시 서식 우선순위·인라인/모달 회귀 검증 명시. WPF 기본 글꼴과 정합성은 선택지 A(웹만)/B(양쪽 변경)로 구분하고 B는 승인 대기.
 - 주요 파일: `docs/design/61_관리자_미리보기_컴포넌트화_TODO.md`, `version-history/CHANGELOG.md`.
 - 검증: Git main 실제 렌더러·기본값 코드 정적 확인 및 TODO/변경이력 구성 검토만 수행. 웹 코드 수정·타입 검사·빌드·실행·폐쇄망 화면 검증 없음.
+- 후속 보완(2026-11-30): 폐쇄망 `createTheme().typography.fontFamily`를 일시 주석 처리하면 미리보기 기본 글꼴 적용이 정상화되는 비교 결과를 **TODO61-24 확인된 원인**으로 기록. Git `PopupPreview.tsx` 내부 MUI `Typography`, `SurveyPreview.tsx` 선택지, VIDEO 설명의 테마 직접 참조와 `PopupRichBlocks.tsx` 명시 Run 우선순위를 대조해, 전역 테마는 복구·유지하고 미리보기 범위만 국소 보정하도록 구현 및 검증 조건 구체화. 폐쇄망 원인 확인 외 수정·빌드·재검증 미실행.
 - 상태: TODO 문서 반영(main). 구현 미착수.
 
 

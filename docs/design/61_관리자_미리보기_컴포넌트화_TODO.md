@@ -486,6 +486,14 @@
 
 **승인된 작업 방향(이번 TODO 범위):** 기본 표시 글꼴을 `popupDefaults.ts` 한 곳의 `POPUP_DEFAULTS.font.family`로 정의하고, 공통 렌더러 `PopupPreview.tsx`가 읽는다. `InlinePopupPreview.tsx`는 크기·배치·버튼만 처리하고 등록 화면(`IS063M02` 등)에서 중복 지정하지 않는다. **현재는 설계/TODO만 반영하며 코드 구현 완료로 표시하지 않는다.**
 
+### 폐쇄망 확인 — 전역 MUI 테마 글꼴과 미리보기 상속 충돌 (2026-11-30)
+
+- **실환경에서 확인된 증상:** 우측 미리보기에 기본 `fontFamily`를 지정해도 일부 글자에 적용되지 않음. 폐쇄망 `main/src/theme/index.ts`의 `createTheme({ typography: { fontFamily: 'YouandiModern', ... } })` 설정을 **일시 주석 처리해 비교한 결과** 해당 글꼴 적용 문제가 해소됨(사용자 실화면 확인). 원인 분류는 **MUI 테마의 Typography 자체 글꼴 선언이 `PopupPreview`의 부모 기본 글꼴 상속보다 우선하는 충돌**. 실험용 주석 처리 상태를 운영 반영안으로 간주하지 않는다.
+- **Git 코드 대조:** `PopupPreview.tsx`의 `<Paper>`는 공통 창 콘텐츠 영역이고, 하위에 MUI `Typography`가 반복된다. `SurveyPreview.tsx` 선택지와 `PopupPreview.tsx` VIDEO 설명에는 `fontFamily: (theme) => theme.typography.fontFamily` 명시가 있다. `PopupRichBlocks.tsx`는 문단에 `Typography`, 각 Run에 `richFontCss(run.font)`를 사용한다. 별도 폰트를 지정한 Run은 보존해야 한다.
+- **구현 지침:** 전역 `createTheme`·`theme/typography.ts`·`overrides`·`globalStyle.ts`는 수정하지 않는다. `POPUP_DEFAULTS.font.family`를 `PopupPreview`의 콘텐츠 범위에만 적용하고, 실제 충돌하는 하위 `Typography`는 **미리보기 내부에서만** 기본 글꼴 상속(`fontFamily: 'inherit'`) 또는 공통 기본값을 명시해 해소한다. `SurveyPreview` 선택지·VIDEO 설명 등 테마를 직접 참조하는 곳은 필요한 위치만 수정한다. 선택자 우선순위는 DevTools의 적용 규칙과 Computed 값으로 먼저 확인하고, `&&` 등 우선순위 보정은 해당 요소에 한정한다.
+- **금지/예외:** `PopupPreview` 최상위에서 `& .MuiTypography-root` 등 모든 후손을 강제로 덮어쓰면 `PopupRichBlocks`의 **Run 별도 글꼴·굵기·크기**까지 깨질 수 있으므로 사용하지 않는다. 관리자 등록 폼·다른 업무 화면·CKEditor 편집 글꼴·미리보기 바깥 제목/도구 UI는 영향 대상이 아니다.
+- **검증/완료 기준:** 전역 MUI `typography.fontFamily`를 **원상 복구한 상태**에서 TEXT/IMAGE/VIDEO/SURVEY/QUIZ의 기본 텍스트가 `YouandiModern`으로 렌더링되어야 한다. 인라인과 실제 크기 모달에서 DevTools **Computed + Rendered Fonts** 모두 확인하고, Run에 개별 글꼴이 있는 경우 기본 글꼴로 덮이지 않음을 확인한다. 테마 적용·주석 해제/재적용 전후 회귀, 폰트 미설치 fallback, 글자 크기·줄바꿈 비교를 포함한다. 폐쇄망 원인 확인은 증적이며 **수정 후 재검증은 미실행**이다.
+
 ### 구현 시 확인할 사항
 
 - [ ] **기본값 출처:** `zero-rule-web/main/src/features/PopupcommonComponent/popupDefaults.ts`의 `POPUP_DEFAULTS`에 `font: { family: '"YouandiModern", sans-serif' }` 추가. 웹 미리보기 기본 표시 전용 값이며 공통코드 0101, 편집값 `AdminPopupDetail`, 저장 API·DB 필드를 추가하지 않는다. 기존 `POPUP_BASE_DEFAULTS` 및 `applyPopupDefaultCodes()`의 객체 복제·갱신 경로와 충돌하지 않는지 확인한다.
