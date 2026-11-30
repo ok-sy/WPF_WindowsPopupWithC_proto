@@ -843,7 +843,7 @@ flowchart LR
 
 API Demo 인증은 **입력 모드**(로그인 요청 JSON 직접 입력)와 **SSO 프로세스 모드**(`Auth.SsoUrl` GET → 사용자 정보 → 로그인 API → 토큰) 두 가지입니다. SSO 주소는 설정값 고정이며 화면에서 바꾸지 않습니다. 401에는 확인한 사용자 정보로 로그인 API만 다시 호출하고, `로그인` 버튼은 SSO부터 다시 호출합니다. 초기 선택은 `Auth.Mode=SsoPrototype`이면 SSO 프로세스 모드, 그 밖에는 입력 모드입니다. 토큰 직접 입력 방식은 없습니다(설계 51-12).
 
-API Demo 로그(2026-11-30, TODO51): 요청·응답 **본문은 받은 문자열 그대로**(재정렬·들여쓰기·wrapper 없음) 보이고, 메서드·URL·헤더·HTTP 상태·시간·오류·본문 종류는 별도 메타데이터 칸에 둡니다. 인증 헤더·`x-custom-authorization`·본문 `accessToken`·`refreshToken` 값만 기본 마스킹합니다(마스킹하면 '원문과 다름' 표시). 결과 전송 단계는 HTTP 200이 아니라 업무 `status`(ACCEPTED·DUPLICATE, 같은 resultId)일 때만 성공으로 표시합니다. 조회 응답을 처리하지 못하면 일반 실행과 같은 판정으로 [장애 결과](#error-result)를 만들어 전송합니다.
+API Demo 로그(2026-11-30, TODO51): 'HTTP 원문' 보기는 요청줄·헤더·빈 줄·**본문을 받은 문자열 그대로**(재정렬·wrapper 없음), 'JSON' 보기는 본문을 들여쓰기해 보여 주고, HTTP 상태·시간·본문 종류·업무 결과는 위 요약 칸에 둡니다. '장애 주입' 칸은 참고 서버(wpf-api-reference) 전용 시나리오 헤더(`X-Reference-*`)를 조회·결과 요청에 붙여 서버가 실제 오류 응답을 돌려주게 합니다(실제 개발계·검증계는 무시, 계약 필드 아님). 인증 헤더·`x-custom-authorization`·본문 `accessToken`·`refreshToken` 값만 기본 마스킹합니다(마스킹하면 '원문과 다름' 표시). 결과 전송 단계는 HTTP 200이 아니라 업무 `status`(ACCEPTED·DUPLICATE, 같은 resultId)일 때만 성공으로 표시합니다. 조회 응답을 처리하지 못하면 일반 실행과 같은 판정으로 [장애 결과](#error-result)를 만들어 전송합니다.
 
 API Demo는 자동 폴링과 `nextStatus`에 따른 연속 조회를 하지 않습니다. 일반 실행의 자동 흐름과 구분합니다. JSON Validator와 3117 옵션 샘플의 표시 기능은 진단 도구이며 실제 결과 API·결과 큐를 호출하지 않습니다.
 

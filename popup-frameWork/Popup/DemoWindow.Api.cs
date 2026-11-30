@@ -54,6 +54,9 @@ namespace Popup
         private int? _lastPollingIntervalSeconds;
         /* 마지막 HTTP 기록. 응답 해석 실패를 빈 응답·잘못된 JSON·구조 불일치로 나눌 때 쓴다(관찰 스레드에서 기록). */
         private HttpExchangeRecord? _lastExchange;
+        /* POL-14-02 : Demo 모드 (TODO51 장애 주입) — 화면에서 고른 값. 요청 스레드(DemoFaultHeaderHandler)가 요청마다 읽는다. */
+        private DemoFaultSelection _fault = DemoFaultSelection.None;
+        internal DemoFaultSelection ApiFault => Volatile.Read(ref _fault);
         /* POL-14-02 : Demo 모드 — 단계별 상태(○ 대기 · ✓ 성공 · ✕ 실패 · - 해당 없음)와 마지막 HTTP 상태 */
         /* "SSO" 단계는 SSO 프로세스 모드에서만 표시한다(설계 51-12). */
         private static readonly string[] ApiSteps = { "연결", "SSO", "로그인", "인증 준비", "팝업 조회", "표시", "결과 전송" };
@@ -70,7 +73,9 @@ namespace Popup
         private void InitializeApiDemo(PopupClientSettings settings)
         {
             _apiSettings = settings;
-            _apiHttpClient = new HttpClient(NewRecorder(new HttpClientHandler())) { Timeout = TimeSpan.FromSeconds(10) };
+            // 장애 주입 헤더 → HTTP 기록 → 실제 전송 순서. 붙인 헤더가 요청 로그에 그대로 남는다(TODO51 장애 주입).
+            _apiHttpClient = new HttpClient(new DemoFaultHeaderHandler(NewRecorder(new HttpClientHandler()), () => Volatile.Read(ref _fault)))
+            { Timeout = TimeSpan.FromSeconds(10) };
 
             Title = "Popup Demo Mode — API";
             HeaderSubtitleText.Text = "개발계/검증계 API를 수동으로 호출해 실제 응답 팝업과 결과 전송을 확인합니다. 자동 조회는 하지 않습니다.";
@@ -166,6 +171,26 @@ namespace Popup
         }
 
         private void ApiRevealSecretsCheck_Changed(object sender, RoutedEventArgs e) => ResultLogList_SelectionChanged(sender, null!);
+
+        /*
+         * POL-14-02 : Demo 모드 (TODO51 장애 주입, 2026-11-30)
+         * ■ 장애 주입 선택 변경 — 다음 요청부터 참고 서버 시나리오 헤더로 보낸다(이미 보낸 요청은 바꾸지 않음).
+         * 머리글에 현재 값을 보여 접혀 있어도 주입 중인지 알 수 있게 하고, 로그에 바뀐 값을 남긴다.
+         */
+        private void ApiFault_Changed(object sender, RoutedEventArgs e)
+        {
+            if (ApiFaultQueryCombo == null || ApiFaultResultCombo == null || ApiFaultOmitCodeCheck == null || ApiFaultExpander == null) return;   // XAML 로드 중
+            static string? Tag(ComboBox combo) => (combo.SelectedItem as ComboBoxItem)?.Tag as string is { Length: > 0 } tag ? tag : null;
+            DemoFaultSelection fault = new(Tag(ApiFaultQueryCombo), Tag(ApiFaultResultCombo), ApiFaultOmitCodeCheck.IsChecked == true);
+            Volatile.Write(ref _fault, fault);
+            ApiFaultExpander.Header = new TextBlock
+            {
+                Text = "장애 주입: " + fault.Describe(),
+                Foreground = fault.IsActive ? System.Windows.Media.Brushes.Firebrick : System.Windows.SystemColors.ControlTextBrush,
+                FontWeight = fault.IsActive ? FontWeights.SemiBold : FontWeights.Normal
+            };
+            if (IsApiDemo) AppendLog($"[장애 주입] {fault.Describe()} — 다음 요청부터 참고 서버 시나리오 헤더(X-Reference-*)로 보냅니다.");
+        }
 
         private async void ApiApplyButton_Click(object sender, RoutedEventArgs e)
             => await RunApiAsync(() => Task.FromResult(EnsureApiConnection(forceLog: true)));
@@ -556,7 +581,14 @@ namespace Popup
             string category = IsSsoRequest(record.Url) ? "[SSO]" : HttpCategory(record.Url);
             // POL-09-03 : 저장 응답 (TODO51) — 결과 저장은 HTTP 상태 옆에 업무 status를 따로 적는다(HTTP 200 ≠ 저장 성공).
             string business = record.IsResultRequest && record.StatusCode is >= 200 and < 300 ? " · 업무 " + record.ReadResultOutcome().Text : string.Empty;
-            AppendLog($"[{record.StartedAt:HH:mm:ss}] {category} {record.Summary(_apiService?.BaseUrl ?? string.Empty)}{business}");
+            // TODO51 장애 주입 — 이 요청에 시나리오 헤더를 붙였으면 로그 줄에 표시한다.
+            string injected = string.Join(",", record.RequestHeaders
+                .Where(h => h.Key.Equals(DemoFaultHeaderHandler.QueryHeader, StringComparison.OrdinalIgnoreCase)
+                            || h.Key.Equals(DemoFaultHeaderHandler.ResultHeader, StringComparison.OrdinalIgnoreCase)
+                            || h.Key.Equals(DemoFaultHeaderHandler.OmitCodeHeader, StringComparison.OrdinalIgnoreCase))
+                .Select(h => h.Key.Equals(DemoFaultHeaderHandler.OmitCodeHeader, StringComparison.OrdinalIgnoreCase) ? "code 생략" : h.Value));
+            if (injected.Length > 0) injected = " · [주입 " + injected + "]";
+            AppendLog($"[{record.StartedAt:HH:mm:ss}] {category} {record.Summary(_apiService?.BaseUrl ?? string.Empty)}{business}{injected}");
             ResultLogList.SelectedIndex = index;
             DetailTabs.SelectedIndex = 1;
         }

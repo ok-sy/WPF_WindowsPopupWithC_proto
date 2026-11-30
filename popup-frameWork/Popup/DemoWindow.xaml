@@ -182,12 +182,52 @@
                                        AutomationProperties.LiveSetting="Assertive"/>
                             </StackPanel>
                             </Expander>
+                            <!-- POL-14-02 : Demo 모드 (TODO51 장애 주입, 2026-11-30) — 참고 서버(wpf-api-reference)의 호출별 시나리오 헤더(X-Reference-*)를 보낸다.
+                                 응답은 서버가 실제로 돌려준 것이며 요청 헤더에도 그대로 보인다. 실제 개발계·검증계 서버는 이 헤더를 무시한다. -->
+                            <Expander x:Name="ApiFaultExpander" Header="장애 주입: 꺼짐" IsExpanded="False" Margin="0,0,0,10">
+                            <StackPanel Margin="0,8,0,0">
+                                <TextBlock Text="조회 응답" Margin="0,0,0,4"/>
+                                <ComboBox x:Name="ApiFaultQueryCombo" SelectedIndex="0" Margin="0,0,0,8" AutomationProperties.Name="조회 응답 장애 주입"
+                                          SelectionChanged="ApiFault_Changed">
+                                    <ComboBoxItem Tag="" Content="없음 — 서버 기본 응답"/>
+                                    <ComboBoxItem Tag="empty" Content="popup=null (대상 없음, 정상)"/>
+                                    <ComboBoxItem Tag="empty-body" Content="HTTP 200 빈 본문"/>
+                                    <ComboBoxItem Tag="bad-json" Content="HTTP 200 깨진 JSON"/>
+                                    <ComboBoxItem Tag="wrong-type" Content="HTTP 200 필드 타입 오류(width)"/>
+                                    <ComboBoxItem Tag="invalid-popup" Content="HTTP 200 지원하지 않는 popupType"/>
+                                    <ComboBoxItem Tag="http401" Content="HTTP 401"/>
+                                    <ComboBoxItem Tag="http500" Content="HTTP 500"/>
+                                </ComboBox>
+                                <TextBlock Text="결과 저장 응답" Margin="0,0,0,4"/>
+                                <ComboBox x:Name="ApiFaultResultCombo" SelectedIndex="0" Margin="0,0,0,8" AutomationProperties.Name="결과 저장 응답 장애 주입"
+                                          SelectionChanged="ApiFault_Changed">
+                                    <ComboBoxItem Tag="" Content="없음 — 서버 기본 응답"/>
+                                    <ComboBoxItem Tag="retryable" Content="RETRYABLE_ERROR (R5030)"/>
+                                    <ComboBoxItem Tag="internal" Content="INTERNAL_ERROR (R5000)"/>
+                                    <ComboBoxItem Tag="next-unknown" Content="ACCEPTED + R2001 (nextStatus 생략)"/>
+                                    <ComboBoxItem Tag="reject-R4000" Content="REJECTED (R4000)"/>
+                                    <ComboBoxItem Tag="reject-R4001" Content="REJECTED (R4001)"/>
+                                    <ComboBoxItem Tag="reject-R4002" Content="REJECTED (R4002)"/>
+                                    <ComboBoxItem Tag="reject-R4003" Content="REJECTED (R4003)"/>
+                                    <ComboBoxItem Tag="reject-R4004" Content="REJECTED (R4004)"/>
+                                    <ComboBoxItem Tag="reject-R4005" Content="REJECTED (R4005)"/>
+                                    <ComboBoxItem Tag="reject-R4006" Content="REJECTED (R4006)"/>
+                                    <ComboBoxItem Tag="http400" Content="HTTP 400"/>
+                                    <ComboBoxItem Tag="http401" Content="HTTP 401"/>
+                                    <ComboBoxItem Tag="http500" Content="HTTP 500"/>
+                                </ComboBox>
+                                <CheckBox x:Name="ApiFaultOmitCodeCheck" Content="결과 응답 code·message 생략" Margin="0,0,0,8"
+                                          Checked="ApiFault_Changed" Unchecked="ApiFault_Changed"/>
+                                <TextBlock Style="{StaticResource Hint}"
+                                           Text="참고 서버(wpf-api-reference) 전용입니다. 고른 값을 요청 헤더 X-Reference-Query·X-Reference-Result·X-Reference-Omit-Code로 보내며, 요청 로그에 그대로 보입니다. 실제 개발계·검증계 서버는 이 헤더를 무시합니다. 미전송 결과를 재전송할 때도 지금 고른 값이 적용됩니다."/>
+                            </StackPanel>
+                            </Expander>
                             <CheckBox x:Name="ApiRevealSecretsCheck" Content="토큰 평문 표시 (화면만)" Margin="0,4,0,12"
                                       Checked="ApiRevealSecretsCheck_Changed" Unchecked="ApiRevealSecretsCheck_Changed"/>
                             <TextBlock Style="{StaticResource Hint}"
                                        Text="수동 모드입니다. 자동 폴링을 하지 않으며 결과 응답의 nextStatus가 AVAILABLE이어도 다음 조회는 '팝업 조회' 버튼으로 실행합니다. 실제 전달 건·결과가 서버에 생성됩니다."/>
                             <TextBlock Style="{StaticResource Hint}"
-                                       Text="미전송 결과는 Base URL·인증 대상·사용자별 파일에 보관해 다른 연결로 보내지 않습니다. 토큰은 메모리에만 두고 파일에 남기지 않습니다."/>
+                                       Text="미전송 결과는 연결(Base URL·인증 대상)별 메모리 큐에만 두고 다른 연결로 보내지 않습니다. 토큰은 메모리에만 두고 파일에 남기지 않습니다."/>
                         </StackPanel>
                         </StackPanel>
                     </ScrollViewer>
@@ -237,23 +277,31 @@
                              SelectionChanged="ResultLogList_SelectionChanged" HorizontalContentAlignment="Stretch"
                              ScrollViewer.HorizontalScrollBarVisibility="Auto"/>
                     <GridSplitter Grid.Row="3" AutomationProperties.Name="로그·상세 영역 높이 조절" Height="4" HorizontalAlignment="Stretch" Background="#E0E3E8" ResizeDirection="Rows" ResizeBehavior="PreviousAndNext"/>
-                    <TabControl x:Name="DetailTabs" Grid.Row="4" BorderThickness="0">
+                    <DockPanel Grid.Row="4">
+                    <!-- POL-14-02 : Demo 모드 (TODO51 보기 전환, 2026-11-30) — HTTP 원문(요청줄·헤더·빈 줄·본문 원문) / JSON(본문 들여쓰기 표시). -->
+                    <StackPanel x:Name="HttpViewBar" DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,8,0,0" Visibility="Collapsed">
+                        <TextBlock Text="보기" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="#374151"/>
+                        <RadioButton x:Name="HttpViewRadio" Content="HTTP 원문" GroupName="HttpView" IsChecked="True" Margin="0,0,12,0" Checked="HttpView_Changed"/>
+                        <RadioButton x:Name="JsonViewRadio" Content="JSON" GroupName="HttpView" Checked="HttpView_Changed"/>
+                    </StackPanel>
+                    <TabControl x:Name="DetailTabs" BorderThickness="0">
                         <TabItem Header="Request · 요청">
                             <DockPanel Margin="0,8,0,0">
-                                <Button x:Name="CopyRequestButton" DockPanel.Dock="Top" Content="요청 본문 복사" HorizontalAlignment="Right" IsEnabled="False" Tag="REQUEST" Click="CopyJsonButton_Click"/>
-                                <!-- POL-14-02 : Demo 모드 (TODO51 원문 표시) — 메서드·URL·상태·헤더·시간 등은 위 칸, 본문은 아래 칸에 받은 문자열 그대로 둔다. -->
+                                <Button x:Name="CopyRequestButton" DockPanel.Dock="Top" Content="요청 복사" HorizontalAlignment="Right" IsEnabled="False" Tag="REQUEST" Click="CopyJsonButton_Click"/>
+                                <!-- POL-14-02 : Demo 모드 (TODO51 원문 표시) — 위 칸은 상태·시간·본문 종류·업무 결과 요약, 아래 칸은 선택한 보기(HTTP 원문/JSON). -->
                                 <TextBox x:Name="RequestMetaText" DockPanel.Dock="Top" AutomationProperties.Name="요청 메타데이터" Style="{StaticResource HttpMetaText}"/>
-                                <TextBox x:Name="RequestJsonText" AutomationProperties.Name="요청 본문 원문" Style="{StaticResource JsonText}"/>
+                                <TextBox x:Name="RequestJsonText" AutomationProperties.Name="요청 내용" Style="{StaticResource JsonText}"/>
                             </DockPanel>
                         </TabItem>
                         <TabItem Header="Response · 응답">
                             <DockPanel Margin="0,8,0,0">
-                                <Button x:Name="CopyResponseButton" DockPanel.Dock="Top" Content="응답 본문 복사" HorizontalAlignment="Right" IsEnabled="False" Tag="RESPONSE" Click="CopyJsonButton_Click"/>
+                                <Button x:Name="CopyResponseButton" DockPanel.Dock="Top" Content="응답 복사" HorizontalAlignment="Right" IsEnabled="False" Tag="RESPONSE" Click="CopyJsonButton_Click"/>
                                 <TextBox x:Name="ResponseMetaText" DockPanel.Dock="Top" AutomationProperties.Name="응답 메타데이터" Style="{StaticResource HttpMetaText}"/>
-                                <TextBox x:Name="ResponseJsonText" AutomationProperties.Name="응답 본문 원문" Style="{StaticResource JsonText}"/>
+                                <TextBox x:Name="ResponseJsonText" AutomationProperties.Name="응답 내용" Style="{StaticResource JsonText}"/>
                             </DockPanel>
                         </TabItem>
                     </TabControl>
+                    </DockPanel>
                     <TextBlock Grid.Row="5" x:Name="CopyStatusText" Text="로그를 선택하면 요청·응답 원문을 확인하고 복사할 수 있습니다." Foreground="#68707C" TextWrapping="Wrap" Margin="0,8,0,0"/>
                 </Grid>
             </Border>

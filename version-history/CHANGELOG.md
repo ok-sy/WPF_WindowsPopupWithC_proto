@@ -1,5 +1,18 @@
 # 변경 이력
 
+## 2026-11-30-11 — dev: 51_Demo장애주입·HTTP_JSON보기·참고서버연동검증_추가
+
+- 이유: API Demo에서 관련 장애를 직접 주입해 실제로 오가는 요청·응답을 확인하고, 같은 교환을 HTTP 메시지 형태와 JSON 형태로 모두 볼 수 있어야 함. 참고 서버(wpf-api-reference)의 빌드·실행·Agent 연동 검증도 미실행 상태였음.
+- 변경:
+  - `Services/DemoFaultHeaderHandler.cs`(신규): 선택한 장애 시나리오를 참고 서버 호출별 헤더(`X-Reference-Query`·`X-Reference-Result`·`X-Reference-Omit-Code`)로 조회·결과 저장 요청에만 부착. HTTP 기록 바깥에 두어 붙인 헤더가 로그에 그대로 남음. 클라이언트에서 응답을 지어내지 않음.
+  - `DemoWindow.xaml`·`DemoWindow.Api.cs`: '장애 주입' 칸(조회 8종·결과 15종·code 생략, 머리글에 현재 값), 로그 줄 `[주입 …]` 표시. 오래된 안내 문구(미전송 결과 파일 보관 → 연결별 메모리 큐) 정정.
+  - `DemoWindow.xaml(.cs)`·`HttpExchangeRecorder.cs`: 상세 영역 'HTTP 원문 / JSON' 보기 전환. `ToRawView` → `ToDetailView(revealSecrets, HttpViewFormat)`(HTTP 요청줄·Host·헤더·빈 줄·본문 원문 / 상태줄·응답 헤더·본문 원문, JSON 들여쓰기·토큰 가림), 요약 칸(시각·상태·시간·본문 종류·업무 결과·마스킹), 요청·응답 HTTP 버전 기록.
+  - 테스트 `scripts/ApiDemoTests`: 보기 전환·장애 주입 헤더 검사, 모의 서버 헤더 기록, 선택 실행 참고 서버 연동 시나리오(`WPF_REFERENCE_BASE_URL`).
+  - 문서: TODO51 후속 기록, TODO45 참고 서버 검증 체크, `wpf-api-reference/README.md`, `WPF_AGENT_SPEC.md`·`WPF_POPUP_ALL_SPEC.md`, ACTIVE_TASKS.
+- 주요 파일: `popup-frameWork/Popup/Services/DemoFaultHeaderHandler.cs`, `Services/HttpExchangeRecorder.cs`, `DemoWindow.Api.cs`, `DemoWindow.xaml`, `DemoWindow.xaml.cs`, `scripts/ApiDemoTests/Program.cs`, `wpf-api-reference/README.md`.
+- 검증: 참고 서버 — JDK 17.0.12·Maven 3.9.16(IntelliJ 포함본, 캐시 `D:\Apps\maven-repo`)으로 `mvn test` 7건 통과, jar 기동 후 curl 시나리오 확인. WPF — 빌드 경고·오류 0, ApiDemoTests 194(모의 서버) + 새로 시작한 참고 서버 실제 연동 10건 = 204 통과(서버 로그로 같은 resultId 재전송 확인), BehaviorTests 1689, RecoveryTests 255. Demo 화면 실조작·개발계/검증계 실서버·폐쇄망 인계는 미실행. 계약·서버 업무 코드·DB 변경 없음(참고 서버 코드 미변경).
+- 상태: 원격 반영(main 푸시).
+
 ## 2026-11-30-10 — dev: 51_API_Demo장애결과전송·HTTP원문로그_수정
 
 - 이유: API Demo가 조회 응답 처리 실패 시 장애 결과를 보내지 않아 일반 Agent와 결과 계약 검증 경로가 달랐고, HTTP 로그가 본문을 가공한 JSON wrapper(외부 status=HTTP 상태)로 보여 응답 본문의 업무 `status`와 혼동되며, 결과 전송 단계가 HTTP 2xx만으로 성공 표시되던 문제 보완(TODO51 후속, 결정 4건 추천안 A).

@@ -12,7 +12,7 @@ mvn test
 mvn spring-boot:run
 ```
 
-또는 mvn package 후 java -jar target/wpf-api-reference-0.1.0.jar. 기본 주소 http://127.0.0.1:18080 (루프백 전용). 이번 등록 시 Maven 미설치 및 의존성 다운로드 불가로 빌드/실행 미검증.
+또는 mvn package 후 java -jar target/wpf-api-reference-0.1.0.jar. 기본 주소 http://127.0.0.1:18080 (루프백 전용). 2026-11-30 로컬 검증: JDK 17.0.12·Maven 3.9.16으로 `mvn test`(7건)·`mvn package`·jar 기동, curl 시나리오, WPF API Demo 연동(ApiDemoTests `WPF_REFERENCE_BASE_URL=http://127.0.0.1:18080`) 통과. 연동 검사는 메모리 상태를 쓰므로 서버를 새로 시작한 직후 1회 실행.
 
 ## 두 업무 API
 
@@ -59,7 +59,9 @@ JSON 해석 실패는 HTTP 400, 형식/업무 검증 실패는 HTTP 200 REJECTED
 
 ## Agent API Demo
 
-Popup.exe -Demo -Api, Base URL http://127.0.0.1:18080 (/p 제외), 입력 모드 로그인, LoginPath /p/api/wpf/auth/login, 로그인 JSON {"lgonId":"REF","classCode":"","linkYn":"N"}, 조회 JSON {}. 로그인은 고정 테스트 토큰 발급 stub만 제공(실인증 없음). 기존 API Demo 장애 결과 전송 및 원문 로그 개선은 TODO51 별도 구현 대기; 이 샘플이 대신하지 않는다.
+Popup.exe -Demo -Api, Base URL http://127.0.0.1:18080 (/p 제외), 입력 모드 로그인, LoginPath /p/api/wpf/auth/login, 로그인 JSON {"lgonId":"REF","classCode":"","linkYn":"N"}, 조회 JSON {}. 로그인은 고정 테스트 토큰 발급 stub만 제공(실인증 없음).
+
+API Demo의 '장애 주입' 칸(2026-11-30, TODO51)에서 조회·결과 시나리오와 code 생략을 고르면 Demo가 위 `X-Reference-*` 헤더를 해당 요청에 붙인다. 서버 재시작 없이 호출별로 장애를 바꿀 수 있고, 요청·응답은 Demo 로그에서 'HTTP 원문'(요청줄·헤더·본문 원문)과 'JSON'(본문 들여쓰기)으로 볼 수 있다. 조회 응답을 처리하지 못하면 Demo도 일반 실행과 같이 장애 결과(resultCode=400)를 보낸다.
 
 ## 읽는 순서
 

@@ -4,7 +4,9 @@ using System.Diagnostics;
 using System.Linq;
 using System.Net.Http;
 using System.Text;
+using System.Text.Encodings.Web;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
@@ -15,8 +17,8 @@ namespace Popup.Services
     /// POL-14-02 : Demo 모드
     /// ■ HTTP 교환 기록 1건
     /// - in : 요청 시각·메서드·URL·헤더·본문, 응답 상태·헤더·본문, 소요 시간, 통신 오류
-    /// - out: Summary(baseUrl) 한 줄 요약 · ToRawView(revealSecrets) 본문 원문 + 메타데이터 · ReadResultOutcome() 결과 저장 업무 판정
-    /// - 실제로 주고받은 HTTP 요청·응답 1건. 값은 원문 그대로 두고, 화면 표시 때 <see cref="ToRawView"/>가 마스킹한다.
+    /// - out: Summary(baseUrl) 한 줄 요약 · ToDetailView(revealSecrets, format) HTTP 원문/JSON 보기 + 요약 · ReadResultOutcome() 결과 저장 업무 판정
+    /// - 실제로 주고받은 HTTP 요청·응답 1건. 값은 원문 그대로 두고, 화면 표시 때 <see cref="ToDetailView"/>가 마스킹한다.
     /// StatusCode가 null이면 응답을 받지 못한 경우(연결 실패·시간 초과·취소)이며 Error에 원인이 있다.
     /// 원문은 HttpClient가 읽은 문자열 기준이다(압축 해제·문자 디코딩 뒤, 패킷 바이트 보장 아님).
     /// </summary>
@@ -31,8 +33,18 @@ namespace Popup.Services
         string? ResponseBody,
         long ElapsedMs,
         string? Error,
-        IReadOnlyList<KeyValuePair<string, string>>? ResponseHeaders = null)
+        IReadOnlyList<KeyValuePair<string, string>>? ResponseHeaders = null,
+        string? RequestVersion = null,
+        string? ResponseVersion = null)
     {
+        private static readonly JsonSerializerOptions PrettyJsonOptions = new()
+        {
+            WriteIndented = true,
+            NewLine = "\n",   // HTTP 보기와 같은 줄바꿈(OS 기본 CRLF 대신)
+            Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
+        };
+        private static readonly string[] SecretProperties = { "accessToken", "refreshToken" };
+
         /* 마스킹 대상. 헤더는 이름(로그인 토큰 응답 헤더 x-custom-authorization 포함), 본문은 JSON 문자열 속성 이름(대소문자 무시)으로 찾는다. */
         private static readonly HashSet<string> SecretHeaders = new(StringComparer.OrdinalIgnoreCase) { "Authorization", "x-custom-authorization" };
         private static readonly Regex SecretPropertyPattern = new(
@@ -53,40 +65,124 @@ namespace Popup.Services
         }
 
         /*
-         * POL-14-02 : Demo 모드 (TODO51 원문 표시, 2026-11-30)
-         * ■ 요청·응답 원문 보기
-         * - in : revealSecrets(false = 인증 헤더·토큰 값 가림)
-         * - out: 요청·응답 각각 HttpRawText(Metadata 메서드·URL·상태·헤더·시간·오류·본문 종류·업무 status, Body 본문 원문)
-         * - 본문은 파싱·재직렬화·들여쓰기·wrapper 없이 받은 문자열 그대로다. 공백·줄바꿈·키 순서·null·HTML·깨진 JSON도 그대로 보인다.
-         *   예외는 마스킹뿐이다: accessToken·refreshToken 문자열 값만 같은 자리에서 바꾸고 메타데이터에 "원문과 다름"을 적는다.
-         * - 본문 없음(Content 미전송)·빈 본문(0자)·응답 없음을 메타데이터에서 구분한다.
+         * POL-14-02 : Demo 모드 (TODO51 원문 표시·보기 전환, 2026-11-30)
+         * ■ 요청·응답 보기
+         * - in : revealSecrets(false = 인증 헤더·토큰 값 가림) · format(Http 원문 / Json 본문 정렬)
+         * - out: 요청·응답 각각 HttpRawText(Metadata 요약, Body 선택한 보기 내용)
+         * - Http: 요청줄(메서드·경로·HTTP 버전)·Host·헤더·빈 줄·본문 원문 / 상태줄·응답 헤더·빈 줄·본문 원문. 본문은 받은 문자열 그대로다
+         *   (공백·줄바꿈·키 순서·null·HTML·깨진 JSON 그대로). 헤더는 HttpClient가 넘긴 것 기준이라 전송 계층 헤더(Content-Length·Connection 등)는 빠질 수 있다.
+         * - Json: 본문이 JSON이면 들여쓰기해 보여 준다(표시용 재정렬, 원문은 Http 보기). JSON이 아니면 원문 그대로 두고 요약에 적는다.
+         * - 마스킹: 인증 헤더·x-custom-authorization, 본문 accessToken·refreshToken 문자열 값만. Http 보기는 같은 자리에서 바꾸고, 요약에 "원문과 다름"을 적는다.
+         * - 요약: 시각·HTTP 상태·시간·본문 길이·종류·결과 저장 업무 판정·마스킹 여부. 본문 없음(미전송)·빈 본문(0자)·응답 없음을 구분한다.
          */
-        public (HttpRawText Request, HttpRawText Response) ToRawView(bool revealSecrets)
+        public (HttpRawText Request, HttpRawText Response) ToDetailView(bool revealSecrets, HttpViewFormat format)
         {
-            var (requestBody, requestMasked) = MaskBody(RequestBody, revealSecrets);
-            StringBuilder request = new();
-            request.AppendLine($"{Method} {Url}");
-            request.AppendLine($"시각 {StartedAt:yyyy-MM-dd HH:mm:ss.fff zzz}");
-            AppendHeaders(request, "요청 헤더", RequestHeaders, revealSecrets);
-            request.Append("본문 ").Append(RequestBody == null ? "없음(전송하지 않음)" : DescribeLength(RequestBody));
-            AppendMaskNote(request, requestMasked);
+            var (requestBody, requestMasked) = format == HttpViewFormat.Json ? JsonBody(RequestBody, revealSecrets) : MaskBody(RequestBody, revealSecrets);
+            var (responseBody, responseMasked) = format == HttpViewFormat.Json ? JsonBody(ResponseBody, revealSecrets) : MaskBody(ResponseBody, revealSecrets);
 
-            var (responseBody, responseMasked) = MaskBody(ResponseBody, revealSecrets);
-            StringBuilder response = new();
+            StringBuilder requestMeta = new();
+            requestMeta.AppendLine($"{Method} {Url}");
+            requestMeta.Append($"시각 {StartedAt:yyyy-MM-dd HH:mm:ss.fff zzz} · 본문 ")
+                .Append(RequestBody == null ? "없음(전송하지 않음)" : DescribeLength(RequestBody));
+            AppendViewNote(requestMeta, format, RequestBody);
+            AppendMaskNote(requestMeta, requestMasked);
+
+            StringBuilder responseMeta = new();
             if (StatusCode is int status)
             {
-                response.AppendLine($"HTTP {status} {ReasonPhrase}".TrimEnd() + $" · {ElapsedMs} ms");
-                if (ResponseHeaders != null) AppendHeaders(response, "응답 헤더", ResponseHeaders, revealSecrets);
-                response.Append("본문 ").Append(DescribeLength(ResponseBody ?? string.Empty)).Append(" · 종류 ").Append(BodyKind(ResponseBody, StatusCode));
-                if (IsResultRequest) response.AppendLine().Append("업무 결과 ").Append(ReadResultOutcome().Text);
+                responseMeta.Append($"HTTP {status} {ReasonPhrase}".TrimEnd() + $" · {ElapsedMs} ms · 본문 ")
+                    .Append(DescribeLength(ResponseBody ?? string.Empty)).Append(" · 종류 ").Append(BodyKind(ResponseBody, StatusCode));
+                if (IsResultRequest) responseMeta.AppendLine().Append("업무 결과 ").Append(ReadResultOutcome().Text);
+                AppendViewNote(responseMeta, format, ResponseBody);
             }
             else
             {
-                response.Append($"응답 없음 — {Error} · {ElapsedMs} ms");
+                responseMeta.Append($"응답 없음 — {Error} · {ElapsedMs} ms");
             }
-            AppendMaskNote(response, responseMasked);
-            return (new HttpRawText(request.ToString(), requestBody ?? string.Empty),
-                    new HttpRawText(response.ToString(), responseBody ?? string.Empty));
+            AppendMaskNote(responseMeta, responseMasked);
+
+            if (format == HttpViewFormat.Json)
+            {
+                return (new HttpRawText(requestMeta.ToString(), requestBody ?? string.Empty),
+                        new HttpRawText(responseMeta.ToString(), responseBody ?? string.Empty));
+            }
+
+            Uri.TryCreate(Url, UriKind.Absolute, out Uri? uri);
+            StringBuilder request = new();
+            request.Append($"{Method} {uri?.PathAndQuery ?? Url} HTTP/{RequestVersion ?? "1.1"}\n");
+            if (uri != null && !RequestHeaders.Any(h => h.Key.Equals("Host", StringComparison.OrdinalIgnoreCase))) request.Append($"Host: {uri.Authority}\n");
+            AppendHeaderLines(request, RequestHeaders, revealSecrets);
+            request.Append('\n').Append(requestBody ?? string.Empty);
+
+            StringBuilder response = new();
+            if (StatusCode is int code)
+            {
+                response.Append($"HTTP/{ResponseVersion ?? "1.1"} {code} {ReasonPhrase}".TrimEnd()).Append('\n');
+                if (ResponseHeaders != null) AppendHeaderLines(response, ResponseHeaders, revealSecrets);
+                response.Append('\n').Append(responseBody ?? string.Empty);
+            }
+            else
+            {
+                response.Append($"(응답 없음 — {Error})");
+            }
+            return (new HttpRawText(requestMeta.ToString(), request.ToString()), new HttpRawText(responseMeta.ToString(), response.ToString()));
+        }
+
+        private static void AppendViewNote(StringBuilder target, HttpViewFormat format, string? body)
+        {
+            if (format != HttpViewFormat.Json || string.IsNullOrEmpty(body)) return;
+            target.AppendLine().Append(BodyKind(body, 200) == "JSON"
+                ? "JSON 보기 — 들여쓰기한 표시(공백·줄바꿈은 원문과 다를 수 있음, 원문은 HTTP 원문 보기)"
+                : "JSON 아님 — 원문 그대로 표시");
+        }
+
+        /* JSON이면 토큰 값을 가린 뒤 들여쓰기해 돌려준다. JSON이 아니면 원문(토큰 문자열만 치환)을 그대로 돌려준다. */
+        private static (string? Body, int Masked) JsonBody(string? body, bool revealSecrets)
+        {
+            if (string.IsNullOrWhiteSpace(body)) return (body, 0);
+            JsonNode? node;
+            try
+            {
+                node = JsonNode.Parse(body);
+            }
+            catch (JsonException)
+            {
+                return MaskBody(body, revealSecrets);
+            }
+            int masked = revealSecrets ? 0 : MaskNode(node);
+            return (node?.ToJsonString(PrettyJsonOptions) ?? "null", masked);
+        }
+
+        private static int MaskNode(JsonNode? node)
+        {
+            int masked = 0;
+            switch (node)
+            {
+                case JsonObject obj:
+                    foreach (string name in obj.Select(p => p.Key).ToList())
+                    {
+                        if (SecretProperties.Contains(name, StringComparer.OrdinalIgnoreCase) && obj[name] is JsonValue value && value.TryGetValue(out string? text))
+                        {
+                            obj[name] = $"******** ({text.Length}자, 마스킹)";
+                            masked++;
+                        }
+                        else masked += MaskNode(obj[name]);
+                    }
+                    break;
+                case JsonArray array:
+                    foreach (JsonNode? item in array) masked += MaskNode(item);
+                    break;
+            }
+            return masked;
+        }
+
+        private static void AppendHeaderLines(StringBuilder target, IReadOnlyList<KeyValuePair<string, string>> headers, bool revealSecrets)
+        {
+            foreach (var header in headers)
+            {
+                string value = !revealSecrets && SecretHeaders.Contains(header.Key) ? MaskAuthorization(header.Value) : header.Value;
+                target.Append($"{header.Key}: {value}\n");
+            }
         }
 
         /// <summary>결과 저장 요청(…/popups/results)인지.</summary>
@@ -176,16 +272,6 @@ namespace Popup.Services
             return $"{scheme}******** (토큰 {length}자, 마스킹)";
         }
 
-        private static void AppendHeaders(StringBuilder target, string title, IReadOnlyList<KeyValuePair<string, string>> headers, bool revealSecrets)
-        {
-            target.AppendLine(headers.Count == 0 ? title + " 없음" : title);
-            foreach (var header in headers)
-            {
-                string value = !revealSecrets && SecretHeaders.Contains(header.Key) ? MaskAuthorization(header.Value) : header.Value;
-                target.AppendLine($"  {header.Key}: {value}");
-            }
-        }
-
         private static string DescribeLength(string body) => body.Length == 0 ? "비어 있음(0자)" : $"{body.Length}자";
 
         private static void AppendMaskNote(StringBuilder target, int masked)
@@ -209,6 +295,9 @@ namespace Popup.Services
 
     /// <summary>원문 보기 한쪽(요청 또는 응답): 메타데이터(메서드·URL·상태·헤더 등)와 본문 원문.</summary>
     public sealed record HttpRawText(string Metadata, string Body);
+
+    /// <summary>상세 보기 형식. Http = 요청줄·헤더·빈 줄·본문 원문, Json = 본문 들여쓰기 표시.</summary>
+    public enum HttpViewFormat { Http, Json }
 
     /*
      * POL-14-02 : Demo 모드
@@ -247,7 +336,7 @@ namespace Popup.Services
                     .ToList();
                 Publish(new HttpExchangeRecord(startedAt, request.Method.Method, request.RequestUri?.ToString() ?? string.Empty,
                     headers, requestBody, (int)response.StatusCode, response.ReasonPhrase, responseBody, stopwatch.ElapsedMilliseconds, null,
-                    responseHeaders));
+                    responseHeaders, request.Version.ToString(), response.Version.ToString()));
                 return response;
             }
             catch (Exception exception)
@@ -256,7 +345,7 @@ namespace Popup.Services
                 string error = exception is OperationCanceledException
                     ? "시간 초과 또는 취소" : $"{exception.GetType().Name}: {exception.Message}";
                 Publish(new HttpExchangeRecord(startedAt, request.Method.Method, request.RequestUri?.ToString() ?? string.Empty,
-                    headers, requestBody, null, null, null, stopwatch.ElapsedMilliseconds, error));
+                    headers, requestBody, null, null, null, stopwatch.ElapsedMilliseconds, error, null, request.Version.ToString()));
                 throw;
             }
         }

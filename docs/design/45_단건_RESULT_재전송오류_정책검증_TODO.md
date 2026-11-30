@@ -213,4 +213,5 @@ HTTP 400/401은 상태 코드 필수, 본문 선택. 426 버전 검사 사용 �
 ### 2026-11-30 추가 승인 — 독립 API 참고 프로젝트
 
 - [x] 소스 등록: [wpf-api-reference](../../wpf-api-reference/README.md). 조회/결과 저장 두 업무 API, TEXT JSON 2건, 메모리 결과·영수증·중복·장애 분기. Java 17/Spring Boot 3.4.1 독립 Maven, 원본 DTO/코드/예외 분류 복사. Agent API Demo 연결을 위한 고정 토큰 stub만 제공(실인증 없음). 기존 서버/DB/관리자 변경 없음. 테스트 전용 헤더/기동 설정은 실제 계약에 포함하지 않음.
-- [ ] Maven 빌드·MockMvc 테스트, 실제 curl/Agent API Demo 연계, 폐쇄망 담당자 인계 확인. 현재 환경 Maven 미설치·외부 Maven 저장소 접근 불가로 실행 검증 미실행. 기존 TODO45·51 구현/실환경 검증 완료 처리 금지. Astra 자문 도구 부재로 미실행; 샘플/업무 경계와 장애 재현 검토 필요.
+- [x] Maven 빌드·MockMvc 테스트, 실제 curl/Agent API Demo 연계(2026-11-30, 로컬): JDK 17.0.12 + Maven 3.9.16(IntelliJ 포함본), 저장소 캐시 `D:\Apps\maven-repo`. `mvn test` ReferenceApiTest 7건 통과, `mvn package` 후 jar 기동(127.0.0.1:18080). curl: 조회·ACCEPTED·DUPLICATE·ID 없는 장애 결과 ACCEPTED·bad-json·RETRYABLE(code 생략)·REJECTED R4001·JSON 해석 실패 HTTP 400·인증 없음 401 확인. API Demo(ApiDemoTests `WPF_REFERENCE_BASE_URL`) 실제 DemoWindow 연동 10건 통과(TODO51 후속 기록).
+- [ ] 폐쇄망 담당자 인계 확인. (이전 기록: 등록 당시 환경은 Maven 미설치·외부 Maven 저장소 접근 불가로 실행 검증 미실행.) 기존 TODO45·51 구현/실환경 검증 완료 처리 금지. Astra 자문 도구 부재로 미실행; 샘플/업무 경계와 장애 재현 검토 필요.

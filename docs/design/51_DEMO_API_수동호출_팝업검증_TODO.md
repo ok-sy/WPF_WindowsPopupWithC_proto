@@ -170,6 +170,11 @@ Trello: https://trello.com/c/AV0U32nH (진행 확정).
 - 장애 재현(A): `scripts/ApiDemoTests` 모의 서버 시나리오 추가(조회 HTML·타입 오류·ID 일부 확보·403, 결과 REJECTED/코드 생략·RETRYABLE·INTERNAL·status 숫자·resultId 불일치·DUPLICATE, 공백·키 순서가 다른 원문 응답). 별도 임의 결과 입력 UI는 만들지 않음.
 - 검증: ApiDemoTests 182(신규 32: T06·T07~T12·T13~T17·T21~T23·T25·T27·T28·T29·T30), WPF 빌드 경고·오류 0, BehaviorTests 1689, RecoveryTests 255, RichTextTests 142, PopupWindowTests 715(환경 요인 `CheckCloseButtonAfterDisplayChange` 제외). 미실행: T01~T05·T19·T20·T24·T26(일반 결과 경로는 변경 없음, 기존 테스트 범위), 개발계/검증계 실제 서버(51-9), Demo 화면 실조작.
 
+**2026-11-30 후속 — Demo 장애 주입·HTTP/JSON 보기(요구사항 추가, 장애 재현 결정 ③ 보완):**
+- 장애 주입: API 패널 '장애 주입' 칸(기본 접힘·꺼짐, 머리글에 현재 값). 조회 응답(popup=null·빈 본문·깨진 JSON·필드 타입 오류·지원하지 않는 popupType·HTTP 401·500), 결과 저장 응답(RETRYABLE_ERROR·INTERNAL_ERROR·R2001·REJECTED R4000~R4006·HTTP 400·401·500), code·message 생략을 고른다. `DemoFaultHeaderHandler`가 참고 서버(wpf-api-reference)의 호출별 시나리오 헤더 `X-Reference-Query`·`X-Reference-Result`·`X-Reference-Omit-Code`를 해당 요청(조회/결과 저장)에만 붙인다. 로그인·SSO에는 붙이지 않음. HTTP 기록보다 바깥이라 붙인 헤더가 요청 보기·로그 줄(`[주입 …]`)에 그대로 보인다. 응답은 서버가 실제로 돌려준 것이며 클라이언트에서 지어내지 않는다(결정 ③의 '가짜 응답·임의 결과 입력 UI 없음' 유지). 실제 개발계·검증계 서버는 이 헤더를 무시한다.
+- 보기 전환: 상세 영역 'HTTP 원문 / JSON'. HTTP 원문 = 요청줄(메서드·경로·HTTP 버전)·Host·헤더·빈 줄·본문 원문 / 상태줄·응답 헤더·빈 줄·본문 원문(HttpClient가 넘긴 헤더 기준, 전송 계층 헤더는 빠질 수 있음). JSON = 본문 들여쓰기(토큰 가림, JSON 아니면 원문 그대로). 위 요약 칸은 시각·HTTP 상태·시간·본문 길이·종류·업무 결과·마스킹 여부. 복사는 지금 보기 그대로. `HttpExchangeRecord.ToRawView` → `ToDetailView(revealSecrets, HttpViewFormat)`, 요청·응답 HTTP 버전 기록.
+- 검증: ApiDemoTests 194(모의 서버: 보기 전환·장애 주입 헤더 부착/해제·로그인 미부착 등 12건 추가) + 참고 서버 실제 연동 10건(`WPF_REFERENCE_BASE_URL=http://127.0.0.1:18080`, 새로 시작한 wpf-api-reference: 대상 없음·HTTP 500(장애 결과 없음)·깨진 JSON(ID 없는 장애 결과 ACCEPTED)·RETRYABLE_ERROR 코드 생략 보관 → 같은 resultId 재전송 ACCEPTED·REJECTED R4001 종결·타입 오류(REF-TEXT-002 ID 확보 장애 결과 ACCEPTED)·남은 대상 없음) = 204건 통과. 서버 로그로 같은 resultId 재전송 확인. BehaviorTests 1689·RecoveryTests 255, 빌드 0/0. Demo 화면 실조작은 미실행.
+
 ### 현행 확인 및 차이
 
 - `popup-frameWork/Popup/DemoWindow.Api.cs` `QueryApiAsync()`(242~280행): 조회 해석 예외는 LogApiError 후 return, 팝업 변환/표시 예외는 로그만 남긴다. 일반 `MainWindow.xaml.cs` `LoadAndShowAvailablePopupsAsync()/BuildErrorResult()`(678~690행)는 `PopupErrorResult.Create()`로 400 장애 결과를 큐에 넣고 전송한다. API Demo에서는 이 경로가 빠져 있음.

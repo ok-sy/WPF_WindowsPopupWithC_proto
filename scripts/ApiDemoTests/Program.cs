@@ -31,7 +31,10 @@ using Popup.Views.Windows;
  *  51 후속(2026-11-30, TODO51 T01~T30 중 모의 서버로 가능한 것) 조회 응답 처리 실패(빈 본문·JSON 구문·HTML·타입 오류·표시 변환 실패)의
  *       장애 결과(resultCode=400, resultType 없음, 확보한 ID만) 실제 전송, popup=null·HTTP 오류는 장애 결과 없음,
  *       결과 저장 업무 status(ACCEPTED·DUPLICATE·REJECTED·RETRYABLE_ERROR·INTERNAL_ERROR, code 생략, status 숫자·누락, resultId 불일치)와
- *       HTTP 상태 분리 표시, 요청·응답 본문 원문 표시(공백·키 순서·HTML 그대로, 토큰 값만 마스킹)·메타데이터 칸
+ *       HTTP 상태 분리 표시, 요청·응답 보기(HTTP 원문: 요청줄·헤더·빈 줄·본문 원문 / JSON: 본문 들여쓰기, 토큰 값만 마스킹)·요약 칸,
+ *       장애 주입(참고 서버 시나리오 헤더 X-Reference-* 부착, 로그 표시, 로그인 요청에는 없음)
+ *  참고 서버 연동(선택): 환경변수 WPF_REFERENCE_BASE_URL(예: http://127.0.0.1:18080)이 있으면 새로 띄운 wpf-api-reference에
+ *       실제 DemoWindow로 정상·장애 주입 시나리오를 실행한다(서버를 새로 시작한 상태에서 1회만 통과한다: 메모리 상태 사용).
  *  54-2 모드 표시·모드별 하단 고정 실행 영역, 54-3~5 상세옵션 그룹 탭·조건부 표시(숨김/비활성+사유)·즉시 검증·변경 표시·탭별 기본값 복원,
  *       숨김 입력은 적용하지 않고 값 보존, 복사본 편집(원본 DTO 불변)
  *  54-6 연결 적용 후 연결 설정 접힘·대상/인증 요약, 54-7 로그 구분([조회]/[결과]/[로그인]), 54-8 실행 상태 표시
@@ -70,6 +73,10 @@ internal static class Program
         using MockServer server = new();
         CheckApiDemoFlow(server);
         CheckErrorResultsAndRaw51(server);
+        CheckFaultInjection51(server);
+        string? referenceUrl = Environment.GetEnvironmentVariable("WPF_REFERENCE_BASE_URL");
+        if (!string.IsNullOrWhiteSpace(referenceUrl)) CheckReferenceServer51(referenceUrl.Trim().TrimEnd('/'));
+        else Console.WriteLine("SKIP: reference server checks (set WPF_REFERENCE_BASE_URL to run against wpf-api-reference)");
         CheckDemoLoginFlow(server);
         CheckLoginTokenSources(server);
         CheckDemoHeaderTokenLogin(server);
@@ -120,29 +127,37 @@ internal static class Program
             new[] { new KeyValuePair<string, string>("Authorization", "Bearer secret-token-123") },
             "{\"lgonId\":\"E1\"}", 200, "OK", responseBody, 5, null,
             new[] { new KeyValuePair<string, string>("x-custom-authorization", "hdr-SECRET-9") });
-        var (request, response) = record.ToRawView(revealSecrets: false);
-        Check(!request.Metadata.Contains("secret-token-123") && request.Metadata.Contains("마스킹") && request.Body == "{\"lgonId\":\"E1\"}",
-            "[51-3] Authorization header is masked in the metadata and the request body is the raw text");
-        Check(!response.Body.Contains("tok-SECRET") && response.Body.Contains("마스킹")
-              && response.Body.StartsWith("{ \"tokenType\" : \"Bearer\",\n  \"accessToken\":\"") && response.Body.EndsWith("\", \"extra\": null }")
-              && !response.Metadata.Contains("hdr-SECRET-9") && response.Metadata.Contains("x-custom-authorization") && response.Metadata.Contains("원문과 다름"),
-            "[51 T29·T30] only the token value is masked in place (spacing, key order, null kept); the token response header is masked; the metadata says the body differs: " + response.Body);
-        var (revealedRequest, revealedResponse) = record.ToRawView(revealSecrets: true);
-        Check(revealedRequest.Metadata.Contains("secret-token-123") && revealedResponse.Body == responseBody && revealedResponse.Metadata.Contains("hdr-SECRET-9")
+        var (request, response) = record.ToDetailView(revealSecrets: false, HttpViewFormat.Http);
+        Check(request.Body.StartsWith("POST /p/api/wpf/auth/login HTTP/1.1\nHost: h\nAuthorization: Bearer ******** (토큰 16자, 마스킹)\n")
+              && request.Body.EndsWith("\n\n{\"lgonId\":\"E1\"}") && !request.Body.Contains("secret-token-123"),
+            "[51 HTTP] request is shown as an HTTP message (request line, Host, masked Authorization, blank line, raw body): " + request.Body);
+        Check(response.Body.StartsWith("HTTP/1.1 200 OK\nx-custom-authorization: ******** (토큰 12자, 마스킹)\n\n{ \"tokenType\" : \"Bearer\",\n  \"accessToken\":\"")
+              && response.Body.EndsWith("\", \"extra\": null }") && !response.Body.Contains("tok-SECRET") && !response.Body.Contains("hdr-SECRET-9")
+              && response.Metadata.Contains("원문과 다름"),
+            "[51 T29·T30] HTTP view: status line, masked token header, raw body with only the token value masked in place (spacing, key order, null kept): " + response.Body);
+        var (revealedRequest, revealedResponse) = record.ToDetailView(revealSecrets: true, HttpViewFormat.Http);
+        Check(revealedRequest.Body.Contains("Bearer secret-token-123") && revealedResponse.Body.EndsWith("\n\n" + responseBody) && revealedResponse.Body.Contains("hdr-SECRET-9")
               && !revealedResponse.Metadata.Contains("원문과 다름"),
             "[51-3] reveal shows the exact raw body and plain header values on screen");
+        var (jsonRequest, jsonResponse) = record.ToDetailView(revealSecrets: false, HttpViewFormat.Json);
+        Check(jsonResponse.Body == "{\n  \"tokenType\": \"Bearer\",\n  \"accessToken\": \"******** (10자, 마스킹)\",\n  \"extra\": null\n}"
+              && jsonRequest.Body == "{\n  \"lgonId\": \"E1\"\n}" && jsonResponse.Metadata.Contains("JSON 보기") && jsonResponse.Metadata.Contains("마스킹 1곳"),
+            "[51 JSON] JSON view indents the body, masks the token and says it is a formatted view: " + jsonResponse.Body);
         Check(response.Metadata.StartsWith("HTTP 200 OK · 5 ms") && request.Metadata.StartsWith("POST http://h/p/api/wpf/auth/login"),
             "[51 T29] metadata holds method/URL and HTTP status separately from the body");
         // 본문 없음 · 빈 본문 · 응답 없음 · HTML 본문을 구분한다.
         HttpExchangeRecord NoBody(string? requestBody, int? status, string? body, string? error)
             => new(DateTimeOffset.Now, "POST", "http://h/p/api/wpf/popups", Array.Empty<KeyValuePair<string, string>>(), requestBody, status, status == null ? null : "OK", body, 1, error);
-        var (noContent, emptyResponse) = NoBody(null, 200, "", null).ToRawView(false);
-        var (_, noResponse) = NoBody("{}", null, null, "시간 초과 또는 취소").ToRawView(false);
-        var (_, html) = NoBody("{}", 200, "<html><body>err</body></html>", null).ToRawView(false);
-        Check(noContent.Metadata.Contains("본문 없음(전송하지 않음)") && emptyResponse.Metadata.Contains("비어 있음(0자)") && emptyResponse.Metadata.Contains("EMPTY")
-              && noResponse.Metadata.StartsWith("응답 없음 — 시간 초과") && noResponse.Body.Length == 0
-              && html.Body == "<html><body>err</body></html>" && html.Metadata.Contains("INVALID_JSON"),
-            "[51 T29] no request body, empty response, no response and HTML body are told apart and HTML is shown as-is");
+        var (noContent, emptyResponse) = NoBody(null, 200, "", null).ToDetailView(false, HttpViewFormat.Http);
+        var (_, noResponse) = NoBody("{}", null, null, "시간 초과 또는 취소").ToDetailView(false, HttpViewFormat.Http);
+        var (_, html) = NoBody("{}", 200, "<html><body>err</body></html>", null).ToDetailView(false, HttpViewFormat.Http);
+        var (_, htmlJson) = NoBody("{}", 200, "<html><body>err</body></html>", null).ToDetailView(false, HttpViewFormat.Json);
+        Check(noContent.Metadata.Contains("본문 없음(전송하지 않음)") && noContent.Body.EndsWith("\n\n") && emptyResponse.Metadata.Contains("비어 있음(0자)") && emptyResponse.Metadata.Contains("EMPTY")
+              && emptyResponse.Body == "HTTP/1.1 200 OK\n\n"
+              && noResponse.Metadata.StartsWith("응답 없음 — 시간 초과") && noResponse.Body == "(응답 없음 — 시간 초과 또는 취소)"
+              && html.Body.EndsWith("\n\n<html><body>err</body></html>") && html.Metadata.Contains("INVALID_JSON")
+              && htmlJson.Body == "<html><body>err</body></html>" && htmlJson.Metadata.Contains("JSON 아님"),
+            "[51 T29] no request body, empty response, no response and HTML body are told apart; HTML stays as-is in both views");
         // 결과 저장 업무 판정(HTTP 200 ≠ 저장 성공)
         (bool, string) Outcome(string body, int status = 200)
             => new HttpExchangeRecord(DateTimeOffset.Now, "POST", "http://h/p/api/wpf/popups/results", Array.Empty<KeyValuePair<string, string>>(),
@@ -865,17 +880,170 @@ internal static class Program
         Pump(() => false, 100);
         TextBox responseBody = (TextBox)window.FindName("ResponseJsonText"), responseMeta = (TextBox)window.FindName("ResponseMetaText");
         TextBox requestBody = (TextBox)window.FindName("RequestJsonText"), requestMeta = (TextBox)window.FindName("RequestMetaText");
-        Check(responseBody.Text == MockServer.RawNullBody && requestBody.Text == "{}" && responseMeta.Visibility == Visibility.Visible
-              && responseMeta.Text.StartsWith("HTTP 200") && responseMeta.Text.Contains("응답 헤더") && requestMeta.Text.Contains("Authorization: Bearer ********")
-              && !requestMeta.Text.Contains("Bearer tok-"),
-            "[51 T29·T30] selected query shows the response body exactly as received, metadata separately, and the token masked: " + responseBody.Text);
+        Check(((FrameworkElement)window.FindName("HttpViewBar")).Visibility == Visibility.Visible && ((RadioButton)window.FindName("HttpViewRadio")).IsChecked == true,
+            "[51 view] an HTTP log entry shows the HTTP/JSON view switch, HTTP first");
+        Check(responseBody.Text.StartsWith("HTTP/1.1 200 OK\n") && responseBody.Text.EndsWith("\n\n" + MockServer.RawNullBody)
+              && requestBody.Text.StartsWith("POST /p/api/wpf/popups HTTP/1.1\nHost: localhost:") && requestBody.Text.EndsWith("\n\n{}")
+              && requestBody.Text.Contains("Authorization: Bearer ********") && !requestBody.Text.Contains("Bearer tok-")
+              && responseMeta.Visibility == Visibility.Visible && responseMeta.Text.StartsWith("HTTP 200") && requestMeta.Text.StartsWith("POST http://"),
+            "[51 T29·T30] HTTP view shows the real request/response messages with the body exactly as received and the token masked: " + responseBody.Text);
         Check(!responseBody.Text.Contains("\"request\"") && !responseBody.Text.Contains("\"bodyKind\""), "[51 T29] no display wrapper fields are added to the body");
         CheckBox reveal = (CheckBox)window.FindName("ApiRevealSecretsCheck");
         reveal.IsChecked = true;
         Pump(() => false, 100);
-        Check(requestMeta.Text.Contains("Bearer tok-"), "[51 T30] reveal shows the token on screen only");
+        Check(requestBody.Text.Contains("Bearer tok-"), "[51 T30] reveal shows the token on screen only");
         reveal.IsChecked = false;
+        ((RadioButton)window.FindName("JsonViewRadio")).IsChecked = true;
+        Pump(() => false, 100);
+        Check(responseBody.Text == "{\n  \"popup\": null,\n  \"pollingIntervalSeconds\": 1800\n}" && requestBody.Text == "{}" && responseMeta.Text.Contains("JSON 보기"),
+            "[51 view] JSON view shows the indented response body: " + responseBody.Text);
+        ((RadioButton)window.FindName("HttpViewRadio")).IsChecked = true;
+        Pump(() => false, 100);
+        Check(responseBody.Text.EndsWith(MockServer.RawNullBody), "[51 view] switching back shows the raw HTTP message again");
         window.Close();
+    }
+
+    private static void SelectTag(DemoWindow window, string comboName, string tag)
+    {
+        ComboBox combo = (ComboBox)window.FindName(comboName);
+        combo.SelectedItem = combo.Items.Cast<ComboBoxItem>().Single(item => (string)item.Tag == tag);
+        Pump(() => false, 50);
+    }
+
+    private static string FaultHeader(DemoWindow window)
+    {
+        object? header = ((Expander)window.FindName("ApiFaultExpander")).Header;
+        return header is TextBlock text ? text.Text : header?.ToString() ?? string.Empty;
+    }
+
+    /* TODO51 장애 주입(2026-11-30): 고른 값이 해당 요청에만 시나리오 헤더로 붙고, 로그·요청 보기에 그대로 보인다. 로그인 요청에는 붙지 않는다. */
+    private static void CheckFaultInjection51(MockServer server)
+    {
+        server.PopupMode = "NULL";
+        server.ResultMode = "ACCEPTED";
+        DemoWindow window = new(new PopupClientSettings { DemoMode = true, DemoApi = true, BaseUrl = server.BaseUrl, AuthMode = "None", AuthLoginPath = "/p/api/wpf/auth/login" });
+        window.Show();
+        ((TextBox)window.FindName("ApiLoginBodyText")).Text = "{\"lgonId\":\"E3003\",\"classCode\":\"A1\",\"linkYn\":\"N\"}";
+        Check(FaultHeader(window) == "장애 주입: 꺼짐" && !((Expander)window.FindName("ApiFaultExpander")).IsExpanded,
+            "[51 fault] fault injection starts off and collapsed: " + FaultHeader(window));
+        int before = server.FaultHeaders.Count;
+        Query(window);
+        Check(server.FaultHeaders.Skip(before).All(h => h.Query == null && h.Result == null && h.OmitCode == null), "[51 fault] no scenario header is sent while injection is off");
+
+        SelectTag(window, "ApiFaultQueryCombo", "bad-json");
+        SelectTag(window, "ApiFaultResultCombo", "retryable");
+        ((CheckBox)window.FindName("ApiFaultOmitCodeCheck")).IsChecked = true;
+        Pump(() => false, 50);
+        Check(FaultHeader(window) == "장애 주입: 조회 bad-json · 결과 retryable · code 생략" && Logs(window).Any(l => l.StartsWith("[장애 주입] 조회 bad-json · 결과 retryable · code 생략")),
+            "[51 fault] the header and the log show the chosen injection: " + FaultHeader(window));
+        // 새 연결(로그인) → 조회: 로그인에는 헤더 없음, 조회에는 X-Reference-Query만
+        ((TextBox)window.FindName("ApiLoginBodyText")).Text = "{\"lgonId\":\"E3004\",\"classCode\":\"A1\",\"linkYn\":\"N\"}";
+        before = server.FaultHeaders.Count;
+        Query(window);
+        var sent = server.FaultHeaders.Skip(before).ToList();
+        Check(sent.Any(h => h.Path == "/p/api/wpf/auth/login" && h.Query == null && h.Result == null)
+              && sent.Any(h => h.Path == "/p/api/wpf/popups" && h.Query == "bad-json" && h.Result == null && h.OmitCode == null),
+            "[51 fault] login has no scenario header, the query carries only X-Reference-Query");
+        Check(Logs(window).Any(l => l.Contains("[조회] POST") && l.Contains("[주입 bad-json]")), "[51 fault] the HTTP log line marks the injected request");
+        var details = (Dictionary<int, HttpExchangeRecord>)typeof(DemoWindow).GetField("_httpDetails", Flags)!.GetValue(window)!;
+        HttpExchangeRecord injected = details.Values.Last(r => r.Url.EndsWith("/p/api/wpf/popups"));
+        Check(injected.ToDetailView(false, HttpViewFormat.Http).Request.Body.Contains("X-Reference-Query: bad-json"), "[51 fault] the injected header is visible in the HTTP request view");
+
+        // 결과 저장에는 X-Reference-Result·Omit-Code만
+        SelectTag(window, "ApiFaultQueryCombo", "");
+        server.PopupMode = "TEXT";
+        Query(window);
+        before = server.FaultHeaders.Count;
+        CloseShownPopup(window);
+        Pump(() => server.FaultHeaders.Skip(before).Any(h => h.Path == "/p/api/wpf/popups/results") && !IsBusy(window));
+        var result = server.FaultHeaders.Skip(before).First(h => h.Path == "/p/api/wpf/popups/results");
+        Check(result.Result == "retryable" && result.OmitCode == "true" && result.Query == null, "[51 fault] the result request carries X-Reference-Result and X-Reference-Omit-Code");
+
+        // 끄면 헤더가 다시 붙지 않는다
+        SelectTag(window, "ApiFaultResultCombo", "");
+        ((CheckBox)window.FindName("ApiFaultOmitCodeCheck")).IsChecked = false;
+        Pump(() => false, 50);
+        server.PopupMode = "NULL";
+        before = server.FaultHeaders.Count;
+        Query(window);
+        Check(FaultHeader(window) == "장애 주입: 꺼짐" && server.FaultHeaders.Skip(before).All(h => h.Query == null && h.Result == null && h.OmitCode == null),
+            "[51 fault] turning injection off stops sending scenario headers");
+        window.Close();
+    }
+
+    /*
+     * 참고 서버(wpf-api-reference) 실제 연동(2026-11-30, 선택 실행). 새로 시작한 서버(TEXT 2건, 메모리 상태)에 실제 DemoWindow로:
+     * 대상 없음 주입 → HTTP 500 주입 → 깨진 JSON 주입(장애 결과, ID 없음) → 정상 표시·닫기 + RETRYABLE(code 생략) 주입 후 복구 재전송
+     * → 정상 표시·닫기 + REJECTED R4001 → 타입 오류 주입(장애 결과, ID 확보) → 남은 대상 없음.
+     */
+    private static void CheckReferenceServer51(string baseUrl)
+    {
+        DemoWindow window = new(new PopupClientSettings { DemoMode = true, DemoApi = true, BaseUrl = baseUrl, AuthMode = "None", AuthLoginPath = "/p/api/wpf/auth/login" });
+        window.Show();
+        ((TextBox)window.FindName("ApiLoginBodyText")).Text = "{\"lgonId\":\"REF\",\"classCode\":\"\",\"linkYn\":\"N\"}";
+        TextBlock steps = (TextBlock)window.FindName("ApiStepText");
+        PopupResultQueue Queue() => (PopupResultQueue)typeof(DemoWindow).GetProperty("ApiQueue", Flags)!.GetValue(window)!;
+        var details = (Dictionary<int, HttpExchangeRecord>)typeof(DemoWindow).GetField("_httpDetails", Flags)!.GetValue(window)!;
+        List<HttpExchangeRecord> Results() => details.Values.Where(r => r.IsResultRequest).ToList();
+        string Last() => string.Join(" | ", Logs(window).TakeLast(6));
+
+        SelectTag(window, "ApiFaultQueryCombo", "empty");
+        Query(window);
+        Check(Logs(window).Any(l => l.Contains("popup=null")) && Results().Count == 0, "[ref] injected popup=null is a normal empty result: " + Last());
+
+        SelectTag(window, "ApiFaultQueryCombo", "http500");
+        Query(window);
+        Check(Logs(window).Any(l => l.Contains("HTTP 오류 500")) && Results().Count == 0, "[ref] injected query HTTP 500 creates no error result: " + Last());
+
+        SelectTag(window, "ApiFaultQueryCombo", "bad-json");
+        Query(window);
+        Pump(() => Results().Count == 1 && !IsBusy(window));
+        HttpExchangeRecord badJson = Results()[^1];
+        Check(badJson.RequestBody!.Contains("\"resultCode\":400") && !badJson.RequestBody.Contains("deliveryId") && !badJson.RequestBody.Contains("resultType")
+              && badJson.ReadResultOutcome().Saved && Queue().CountPending() == 0,
+            "[ref T08] broken JSON from the real server → error result 400 without ids, saved by the server: " + badJson.RequestBody + " → " + badJson.ResponseBody);
+
+        SelectTag(window, "ApiFaultQueryCombo", "");
+        SelectTag(window, "ApiFaultResultCombo", "retryable");
+        ((CheckBox)window.FindName("ApiFaultOmitCodeCheck")).IsChecked = true;
+        Query(window);
+        Check(OpenPopups(window).Count == 1, "[ref] the real TEXT sample is shown: " + Last());
+        CloseShownPopup(window);
+        Pump(() => Results().Count == 2 && !IsBusy(window));
+        HttpExchangeRecord retry = Results()[^1];
+        Check(retry.ResponseBody == "{\"resultId\":\"" + JsonDocument.Parse(retry.RequestBody!).RootElement.GetProperty("resultId").GetString() + "\",\"status\":\"RETRYABLE_ERROR\"}"
+              && Queue().CountPending() == 1 && steps.Text.Contains("✕ 결과 전송"),
+            "[ref T16] RETRYABLE_ERROR without code is kept for resend and not shown as saved: " + retry.ResponseBody + " / " + steps.Text);
+        SelectTag(window, "ApiFaultResultCombo", "");
+        ((CheckBox)window.FindName("ApiFaultOmitCodeCheck")).IsChecked = false;
+        typeof(DemoWindow).GetMethod("ApiFlushButton_Click", Flags)!.Invoke(window, new object?[] { null, new RoutedEventArgs() });
+        Pump(() => Results().Count == 3 && Queue().CountPending() == 0 && !IsBusy(window));
+        Check(Results()[^1].RequestBody == retry.RequestBody && Results()[^1].ReadResultOutcome().Saved && steps.Text.Contains("✓ 결과 전송"),
+            "[ref T16·T24] resend uses the same resultId and body and is saved: " + Results()[^1].ResponseBody);
+
+        SelectTag(window, "ApiFaultResultCombo", "reject-R4001");
+        Query(window);
+        Check(OpenPopups(window).Count == 1, "[ref] the second TEXT sample is shown: " + Last());
+        CloseShownPopup(window);
+        Pump(() => Results().Count == 4 && !IsBusy(window));
+        Check(Results()[^1].ReadResultOutcome().Text.StartsWith("REJECTED · code R4001") && Queue().CountPending() == 0 && steps.Text.Contains("✕ 결과 전송")
+              && Logs(window).Any(l => l.Contains("업무 REJECTED · code R4001") && l.Contains("[주입 reject-R4001]")),
+            "[ref T15] REJECTED R4001 is final (queue cleared) and marked as not saved: " + Results()[^1].ResponseBody);
+
+        SelectTag(window, "ApiFaultResultCombo", "");
+        SelectTag(window, "ApiFaultQueryCombo", "wrong-type");
+        Query(window);
+        Pump(() => Results().Count == 5 && !IsBusy(window));
+        HttpExchangeRecord wrongType = Results()[^1];
+        Check(wrongType.RequestBody!.Contains("\"resultCode\":400") && wrongType.RequestBody.Contains("\"deliveryId\"") && wrongType.RequestBody.Contains("\"popupId\":\"REF-TEXT-002\"")
+              && wrongType.ReadResultOutcome().Saved && OpenPopups(window).Count == 0,
+            "[ref T09·T12] a field type error keeps the readable ids in the error result and the server saves it: " + wrongType.RequestBody + " → " + wrongType.ResponseBody);
+
+        SelectTag(window, "ApiFaultQueryCombo", "");
+        Query(window);
+        Check(Logs(window).Last(l => l.StartsWith("[조회]")).Contains("popup=null"), "[ref] after completion and the error deferral no popup is left: " + Last());
+        window.Close();
+        Console.WriteLine($"[ref] wpf-api-reference {baseUrl}: {Results().Count} result requests checked");
     }
 
     private static void Query(DemoWindow window)
@@ -908,9 +1076,10 @@ internal static class Program
         var details = (Dictionary<int, HttpExchangeRecord>)typeof(DemoWindow).GetField("_httpDetails", Flags)!.GetValue(window)!;
         HttpExchangeRecord login = details.Values.First(r => r.Url.EndsWith("/auth/login"));
         HttpExchangeRecord query = details.Values.First(r => r.Url.EndsWith("/api/wpf/popups"));
-        var (_, loginResponse) = login.ToRawView(false);
-        var (queryRequest, _) = query.ToRawView(false);
-        return !loginResponse.Body.Contains("tok-1") && !queryRequest.Metadata.Contains("tok-1") && queryRequest.Metadata.Contains("마스킹");
+        var (_, loginResponse) = login.ToDetailView(false, HttpViewFormat.Http);
+        var (queryRequest, _) = query.ToDetailView(false, HttpViewFormat.Http);
+        var (_, loginJson) = login.ToDetailView(false, HttpViewFormat.Json);
+        return !loginResponse.Body.Contains("tok-1") && !loginJson.Body.Contains("tok-1") && !queryRequest.Body.Contains("tok-1") && queryRequest.Body.Contains("마스킹");
     }
 
     private static void Pump(Func<bool> until, int timeoutMs = 8000)
@@ -951,6 +1120,8 @@ internal static class Program
         public List<string> LoginBodies { get; } = new();
         public List<(string Body, string? Authorization, string? ClientVersion, string? DevUserId)> PopupRequests { get; } = new();
         public List<string> ResultBodies { get; } = new();
+        /* 장애 주입 헤더 기록(경로, X-Reference-Query, X-Reference-Result, X-Reference-Omit-Code). 모의 서버는 값에 반응하지 않는다. */
+        public List<(string Path, string? Query, string? Result, string? OmitCode)> FaultHeaders { get; } = new();
         public volatile string PopupMode = "TEXT";
         public volatile string ResultMode = "ACCEPTED";
         public volatile string CredentialMode = "OK";
@@ -983,6 +1154,7 @@ internal static class Program
             string body = new StreamReader(context.Request.InputStream, Encoding.UTF8).ReadToEnd();
             string path = context.Request.Url!.AbsolutePath;
             string authorization = context.Request.Headers["Authorization"] ?? string.Empty;
+            lock (_lock) FaultHeaders.Add((path, context.Request.Headers["X-Reference-Query"], context.Request.Headers["X-Reference-Result"], context.Request.Headers["X-Reference-Omit-Code"]));
             switch (path)
             {
                 case "/p/api/wpf/auth/login":
