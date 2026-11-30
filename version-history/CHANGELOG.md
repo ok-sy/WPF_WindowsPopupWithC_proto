@@ -1,5 +1,20 @@
 # 변경 이력
 
+## 2026-11-30-10 — dev: 51_API_Demo장애결과전송·HTTP원문로그_수정
+
+- 이유: API Demo가 조회 응답 처리 실패 시 장애 결과를 보내지 않아 일반 Agent와 결과 계약 검증 경로가 달랐고, HTTP 로그가 본문을 가공한 JSON wrapper(외부 status=HTTP 상태)로 보여 응답 본문의 업무 `status`와 혼동되며, 결과 전송 단계가 HTTP 2xx만으로 성공 표시되던 문제 보완(TODO51 후속, 결정 4건 추천안 A).
+- 변경:
+  - `PopupErrorResult.FromQueryFailure`: 장애 결과 판정(조회 응답 처리 실패·받은 팝업의 변환/표시 실패만, HTTP 오류·통신 실패·시간 초과·popup=null 제외)을 `MainWindow.BuildErrorResult`에서 옮겨 일반 실행·API Demo 공통 사용.
+  - `DemoWindow.Api.cs`: 조회 해석 실패·팝업 생성 실패 시 `SendQueryErrorResultAsync`로 장애 결과(resultCode=400, resultType 없음, 확보한 ID만)를 연결별 큐에 넣고 바로 전송, 로그 `[장애 결과]`. 결과 전송 단계는 업무 status(ACCEPTED·DUPLICATE·같은 resultId)일 때만 ✓, 팝업 조회 단계는 2xx+JSON 본문일 때만 ✓, 로그 줄·'최근 HTTP'에 업무 결과 별도 표시.
+  - `HttpExchangeRecorder.cs`: `ToDisplayJson`(가공 wrapper) 삭제 → `ToRawView`(본문 원문 + 메타데이터), 응답 헤더 기록, 토큰 값만 제자리 마스킹(`x-custom-authorization` 헤더 추가), `ReadResultOutcome`(status 필수·허용 값·문자열, resultId 필수·일치, code·message 선택).
+  - `DemoWindow.xaml(.cs)`: 요청·응답 탭에 메타데이터 칸 추가, 본문 칸은 원문, 복사 버튼은 '본문 복사'. 로컬 샘플(비 HTTP) 로그는 기존 표시 유지.
+  - `MainWindow.xaml.cs`: 장애 결과 생성 호출을 공통 함수로 교체(동작 동일).
+  - 테스트 `scripts/ApiDemoTests`: 원문·마스킹·본문 없음/빈 본문/응답 없음/HTML 구분, 업무 판정 표, 모의 서버 조회 HTML·타입 오류·ID 일부·403과 결과 REJECTED(코드 생략)·RETRYABLE·INTERNAL·status 숫자·resultId 불일치·DUPLICATE, 장애 결과 전송·재전송, 실제 DemoWindow 원문 칸 검사.
+  - 문서: TODO51 구현 기록·체크, `WPF_AGENT_SPEC.md`·`WPF_POPUP_ALL_SPEC.md` API Demo 설명, ACTIVE_TASKS F300.
+- 주요 파일: `popup-frameWork/Popup/Services/PopupErrorResult.cs`, `Services/HttpExchangeRecorder.cs`, `DemoWindow.Api.cs`, `DemoWindow.xaml`, `DemoWindow.xaml.cs`, `MainWindow.xaml.cs`, `scripts/ApiDemoTests/Program.cs`.
+- 검증: WPF 빌드 경고·오류 0. ApiDemoTests 182(신규 32), BehaviorTests 1689, RecoveryTests 255, RichTextTests 142, PopupWindowTests 715(`CheckCloseButtonAfterDisplayChange` 제외 — 이 PC 모니터 환경 요인, 기존과 같음) 통과. 개발계/검증계 실제 서버(51-9)·Demo 화면 실조작·T01~T05·T19·T20·T24·T26은 미실행. API·DB·계약·관리자 웹 변경 없음.
+- 상태: 원격 반영(main 푸시).
+
 ## 2026-11-30-09 — dev: 45-51_DB없는_조회결과_API_참고프로젝트_추가
 
 - 이유: 백엔드 결과 계약의 실행 가능한 최소 참고 서버 및 Agent API Demo 연동 대상 필요.

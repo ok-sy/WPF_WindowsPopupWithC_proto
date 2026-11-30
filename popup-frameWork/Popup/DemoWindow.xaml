@@ -43,6 +43,13 @@
             <Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
             <Setter Property="BorderBrush" Value="#E0E3E8"/>
         </Style>
+        <Style x:Key="HttpMetaText" TargetType="TextBox" BasedOn="{StaticResource JsonText}">
+            <Setter Property="Background" Value="#F5F6F8"/>
+            <Setter Property="Foreground" Value="#374151"/>
+            <Setter Property="MaxHeight" Value="150"/>
+            <Setter Property="Margin" Value="0,6,0,6"/>
+            <Setter Property="Visibility" Value="Collapsed"/>
+        </Style>
     </Window.Resources>
     <Grid Margin="20" Background="{Binding Background, RelativeSource={RelativeSource AncestorType=Window}}">
         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
@@ -233,18 +240,21 @@
                     <TabControl x:Name="DetailTabs" Grid.Row="4" BorderThickness="0">
                         <TabItem Header="Request · 요청">
                             <DockPanel Margin="0,8,0,0">
-                                <Button x:Name="CopyRequestButton" DockPanel.Dock="Top" Content="요청 JSON 복사" HorizontalAlignment="Right" IsEnabled="False" Tag="REQUEST" Click="CopyJsonButton_Click"/>
-                                <TextBox x:Name="RequestJsonText" AutomationProperties.Name="요청 JSON" Style="{StaticResource JsonText}"/>
+                                <Button x:Name="CopyRequestButton" DockPanel.Dock="Top" Content="요청 본문 복사" HorizontalAlignment="Right" IsEnabled="False" Tag="REQUEST" Click="CopyJsonButton_Click"/>
+                                <!-- POL-14-02 : Demo 모드 (TODO51 원문 표시) — 메서드·URL·상태·헤더·시간 등은 위 칸, 본문은 아래 칸에 받은 문자열 그대로 둔다. -->
+                                <TextBox x:Name="RequestMetaText" DockPanel.Dock="Top" AutomationProperties.Name="요청 메타데이터" Style="{StaticResource HttpMetaText}"/>
+                                <TextBox x:Name="RequestJsonText" AutomationProperties.Name="요청 본문 원문" Style="{StaticResource JsonText}"/>
                             </DockPanel>
                         </TabItem>
                         <TabItem Header="Response · 응답">
                             <DockPanel Margin="0,8,0,0">
-                                <Button x:Name="CopyResponseButton" DockPanel.Dock="Top" Content="응답 JSON 복사" HorizontalAlignment="Right" IsEnabled="False" Tag="RESPONSE" Click="CopyJsonButton_Click"/>
-                                <TextBox x:Name="ResponseJsonText" AutomationProperties.Name="응답 JSON" Style="{StaticResource JsonText}"/>
+                                <Button x:Name="CopyResponseButton" DockPanel.Dock="Top" Content="응답 본문 복사" HorizontalAlignment="Right" IsEnabled="False" Tag="RESPONSE" Click="CopyJsonButton_Click"/>
+                                <TextBox x:Name="ResponseMetaText" DockPanel.Dock="Top" AutomationProperties.Name="응답 메타데이터" Style="{StaticResource HttpMetaText}"/>
+                                <TextBox x:Name="ResponseJsonText" AutomationProperties.Name="응답 본문 원문" Style="{StaticResource JsonText}"/>
                             </DockPanel>
                         </TabItem>
                     </TabControl>
-                    <TextBlock Grid.Row="5" x:Name="CopyStatusText" Text="로그를 선택하면 요청·응답 JSON을 확인하고 복사할 수 있습니다." Foreground="#68707C" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                    <TextBlock Grid.Row="5" x:Name="CopyStatusText" Text="로그를 선택하면 요청·응답 원문을 확인하고 복사할 수 있습니다." Foreground="#68707C" TextWrapping="Wrap" Margin="0,8,0,0"/>
                 </Grid>
             </Border>
         </Grid>

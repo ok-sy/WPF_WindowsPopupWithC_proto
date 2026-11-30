@@ -640,7 +640,7 @@ namespace Popup
                      * (resultCode=400, resultDesc)를 큐에 넣고 바로 전송한다. 확보한 deliveryId·popupId만 담는다.
                      * deliveryId가 있으면 서버가 그 전달 건을 오류로 닫아 저장 응답 nextStatus를 따르고, 없으면 조회 간격을 기다린다.
                      */
-                    WpfResultItemDto? errorResult = BuildErrorResult(exception, response);
+                    WpfResultItemDto? errorResult = PopupErrorResult.FromQueryFailure(exception, response);
                     if (errorResult != null)
                     {
                         _resultQueue.Enqueue(errorResult);
@@ -668,26 +668,7 @@ namespace Popup
             }
         }
 
-        /*
-         * POL-12-04 : 통합 복구 주기 (TODO45 장애 결과)
-         * ■ 조회 응답 처리 실패 → 장애 결과
-         * - in : exception(조회 단계 예외) · response(역직렬화까지 성공한 조회 응답, 없으면 null)
-         * - out: resultCode=400 장애 결과 또는 null(장애 결과 대상 아님: 400·403 등 HTTP 오류)
-         * - 조회 응답 본문 처리 실패(WpfResponseFormatException)와 받은 팝업의 표시 변환·표시 실패만 대상이다.
-         */
-        private static WpfResultItemDto? BuildErrorResult(Exception exception, WpfNextPopupResponseDto? response)
-        {
-            if (exception is WpfResponseFormatException format)
-            {
-                return PopupErrorResult.Create(format.DeliveryId, format.PopupId, "팝업 조회 응답 처리 실패: " + format.Detail);
-            }
-            if (response?.Popup != null && exception is not HttpRequestException)
-            {
-                return PopupErrorResult.Create(response.Popup.DeliveryId, response.Popup.PopupId,
-                    $"팝업 표시 변환 실패: {exception.GetType().Name}: {exception.Message}");
-            }
-            return null;
-        }
+        /* 장애 결과 판정은 API Demo와 같은 PopupErrorResult.FromQueryFailure를 쓴다(TODO51 2026-11-30 공통화). */
 
         /*
          * POL-09-03 : 저장 응답

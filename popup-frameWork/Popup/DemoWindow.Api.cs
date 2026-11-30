@@ -26,6 +26,9 @@ namespace Popup
      *     → popup 1건을 일반 실행과 같은 PopupService·PopupManager 경로로 표시
      *     → 창 닫힘 → PopupResultBuilder 결과가 결과 큐에 저장 → 실제 결과 API로 전송 → nextStatus 표시
      *     → 다음 조회는 다시 버튼으로(자동 폴링·nextStatus 기반 연속 조회 없음)
+     *   조회 응답을 처리하지 못하면(HTTP 2xx 빈 본문·JSON 구문/타입 오류, 받은 팝업의 변환·표시 실패) 일반 실행과 같은
+     *     PopupErrorResult.FromQueryFailure로 장애 결과(resultCode=400)를 이 연결의 큐에 넣고 바로 전송한다(TODO51 2026-11-30).
+     *     HTTP 오류·통신 실패·popup=null은 장애 결과를 만들지 않는다. 다음 조회는 그래도 버튼으로만 한다.
      *
      * [재사용] PopupApiService(인증 헤더·401 1회 재시도·426·DTO 역직렬화), PopupResultQueue(resultId 고정·재전송·종결 판정),
      *   PopupService/PopupFactory/PopupManager, PopupResultBuilder를 그대로 쓴다. Demo 전용으로 추가한 것은
@@ -247,6 +250,7 @@ namespace Popup
                 catch (Exception exception)
                 {
                     LogApiError("단건 조회", exception);
+                    await SendQueryErrorResultAsync(queue, exception, null);
                     return;
                 }
 
@@ -277,8 +281,28 @@ namespace Popup
                     SetApiStep("표시", '✕');
                     _lastApiFailure = "팝업 생성";
                     AppendLog($"[오류] 팝업 생성 — 응답은 정상 수신했지만 WPF 팝업을 만들지 못했습니다: {exception.GetType().Name}: {exception.Message}");
+                    await SendQueryErrorResultAsync(queue, exception, response);
                 }
             });
+        }
+
+        /*
+         * POL-12-04 : 통합 복구 주기 (TODO45 장애 결과 · TODO51 API Demo, 2026-11-30)
+         * ■ API Demo 장애 결과 적재·전송
+         * - in : queue(이 연결의 결과 큐) · exception(조회·표시 단계 예외) · response(역직렬화까지 성공한 조회 응답, 없으면 null)
+         * - out: Task(적재·전송 결과는 로그에 기록)
+         * - 일반 실행(MainWindow)과 같은 판정(PopupErrorResult.FromQueryFailure)으로 장애 결과 대상일 때만 만든다.
+         *   resultType 없이 resultCode=400·resultDesc(UTF-8 1,000 Byte 이하)·확보한 deliveryId/popupId만 담는다.
+         *   전송 실패 시 같은 resultId·본문으로 보관되고 '미전송 결과 재전송'·다음 조회 전 재전송으로 보낸다(기존 큐 규칙).
+         */
+        private async Task SendQueryErrorResultAsync(PopupResultQueue queue, Exception exception, WpfNextPopupResponseDto? response)
+        {
+            WpfResultItemDto? errorResult = PopupErrorResult.FromQueryFailure(exception, response);
+            if (errorResult == null) return;
+            queue.Enqueue(errorResult);
+            AppendLog($"[장애 결과] resultCode={errorResult.ResultCode} · deliveryId={errorResult.DeliveryId ?? "(없음)"} · popupId={errorResult.PopupId ?? "(없음)"}"
+                      + $" · resultId={errorResult.ResultId} — {errorResult.ResultDesc}");
+            await FlushApiResultsAsync(queue, "장애 결과");
         }
 
         /// <summary>POL-09-03 : 저장 응답 — 창이 닫히면(결과는 이미 큐에 저장됨) 실제 결과 API로 보내고 nextStatus를 보여 준다. 다음 조회는 하지 않는다.</summary>
@@ -530,20 +554,34 @@ namespace Popup
             _httpDetails[index] = record;
             ApplyHttpStep(record);
             string category = IsSsoRequest(record.Url) ? "[SSO]" : HttpCategory(record.Url);
-            AppendLog($"[{record.StartedAt:HH:mm:ss}] {category} {record.Summary(_apiService?.BaseUrl ?? string.Empty)}");
+            // POL-09-03 : 저장 응답 (TODO51) — 결과 저장은 HTTP 상태 옆에 업무 status를 따로 적는다(HTTP 200 ≠ 저장 성공).
+            string business = record.IsResultRequest && record.StatusCode is >= 200 and < 300 ? " · 업무 " + record.ReadResultOutcome().Text : string.Empty;
+            AppendLog($"[{record.StartedAt:HH:mm:ss}] {category} {record.Summary(_apiService?.BaseUrl ?? string.Empty)}{business}");
             ResultLogList.SelectedIndex = index;
             DetailTabs.SelectedIndex = 1;
         }
 
-        /* HTTP 기록으로 단계 상태를 갱신한다. 로그인 성공은 토큰 보관 여부(UpdateApiState)로 판단한다(폐쇄망 로그인은 실패도 200일 수 있다). */
+        /*
+         * HTTP 기록으로 단계 상태를 갱신한다. 로그인 성공은 토큰 보관 여부(UpdateApiState)로 판단한다(폐쇄망 로그인은 실패도 200일 수 있다).
+         * POL-14-02 : Demo 모드 (TODO51 HTTP 상태·업무 결과 분리, 2026-11-30)
+         *   - 결과 전송: HTTP 2xx라도 업무 status가 ACCEPTED·DUPLICATE이고 resultId가 같을 때만 ✓. REJECTED·RETRYABLE_ERROR·INTERNAL_ERROR·잘못된 응답은 ✕.
+         *   - 팝업 조회: HTTP 2xx이고 본문이 JSON일 때만 ✓(빈 본문·잘못된 JSON은 ✕). 구조·변환 오류는 '표시' 단계에서 ✕.
+         *   - "최근 HTTP" 줄은 HTTP 상태와 업무 결과를 나눠 적는다.
+         */
         private void ApplyHttpStep(HttpExchangeRecord record)
         {
             _apiLastHttp = (record.StatusCode?.ToString() ?? "응답 없음") + $" · {record.ElapsedMs}ms";
             bool success = record.StatusCode is >= 200 and < 300;
             string path = Uri.TryCreate(record.Url, UriKind.Absolute, out Uri? uri) ? uri.AbsolutePath : record.Url;
             if (IsSsoRequest(record.Url)) SetApiStep("SSO", success ? '✓' : '✕');
-            else if (path.EndsWith("/p/api/wpf/popups/results", StringComparison.OrdinalIgnoreCase)) SetApiStep("결과 전송", success ? '✓' : '✕');
-            else if (path.EndsWith("/p/api/wpf/popups", StringComparison.OrdinalIgnoreCase)) SetApiStep("팝업 조회", success ? '✓' : '✕');
+            else if (path.EndsWith("/p/api/wpf/popups/results", StringComparison.OrdinalIgnoreCase))
+            {
+                var (saved, text) = record.ReadResultOutcome();
+                if (success) _apiLastHttp += " · 업무 " + text;
+                SetApiStep("결과 전송", success && saved ? '✓' : '✕');
+            }
+            else if (path.EndsWith("/p/api/wpf/popups", StringComparison.OrdinalIgnoreCase))
+                SetApiStep("팝업 조회", success && HttpExchangeRecord.BodyKind(record.ResponseBody, record.StatusCode) == "JSON" ? '✓' : '✕');
             else if (!success) SetApiStep("로그인", '✕');
             else RenderApiSteps();
         }

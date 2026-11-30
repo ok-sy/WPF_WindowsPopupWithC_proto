@@ -28,6 +28,10 @@ using Popup.Views.Windows;
  *       401 재로그인 1회 후 같은 요청 재전송, 결과 전송 실패 시 같은 resultId·본문 재전송·미전송 시 조회 보류,
  *       popup=null·빈 응답·잘못된 JSON·HTTP 500·팝업 생성 오류의 구분 기록, 연결별 결과 큐 파일 분리
  *  51-8 인메모리 Demo 화면 구성 유지
+ *  51 후속(2026-11-30, TODO51 T01~T30 중 모의 서버로 가능한 것) 조회 응답 처리 실패(빈 본문·JSON 구문·HTML·타입 오류·표시 변환 실패)의
+ *       장애 결과(resultCode=400, resultType 없음, 확보한 ID만) 실제 전송, popup=null·HTTP 오류는 장애 결과 없음,
+ *       결과 저장 업무 status(ACCEPTED·DUPLICATE·REJECTED·RETRYABLE_ERROR·INTERNAL_ERROR, code 생략, status 숫자·누락, resultId 불일치)와
+ *       HTTP 상태 분리 표시, 요청·응답 본문 원문 표시(공백·키 순서·HTML 그대로, 토큰 값만 마스킹)·메타데이터 칸
  *  54-2 모드 표시·모드별 하단 고정 실행 영역, 54-3~5 상세옵션 그룹 탭·조건부 표시(숨김/비활성+사유)·즉시 검증·변경 표시·탭별 기본값 복원,
  *       숨김 입력은 적용하지 않고 값 보존, 복사본 편집(원본 DTO 불변)
  *  54-6 연결 적용 후 연결 설정 접힘·대상/인증 요약, 54-7 로그 구분([조회]/[결과]/[로그인]), 54-8 실행 상태 표시
@@ -65,6 +69,7 @@ internal static class Program
         CheckDemoMediaUrl();
         using MockServer server = new();
         CheckApiDemoFlow(server);
+        CheckErrorResultsAndRaw51(server);
         CheckDemoLoginFlow(server);
         CheckLoginTokenSources(server);
         CheckDemoHeaderTokenLogin(server);
@@ -110,14 +115,52 @@ internal static class Program
 
     private static void CheckRecordMasking()
     {
+        const string responseBody = "{ \"tokenType\" : \"Bearer\",\n  \"accessToken\":\"tok-SECRET\", \"extra\": null }";
         HttpExchangeRecord record = new(DateTimeOffset.Now, "POST", "http://h/p/api/wpf/auth/login",
             new[] { new KeyValuePair<string, string>("Authorization", "Bearer secret-token-123") },
-            "{\"lgonId\":\"E1\"}", 200, "OK", "{\"accessToken\":\"tok-SECRET\",\"tokenType\":\"Bearer\"}", 5, null);
-        var (request, response) = record.ToDisplayJson(revealSecrets: false);
-        Check(!request.Contains("secret-token-123") && request.Contains("마스킹"), "[51-3] Authorization header is masked by default");
-        Check(!response.Contains("tok-SECRET") && response.Contains("마스킹"), "[51-3] accessToken in response body is masked by default");
-        var (revealedRequest, revealedResponse) = record.ToDisplayJson(revealSecrets: true);
-        Check(revealedRequest.Contains("secret-token-123") && revealedResponse.Contains("tok-SECRET"), "[51-3] reveal shows plain values on screen");
+            "{\"lgonId\":\"E1\"}", 200, "OK", responseBody, 5, null,
+            new[] { new KeyValuePair<string, string>("x-custom-authorization", "hdr-SECRET-9") });
+        var (request, response) = record.ToRawView(revealSecrets: false);
+        Check(!request.Metadata.Contains("secret-token-123") && request.Metadata.Contains("마스킹") && request.Body == "{\"lgonId\":\"E1\"}",
+            "[51-3] Authorization header is masked in the metadata and the request body is the raw text");
+        Check(!response.Body.Contains("tok-SECRET") && response.Body.Contains("마스킹")
+              && response.Body.StartsWith("{ \"tokenType\" : \"Bearer\",\n  \"accessToken\":\"") && response.Body.EndsWith("\", \"extra\": null }")
+              && !response.Metadata.Contains("hdr-SECRET-9") && response.Metadata.Contains("x-custom-authorization") && response.Metadata.Contains("원문과 다름"),
+            "[51 T29·T30] only the token value is masked in place (spacing, key order, null kept); the token response header is masked; the metadata says the body differs: " + response.Body);
+        var (revealedRequest, revealedResponse) = record.ToRawView(revealSecrets: true);
+        Check(revealedRequest.Metadata.Contains("secret-token-123") && revealedResponse.Body == responseBody && revealedResponse.Metadata.Contains("hdr-SECRET-9")
+              && !revealedResponse.Metadata.Contains("원문과 다름"),
+            "[51-3] reveal shows the exact raw body and plain header values on screen");
+        Check(response.Metadata.StartsWith("HTTP 200 OK · 5 ms") && request.Metadata.StartsWith("POST http://h/p/api/wpf/auth/login"),
+            "[51 T29] metadata holds method/URL and HTTP status separately from the body");
+        // 본문 없음 · 빈 본문 · 응답 없음 · HTML 본문을 구분한다.
+        HttpExchangeRecord NoBody(string? requestBody, int? status, string? body, string? error)
+            => new(DateTimeOffset.Now, "POST", "http://h/p/api/wpf/popups", Array.Empty<KeyValuePair<string, string>>(), requestBody, status, status == null ? null : "OK", body, 1, error);
+        var (noContent, emptyResponse) = NoBody(null, 200, "", null).ToRawView(false);
+        var (_, noResponse) = NoBody("{}", null, null, "시간 초과 또는 취소").ToRawView(false);
+        var (_, html) = NoBody("{}", 200, "<html><body>err</body></html>", null).ToRawView(false);
+        Check(noContent.Metadata.Contains("본문 없음(전송하지 않음)") && emptyResponse.Metadata.Contains("비어 있음(0자)") && emptyResponse.Metadata.Contains("EMPTY")
+              && noResponse.Metadata.StartsWith("응답 없음 — 시간 초과") && noResponse.Body.Length == 0
+              && html.Body == "<html><body>err</body></html>" && html.Metadata.Contains("INVALID_JSON"),
+            "[51 T29] no request body, empty response, no response and HTML body are told apart and HTML is shown as-is");
+        // 결과 저장 업무 판정(HTTP 200 ≠ 저장 성공)
+        (bool, string) Outcome(string body, int status = 200)
+            => new HttpExchangeRecord(DateTimeOffset.Now, "POST", "http://h/p/api/wpf/popups/results", Array.Empty<KeyValuePair<string, string>>(),
+                "{\"resultId\":\"R1\",\"resultType\":\"CLOSED\"}", status, "OK", body, 1, null).ReadResultOutcome();
+        Check(Outcome("{\"resultId\":\"R1\",\"status\":\"ACCEPTED\",\"nextStatus\":\"EMPTY\"}") == (true, "ACCEPTED · nextStatus EMPTY")
+              && Outcome("{\"resultId\":\"R1\",\"status\":\"DUPLICATE\"}").Item1
+              && Outcome("{\"resultId\":\"R1\",\"status\":\"ACCEPTED\",\"code\":\"R2001\"}") == (true, "ACCEPTED · code R2001"),
+            "[51 T13·T14·T25] ACCEPTED/DUPLICATE (with or without code/nextStatus) are saved");
+        Check(Outcome("{\"resultId\":\"R1\",\"status\":\"REJECTED\",\"code\":\"R4001\",\"message\":\"m\"}") == (false, "REJECTED · code R4001 · m")
+              && Outcome("{\"resultId\":\"R1\",\"status\":\"REJECTED\"}") == (false, "REJECTED")
+              && Outcome("{\"resultId\":\"R1\",\"status\":\"RETRYABLE_ERROR\"}") == (false, "RETRYABLE_ERROR")
+              && Outcome("{\"resultId\":\"R1\",\"status\":\"INTERNAL_ERROR\",\"code\":\"R5000\"}") == (false, "INTERNAL_ERROR · code R5000"),
+            "[51 T15~T17] REJECTED/RETRYABLE_ERROR/INTERNAL_ERROR are not shown as saved, code is optional");
+        Check(Outcome("{\"resultId\":\"R1\",\"status\":200}").Item2.Contains("문자열 아님") && Outcome("{\"resultId\":\"R1\"}").Item2.Contains("status 없음")
+              && Outcome("{\"status\":\"ACCEPTED\"}").Item2.Contains("resultId 없음") && Outcome("{\"resultId\":\"R2\",\"status\":\"ACCEPTED\"}").Item2.Contains("불일치")
+              && Outcome("{\"resultId\":\"R1\",\"status\":\"OK\"}").Item2.Contains("지원하지 않는") && Outcome("").Item2.Contains("빈 본문")
+              && Outcome("{bad").Item2.Contains("JSON 아님") && Outcome("{}", 500).Item2.Contains("HTTP 500"),
+            "[51 T21~T23] numeric 200 status, missing status, missing/mismatched resultId, unknown status, empty/broken body are invalid responses, not saves");
         Check(record.Summary("http://h") == "POST /p/api/wpf/auth/login → 200 OK (5 ms)", "[51-3] summary uses path after base URL");
         Check(HttpExchangeRecord.BodyKind("", 200) == "EMPTY" && HttpExchangeRecord.BodyKind("{x", 200) == "INVALID_JSON"
               && HttpExchangeRecord.BodyKind("{}", 200) == "JSON" && HttpExchangeRecord.BodyKind(null, null) == "NO_RESPONSE",
@@ -714,6 +757,127 @@ internal static class Program
         window.Close();
     }
 
+    /*
+     * TODO51 후속(2026-11-30): API Demo 장애 결과 전송 · 본문 원문 표시 · HTTP 상태와 업무 status 분리.
+     * 모의 서버로 확인 가능한 시나리오만 본다(T06~T12·T13~T18·T21~T23·T27·T29). 개발계 실제 서버·T26(정상 표시 뒤 로컬 실패)은 범위 밖.
+     */
+    private static void CheckErrorResultsAndRaw51(MockServer server)
+    {
+        server.PopupMode = "NULL";
+        server.ResultMode = "ACCEPTED";
+        DemoWindow window = new(new PopupClientSettings { DemoMode = true, DemoApi = true, BaseUrl = server.BaseUrl, AuthMode = "None", AuthLoginPath = "/p/api/wpf/auth/login" });
+        window.Show();
+        ((TextBox)window.FindName("ApiLoginBodyText")).Text = "{\"lgonId\":\"E1001\",\"classCode\":\"A1\",\"linkYn\":\"N\"}";
+        TextBlock steps = (TextBlock)window.FindName("ApiStepText");
+        PopupResultQueue Queue() => (PopupResultQueue)typeof(DemoWindow).GetProperty("ApiQueue", Flags)!.GetValue(window)!;
+
+        // T06 정상 popup=null, T27 조회 HTTP 오류: 장애 결과 없음
+        int results = server.ResultBodies.Count;
+        Query(window);
+        foreach (string mode in new[] { "500", "403" })
+        {
+            server.PopupMode = mode;
+            Query(window);
+        }
+        Pump(() => false, 300);
+        Check(server.ResultBodies.Count == results && Logs(window).All(l => !l.Contains("[장애 결과]")),
+            "[51 T06·T27] popup=null and query HTTP 500/403 do not create an error result");
+
+        // T07~T12 조회 응답 처리 실패 → 장애 결과 400 전송(확보한 ID만, resultType 없음)
+        foreach ((string mode, string? deliveryId, string? popupId, string desc) in new (string, string?, string?, string)[]
+                 {
+                     ("EMPTY", null, null, "응답 처리 실패"), ("INVALID", null, null, "응답 처리 실패"), ("HTML", null, null, "응답 처리 실패"),
+                     ("TYPE", null, null, "응답 처리 실패"), ("TYPE_IDS", "DLV-9", "P-9", "응답 처리 실패"), ("BADTYPE", "DLV-1", "API-TEXT-1", "표시 변환 실패")
+                 })
+        {
+            server.PopupMode = mode;
+            int before = server.ResultBodies.Count;
+            Query(window);
+            Pump(() => server.ResultBodies.Count == before + 1);
+            using JsonDocument sent = JsonDocument.Parse(server.ResultBodies[^1]);
+            JsonElement root = sent.RootElement;
+            string? Text(string name) => root.TryGetProperty(name, out JsonElement v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
+            Check(root.GetProperty("resultCode").GetInt32() == 400 && !root.TryGetProperty("resultType", out _)
+                  && Text("deliveryId") == deliveryId && Text("popupId") == popupId
+                  && (Text("resultDesc") ?? "").Contains(desc) && Encoding.UTF8.GetByteCount(Text("resultDesc") ?? "") <= 1000
+                  && !string.IsNullOrEmpty(Text("resultId")),
+                $"[51 T07~T12] {mode}: error result 400 without resultType, only the ids it could read: " + server.ResultBodies[^1]);
+            Pump(() => Queue().CountPending() == 0);
+            Check(Logs(window).Any(l => l.Contains("[장애 결과] resultCode=400")) && OpenPopups(window).Count == 0 && server.PopupRequests.Count > 0,
+                $"[51 T07~T12] {mode}: the error result is logged, sent and settled; no popup is shown");
+        }
+        Check(steps.Text.Contains("✕ 표시") || steps.Text.Contains("✓ 팝업 조회"), "[51] BADTYPE marks the display step: " + steps.Text);
+        server.PopupMode = "EMPTY";
+        Query(window);
+        Pump(() => steps.Text.Contains("✕ 팝업 조회"));
+        Check(steps.Text.Contains("✕ 팝업 조회") && steps.Text.Contains("최근 HTTP"), "[51 ④] HTTP 200 with an empty body is not a successful query step: " + steps.Text);
+
+        // 장애 결과 전송 실패 → 같은 resultId·본문 보관 후 재전송(T28)
+        server.ResultMode = "500";
+        server.PopupMode = "INVALID";
+        int beforeFail = server.ResultBodies.Count;
+        Query(window);
+        Pump(() => server.ResultBodies.Count == beforeFail + 1);
+        Pump(() => Queue().CountPending() == 1);
+        string failedBody = server.ResultBodies[^1];
+        server.ResultMode = "ACCEPTED";
+        typeof(DemoWindow).GetMethod("ApiFlushButton_Click", Flags)!.Invoke(window, new object?[] { null, new RoutedEventArgs() });
+        Pump(() => server.ResultBodies.Count == beforeFail + 2 && Queue().CountPending() == 0);
+        Check(server.ResultBodies[^1] == failedBody, "[51 T28] a failed error result is kept and resent with the same resultId and body");
+
+        // T13~T17·T21~T23 결과 저장 업무 status: HTTP 200이라도 저장 성공일 때만 ✓
+        server.PopupMode = "TEXT";
+        foreach ((string mode, bool saved, string text) in new[]
+                 {
+                     ("ACCEPTED", true, "업무 ACCEPTED · nextStatus AVAILABLE"), ("DUPLICATE", true, "업무 DUPLICATE · nextStatus EMPTY"),
+                     ("REJECTED", false, "업무 REJECTED · code R4001"), ("REJECTED_NOCODE", false, "업무 REJECTED"),
+                     ("RETRYABLE", false, "업무 RETRYABLE_ERROR"), ("INTERNAL", false, "업무 INTERNAL_ERROR · code R5000"),
+                     ("STATUS200", false, "문자열 아님"), ("MISMATCH", false, "resultId 불일치")
+                 })
+        {
+            server.ResultMode = mode;
+            Query(window);
+            if (OpenPopups(window).Count == 0) { Check(false, $"[51 T13~T23] {mode}: popup was not shown (queue held?) " + string.Join(" | ", Logs(window).TakeLast(4))); }
+            int before = server.ResultBodies.Count;
+            CloseShownPopup(window);
+            Pump(() => server.ResultBodies.Count > before && !IsBusy(window));
+            Pump(() => false, 200);
+            string line = Logs(window).Last(l => l.Contains("[결과] POST"));
+            Check(line.Contains("→ 200") && line.Contains(text) && steps.Text.Contains(saved ? "✓ 결과 전송" : "✕ 결과 전송") && steps.Text.Contains("최근 HTTP 200"),
+                $"[51 T13~T23 ④] {mode}: HTTP 200 and the business result are shown separately ({(saved ? "saved" : "not saved")}): {line} / {steps.Text}");
+            // 미종결(RETRYABLE·INTERNAL·잘못된 응답)은 보관되므로 다음 조회 전에 정리한다.
+            server.ResultMode = "ACCEPTED";
+            if (Queue().CountPending() > 0)
+            {
+                typeof(DemoWindow).GetMethod("ApiFlushButton_Click", Flags)!.Invoke(window, new object?[] { null, new RoutedEventArgs() });
+                Pump(() => Queue().CountPending() == 0 && !IsBusy(window));
+            }
+        }
+
+        // T29 원문 표시: 공백·줄바꿈·키 순서 그대로, 메타데이터 칸은 따로, 토큰은 메타데이터에서도 가림
+        server.PopupMode = "RAW";
+        Query(window);
+        var details = (Dictionary<int, HttpExchangeRecord>)typeof(DemoWindow).GetField("_httpDetails", Flags)!.GetValue(window)!;
+        int rawIndex = details.Last(pair => pair.Value.Url.EndsWith("/p/api/wpf/popups") && pair.Value.ResponseBody == MockServer.RawNullBody).Key;
+        ListBox list = (ListBox)window.FindName("ResultLogList");
+        list.SelectedIndex = -1;
+        list.SelectedIndex = rawIndex;
+        Pump(() => false, 100);
+        TextBox responseBody = (TextBox)window.FindName("ResponseJsonText"), responseMeta = (TextBox)window.FindName("ResponseMetaText");
+        TextBox requestBody = (TextBox)window.FindName("RequestJsonText"), requestMeta = (TextBox)window.FindName("RequestMetaText");
+        Check(responseBody.Text == MockServer.RawNullBody && requestBody.Text == "{}" && responseMeta.Visibility == Visibility.Visible
+              && responseMeta.Text.StartsWith("HTTP 200") && responseMeta.Text.Contains("응답 헤더") && requestMeta.Text.Contains("Authorization: Bearer ********")
+              && !requestMeta.Text.Contains("Bearer tok-"),
+            "[51 T29·T30] selected query shows the response body exactly as received, metadata separately, and the token masked: " + responseBody.Text);
+        Check(!responseBody.Text.Contains("\"request\"") && !responseBody.Text.Contains("\"bodyKind\""), "[51 T29] no display wrapper fields are added to the body");
+        CheckBox reveal = (CheckBox)window.FindName("ApiRevealSecretsCheck");
+        reveal.IsChecked = true;
+        Pump(() => false, 100);
+        Check(requestMeta.Text.Contains("Bearer tok-"), "[51 T30] reveal shows the token on screen only");
+        reveal.IsChecked = false;
+        window.Close();
+    }
+
     private static void Query(DemoWindow window)
     {
         Task task = (Task)typeof(DemoWindow).GetMethod("QueryApiAsync", Flags)!.Invoke(window, null)!;
@@ -744,9 +908,9 @@ internal static class Program
         var details = (Dictionary<int, HttpExchangeRecord>)typeof(DemoWindow).GetField("_httpDetails", Flags)!.GetValue(window)!;
         HttpExchangeRecord login = details.Values.First(r => r.Url.EndsWith("/auth/login"));
         HttpExchangeRecord query = details.Values.First(r => r.Url.EndsWith("/api/wpf/popups"));
-        var (_, loginResponse) = login.ToDisplayJson(false);
-        var (queryRequest, _) = query.ToDisplayJson(false);
-        return !loginResponse.Contains("tok-1") && !queryRequest.Contains("tok-1") && queryRequest.Contains("마스킹");
+        var (_, loginResponse) = login.ToRawView(false);
+        var (queryRequest, _) = query.ToRawView(false);
+        return !loginResponse.Body.Contains("tok-1") && !queryRequest.Metadata.Contains("tok-1") && queryRequest.Metadata.Contains("마스킹");
     }
 
     private static void Pump(Func<bool> until, int timeoutMs = 8000)
@@ -903,6 +1067,11 @@ internal static class Program
                         case "EMPTY": Write(context, 200, string.Empty); return;
                         case "INVALID": Write(context, 200, "{\"popup\": {"); return;
                         case "500": Write(context, 500, "{\"code\":\"E5000\",\"message\":\"boom\"}"); return;
+                        case "403": Write(context, 403, "{\"code\":\"E4030\",\"message\":\"not active\"}"); return;
+                        case "HTML": Write(context, 200, "<html><body>maintenance</body></html>"); return;
+                        case "TYPE": Write(context, 200, "{\"pollingIntervalSeconds\":\"abc\",\"popup\":null}"); return;
+                        case "TYPE_IDS": Write(context, 200, "{\"pollingIntervalSeconds\":1800,\"popup\":{\"deliveryId\":\"DLV-9\",\"popupId\":\"P-9\",\"width\":\"wide\"}}"); return;
+                        case "RAW": Write(context, 200, RawNullBody); return;
                         default: Write(context, 200, PopupJson(PopupMode == "BADTYPE" ? "UNKNOWN_TYPE" : null)); return;
                     }
                 case "/p/api/wpf/popups/results":
@@ -913,13 +1082,25 @@ internal static class Program
                         return;
                     }
                     string resultId = JsonDocument.Parse(body).RootElement.GetProperty("resultId").GetString()!;
-                    Write(context, 200, JsonSerializer.Serialize(new { resultId, status = "ACCEPTED", nextStatus = "AVAILABLE" }));
-                    return;
+                    switch (ResultMode)
+                    {
+                        case "REJECTED": Write(context, 200, JsonSerializer.Serialize(new { resultId, status = "REJECTED", code = "R4001", message = "invalid delivery" })); return;
+                        case "REJECTED_NOCODE": Write(context, 200, JsonSerializer.Serialize(new { resultId, status = "REJECTED" })); return;
+                        case "RETRYABLE": Write(context, 200, JsonSerializer.Serialize(new { resultId, status = "RETRYABLE_ERROR" })); return;
+                        case "INTERNAL": Write(context, 200, JsonSerializer.Serialize(new { resultId, status = "INTERNAL_ERROR", code = "R5000" })); return;
+                        case "STATUS200": Write(context, 200, JsonSerializer.Serialize(new { resultId, status = 200 })); return;
+                        case "MISMATCH": Write(context, 200, JsonSerializer.Serialize(new { resultId = "OTHER", status = "ACCEPTED" })); return;
+                        case "DUPLICATE": Write(context, 200, JsonSerializer.Serialize(new { resultId, status = "DUPLICATE", nextStatus = "EMPTY" })); return;
+                        default: Write(context, 200, JsonSerializer.Serialize(new { resultId, status = "ACCEPTED", nextStatus = "AVAILABLE" })); return;
+                    }
                 default:
                     Write(context, 404, string.Empty);
                     return;
             }
         }
+
+        /* 공백·줄바꿈·키 순서가 직렬화기 출력과 다른 정상 응답(원문 표시 확인용). */
+        public const string RawNullBody = "{ \"popup\" : null ,\n    \"pollingIntervalSeconds\":1800 }";
 
         private static string PopupJson(string? overrideType)
         {

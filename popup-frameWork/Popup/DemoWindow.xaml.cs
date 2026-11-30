@@ -47,7 +47,7 @@ namespace Popup
         private readonly Dictionary<int, (string Request, string Response)> _resultDetails = new();
         private bool _isLoading;
         private const string EmptyScoreText = "퀴즈 완료 후 점수와 통과 여부가 표시됩니다.";
-        private const string EmptyDetailText = "로그를 선택하면 요청·응답 JSON을 확인하고 복사할 수 있습니다.";
+        private const string EmptyDetailText = "로그를 선택하면 요청·응답 원문을 확인하고 복사할 수 있습니다.";
 
         /*
          * ■ Demo 화면 생성
@@ -219,10 +219,11 @@ namespace Popup
         {
             if (_httpDetails.TryGetValue(ResultLogList.SelectedIndex, out HttpExchangeRecord? record))
             {
-                ShowResultDetails(record.ToDisplayJson(ApiRevealSecrets));
-                // POL-14-02 : Demo 모드 — 선택한 요청의 응답 상태·시간·오류를 상세 영역에 함께 보여 준다.
+                // POL-14-02 : Demo 모드 (TODO51 원문 표시) — 본문은 받은 문자열 그대로(토큰 값만 마스킹), 상태·헤더·시간은 위 메타데이터 칸.
+                var (request, response) = record.ToRawView(ApiRevealSecrets);
+                ShowHttpDetails(request, response);
                 CopyStatusText.Text = $"{HttpCategory(record.Url)} {record.Summary(_apiService?.BaseUrl ?? string.Empty)}"
-                    + (ApiRevealSecrets ? " · 토큰 평문 표시 중" : " · 토큰 가림");
+                    + (ApiRevealSecrets ? " · 토큰 평문 표시 중" : " · 토큰 가림") + " · 본문은 원문 그대로입니다.";
             }
             else if (_resultDetails.TryGetValue(ResultLogList.SelectedIndex, out var details))
                 ShowResultDetails(details);
@@ -230,12 +231,26 @@ namespace Popup
                 ShowResultDetails(null);
         }
 
+        /* 로컬 샘플(HTTP 아님) 로그: 화면용 JSON을 들여쓰기해 보여 준다. 메타데이터 칸은 숨긴다. */
         private void ShowResultDetails((string Request, string Response)? details)
         {
+            RequestMetaText.Visibility = ResponseMetaText.Visibility = Visibility.Collapsed;
             RequestJsonText.Text = details.HasValue ? FormatJson(details.Value.Request) : string.Empty;
             ResponseJsonText.Text = details.HasValue ? FormatJson(details.Value.Response) : string.Empty;
             CopyRequestButton.IsEnabled = CopyResponseButton.IsEnabled = details.HasValue;
             CopyStatusText.Text = details.HasValue ? "선택한 결과 · 텍스트 선택과 Ctrl+C로도 복사할 수 있습니다." : EmptyDetailText;
+        }
+
+        /* API Demo HTTP 기록: 메타데이터 칸 + 본문 원문 칸. 본문이 비어도 복사 버튼은 메타데이터가 있으니 선택 표시만 바꾼다. */
+        private void ShowHttpDetails(Popup.Services.HttpRawText request, Popup.Services.HttpRawText response)
+        {
+            RequestMetaText.Visibility = ResponseMetaText.Visibility = Visibility.Visible;
+            RequestMetaText.Text = request.Metadata;
+            ResponseMetaText.Text = response.Metadata;
+            RequestJsonText.Text = request.Body;
+            ResponseJsonText.Text = response.Body;
+            CopyRequestButton.IsEnabled = request.Body.Length > 0;
+            CopyResponseButton.IsEnabled = response.Body.Length > 0;
         }
 
         private static string FormatJson(string json)
@@ -252,7 +267,7 @@ namespace Popup
             try
             {
                 Clipboard.SetText(json);
-                CopyStatusText.Text = isRequest ? "요청 JSON을 복사했습니다." : "응답 JSON을 복사했습니다.";
+                CopyStatusText.Text = isRequest ? "요청 본문을 복사했습니다." : "응답 본문을 복사했습니다.";
             }
             catch (System.Runtime.InteropServices.ExternalException)
             {
