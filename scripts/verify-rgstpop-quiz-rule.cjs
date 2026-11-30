@@ -227,11 +227,20 @@ const check = (ok, message) => { if (!ok) throw Error(message); checks++; };
     const first={width:d.window.width,height:d.window.height,maxH:d.window.maximumHeight,minW:d.window.minimumWidth,wRatio:d.window.widthRatio,overlay:d.overlay.backgroundOverlayOpacity,ratioMax:r.ratio.max,fontMax:r.font.max,hideMax:r.hideDays.max,applied:one.applied.sort(),ignored:one.ignored.map(i=>i.code).sort()};
     const two=a([{code:'MINW',codeNm:'900'},{code:'MAXW',codeNm:'800'}]);
     const second={minW:d.window.minimumWidth,maxW:d.window.maximumWidth,width:d.window.width,ratioMax:r.ratio.max,ignored:two.ignored.map(i=>i.code)};
-    a([]);return {first,second,reset:{width:d.window.width,maxH:d.window.maximumHeight,ratioMax:r.ratio.max}};})()`);
+    const three=a([{code:'WIDTH',codeNm:'900'},{code:'MAXW',codeNm:'800'},{code:'HEIGHT',codeNm:'500'},{code:'MAXH',codeNm:'600'}]);
+    const third={width:d.window.width,maxW:d.window.maximumWidth,height:d.window.height,maxH:d.window.maximumHeight,applied:three.applied.sort(),ignored:three.ignored.map(i=>i.code+':'+i.reason)};
+    const four=a([{code:'MINW',codeNm:'600'},{code:'WIDTH',codeNm:'900'},{code:'MAXW',codeNm:'800'}]);
+    const fourth={minW:d.window.minimumWidth,width:d.window.width,maxW:d.window.maximumWidth,applied:four.applied,ignored:four.ignored.map(i=>i.code)};
+    a([]);return {first,second,third,fourth,reset:{width:d.window.width,maxH:d.window.maximumHeight,ratioMax:r.ratio.max}};})()`);
   check(JSON.stringify(unit.first) === JSON.stringify({width: 640, height: 420, maxH: 800, minW: 300, wRatio: 0.7, overlay: 0.5, ratioMax: 0.9, fontMax: 40, hideMax: 3650, applied: ['MAXH', 'OVERLAY', 'RATIOMAX', 'WIDTH'], ignored: ['FONTMAX', 'HEIGHT', 'HIDEDAYSMAX', 'MINW', 'NOPE', 'WRATIO']}),
     '0101 codes apply valid values (decimal OVERLAY 0.5 kept), ignore widening ranges, non-numbers, decimals in integer codes (HEIGHT 420.5, HIDEDAYSMAX 30.5), unknown codes and defaults outside the narrowed range: ' + JSON.stringify(unit.first));
   check(unit.second.minW === 300 && unit.second.maxW === 1200 && unit.second.width === 560 && unit.second.ratioMax === 1 && unit.second.ignored.includes('MINW/MAXW'),
     '0101 re-apply starts from file defaults and reverts minimum > maximum: ' + JSON.stringify(unit.second));
+  check(JSON.stringify(unit.third) === JSON.stringify({width: 560, maxW: 1200, height: 500, maxH: 600, applied: ['HEIGHT', 'MAXH'], ignored: ['WIDTH/MAXW:기본 크기가 최대 크기보다 큼']}),
+    '0101 default size above the maximum reverts that axis (WIDTH 900 > MAXW 800), the other axis keeps its codes: ' + JSON.stringify(unit.third));
+  check(unit.fourth.minW === 300 && unit.fourth.width === 560 && unit.fourth.maxW === 1200 && unit.fourth.applied.length === 0
+    && JSON.stringify(unit.fourth.ignored) === JSON.stringify(['WIDTH/MAXW', 'WIDTH/MINW']),
+    '0101 minimum ≤ default ≤ maximum holds after reverting (reverted width below MINW also reverts the minimum): ' + JSON.stringify(unit.fourth));
   check(JSON.stringify(unit.reset) === JSON.stringify({width: 560, maxH: 900, ratioMax: 1}), 'Applying no codes restores file defaults');
   await run(`window.__defaultCodes=[{code:'WIDTH',codeNm:'640'},{code:'HEIGHT',codeNm:'480'},{code:'MAXW',codeNm:'1000'},{code:'HIDEDAYSMAX',codeNm:'365'}];window.openNew()`);
   await until(`!!window.__field('창 최대 너비')`, 'new popup form');

@@ -1,5 +1,17 @@
 # 변경 이력
 
+## 2026-12-01-03 — dev: 68_0101기본크기최대검증_추가
+
+- 이유: PopupcommonComponent 점검에서 공통코드 0101의 WIDTH=900·MAXW=800이 둘 다 적용돼 기본 가로 900px과 최대 가로 800px이 함께 반환되는 것을 확인. `applyPopupDefaultCodes`는 최소 ≤ 최대, 기본 ≥ 최소만 확인하고 기본 ≤ 최대는 확인하지 않아, IS063 등 최대 초과를 막는 화면에서 새 폼이 만들자마자 저장 조건을 위반함.
+- 변경:
+  - `popupDefaults.ts` `applyPopupDefaultCodes`: 관계 확인에 "기본 크기 ≤ 최대 크기" 단계 추가(최소 ≤ 최대 다음, 기본 ≥ 최소 앞). 어긋나면 그 축의 기본 크기·최대를 파일 값으로 되돌리고 `ignored`에 `WIDTH/MAXW`(`HEIGHT/MAXH`)·'기본 크기가 최대 크기보다 큼'을 남김. 되돌린 기본 크기가 MINW보다 작으면 다음 단계가 최소도 되돌려 축마다 최소 ≤ 기본 ≤ 최대가 유지됨.
+  - 테스트 `scripts/verify-rgstpop-quiz-rule.cjs`: WIDTH 900·MAXW 800 → 가로 축만 파일 값(560·1200), 세로 코드는 유지 / MINW 600 + WIDTH 900 + MAXW 800 → 최소까지 되돌림 검사 2건 추가.
+  - 문서: `ADMIN_POPUP_PREVIEW_COMPONENTS.md` popupDefaults 행.
+- 보류: 미리보기 전용 타입 분리(`withPreviewFallback` 반환 타입)는 미리보기 props·공통 크기 함수 시그니처·가이드 전반을 바꿔야 해 효과 대비 범위가 커 제외. 이미지 자동 맞춤 반영 코드의 공통화(RgstPop·IS063 중복)는 RgstPop이 반입 대상이 아니라 급하지 않아 제외.
+- 주요 파일: `zero-rule-web/main/src/features/PopupcommonComponent/popupDefaults.ts`, `scripts/verify-rgstpop-quiz-rule.cjs`, `docs/interfaces/Web/ADMIN_POPUP_PREVIEW_COMPONENTS.md`.
+- 검증: 웹 `tsc` 0·eslint 0, `verify-rgstpop-quiz-rule` 54건, `verify-popup-common-sample-69` 86건 통과. 폐쇄망 0101 실값 적용 확인은 미실행(다음 반입 대상).
+- 상태: 구현·자동 테스트 완료, 커밋·원격 반영.
+
 ## 2026-12-01-02 — dev: 69_IS063저장검증_수정
 
 - 이유: 개발분 점검에서 IS063M02 샘플의 저장 예시가 화면과 다른 값을 내는 경우 두 가지를 확인. (1) 동영상+퀴즈 또는 동영상에서 일반 퀴즈로 바꾸면 영상 입력칸은 사라지지만 `changeSampleType`이 `videoEnabled`만 지우고 `SAMPLE_CONTENT_KEYS.QUIZ`에 `videoUrl`이 있어, 이전 영상 URL이 저장 JSON에 남음. (2) 저장 처리가 퀴즈 점수 규칙만 확인해 문항이 없는 설문도 저장 예시가 열림(등록 화면 `PopupEditorDialog`는 `validatePopupQuestions` 사용).

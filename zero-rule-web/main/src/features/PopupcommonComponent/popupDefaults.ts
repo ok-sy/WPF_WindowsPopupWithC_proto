@@ -131,7 +131,7 @@ export interface PopupDefaultCodeResult { applied: string[]; ignored: { code: st
  * - in : codes(PopupCodeOption[]) 0101 조회 결과(code·codeNm)
  * - out: PopupDefaultCodeResult 반영·무시한 코드
  * - 먼저 파일 기본값·계약 범위로 되돌린 뒤 적용한다(다시 불러도 같은 결과). 순서: 범위 코드(계약 범위 안에서만 좁힘, MIN ≤ MAX) →
- *   기본값 코드(숫자이고 그 범위 안일 때만) → 최소 ≤ 최대 등 관계 확인(어긋나면 해당 축을 파일 값으로 되돌림).
+ *   기본값 코드(숫자이고 그 범위 안일 때만) → 관계 확인: 축마다 최소 ≤ 최대, 최소 ≤ 기본 크기 ≤ 최대(어긋나면 해당 축을 파일 값으로 되돌림).
  *   알 수 없는 코드·숫자가 아닌 값·정수 코드의 소수(POPUP_INTEGER_CODES)·범위 밖 값은 무시하고 ignored에 이유를 남긴다.
  */
 export function applyPopupDefaultCodes(codes: readonly Pick<PopupCodeOption, 'code' | 'codeNm'>[]): PopupDefaultCodeResult {
@@ -189,7 +189,15 @@ export function applyPopupDefaultCodes(codes: readonly Pick<PopupCodeOption, 'co
     result.applied = result.applied.filter((code) => code !== minCode && code !== maxCode);
     result.ignored.push({ code: `${minCode}/${maxCode}`, reason: '최소가 최대보다 큼' });
   }
-  // 4) 기본 창 크기는 최소 크기 이상이어야 한다(너비·높이 입력 하한이 최소 크기라서). 아니면 그 축의 크기·최소를 파일 값으로 되돌린다.
+  // 4) 기본 창 크기는 최대 크기 이하여야 한다(IS063 등 저장 검사가 최대 초과를 막으므로, 아니면 새 폼이 만들자마자 저장 조건을 어긴다, 2026-12-01).
+  //    어긋나면 그 축의 크기·최대를 파일 값으로 되돌린다. 되돌린 크기가 최소보다 작으면 아래 5)가 최소도 되돌린다.
+  for (const [size, max, sizeCode, maxCode] of [['width', 'maximumWidth', 'WIDTH', 'MAXW'], ['height', 'maximumHeight', 'HEIGHT', 'MAXH']] as const) {
+    if (window[size] <= window[max]) continue;
+    window[size] = base.window[size]; window[max] = base.window[max];
+    result.applied = result.applied.filter((code) => code !== sizeCode && code !== maxCode);
+    result.ignored.push({ code: `${sizeCode}/${maxCode}`, reason: '기본 크기가 최대 크기보다 큼' });
+  }
+  // 5) 기본 창 크기는 최소 크기 이상이어야 한다(너비·높이 입력 하한이 최소 크기라서). 아니면 그 축의 크기·최소를 파일 값으로 되돌린다.
   for (const [size, min, sizeCode, minCode] of [['width', 'minimumWidth', 'WIDTH', 'MINW'], ['height', 'minimumHeight', 'HEIGHT', 'MINH']] as const) {
     if (window[size] >= window[min]) continue;
     window[size] = base.window[size]; window[min] = base.window[min];
