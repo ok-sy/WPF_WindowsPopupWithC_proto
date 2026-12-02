@@ -837,7 +837,8 @@ flowchart LR
 | 일반 실행 | `PopupApi.DemoMode=false` | 백그라운드 로그인·자동 조회·결과 전송 |
 | 로컬 Demo | `--demo` 또는 `DemoMode=true`(`DemoType` 생략·`InMemory`) | 내장 샘플과 메모리 응답으로 시연. 실제 서버·DB 저장 없음 |
 | API Demo | `--demo --api` 또는 `DemoMode=true`+`DemoType=Api` | 실제 API를 화면에서 수동 호출. 실제 전달 건·결과 생성 |
-| 진단용 트레이 | `--tray` 또는 관련 설정 | 상태·진단 화면 접근 |
+| 개발용 트레이 | `--tray` 또는 관련 설정(개발/Debug) | 관리 화면·재조회·자동 실행·종료 메뉴 |
+| 운영 트레이 | Release 기본(`PopupAllowExternalConfig=false`) | 항상 표시, **버전정보** 단일 메뉴·더블클릭 |
 
 로컬 Demo 샘플(`DemoPopupDataService`, 12건): 유형별 기본 샘플(텍스트·이미지·동영상·설문·퀴즈)과 선택해서만 띄우는 시나리오 샘플(동영상 + 퀴즈, 푸터 바로가기, 설문 디자인 평가, 2026-11-30 추가 TEXT 글자 배치 비교 5종: 긴 일반 본문·본문 크기 18·서식 글꼴·서식 크기·정렬·좁은 창). 시나리오 샘플은 유형 필터에서 빠지고 `ScenarioFilters`·`MatchesFilter` 한곳에서 판정한다. 글자 배치 샘플은 관리자 「실제 크기로 보기」와 같은 문장으로 줄바꿈·줄 간격을 비교하는 용도다.
 
@@ -849,7 +850,7 @@ API Demo 로그(2026-11-30, TODO51): 'HTTP 원문' 보기는 요청줄·헤더·
 
 API Demo는 자동 폴링과 `nextStatus`에 따른 연속 조회를 하지 않습니다. 일반 실행의 자동 흐름과 구분합니다. JSON Validator와 3117 옵션 샘플의 표시 기능은 진단 도구이며 실제 결과 API·결과 큐를 호출하지 않습니다.
 
-일반 실행은 기본 트레이 없이 동작하며 단일 인스턴스를 사용합니다. 사용자 세션의 최초 일반 실행에서 HKCU 자동 시작을 한 번 등록하고, 이후 시작프로그램에서 해제한 선택을 강제로 되돌리지 않습니다. SYSTEM 계정이나 임시·빌드 출력 위치에서는 자동 시작 등록을 제한합니다.
+개발 일반 실행은 기본 트레이 없이 동작하지만 **운영 빌드는 설정값과 관계없이 트레이를 항상 표시**합니다(2026-12-02). 운영 메뉴는 버전정보 한 개이며, 관리 화면·재조회·자동 실행 토글·종료는 노출하지 않습니다. 버전정보 창은 검정 헤더·상단 X·하단 닫기, Window/버튼 직각(Radius 0), 하단 높이 32 DIP·좌우 Padding 24 DIP·최소 너비 88 DIP, 헤더 로고 없음. 제품명은 실행 어셈블리의 Product 메타데이터(없으면 어셈블리 이름), 버전은 `ClientVersion.Value`로 표시합니다. 실제 배포 제품명 확정은 별도입니다. 앱은 단일 인스턴스를 사용합니다. 사용자 세션의 최초 일반 실행에서 HKCU 자동 시작을 한 번 등록하고, 이후 시작프로그램에서 해제한 선택을 강제로 되돌리지 않습니다. SYSTEM 계정이나 임시·빌드 출력 위치에서는 자동 시작 등록을 제한합니다.
 
 ### 11.2 설정 파일
 
@@ -891,7 +892,7 @@ API Demo는 자동 폴링과 `nextStatus`에 따른 연속 조회를 하지 않�
 | `PopupApi.Auth.Mode` | `None` | `None`, `Static`, `SsoPrototype`. 실제 인증 방식에 맞춰 선택 |
 | `PopupApi.Auth.LoginPath` | `/p/api/wpf/auth/login` | 폐쇄망 예시는 `/p/api/auth/sso/login` |
 | `PopupApi.Auth.PeriodicLoginMinutes` | `60` | 정기 재로그인 주기. 0 이하면 끄고 401 갱신만 사용 |
-| `Startup.TrayEnabled` | `false` | 트레이 표시 여부 |
+| `Startup.TrayEnabled` | `false`(개발) / **운영 강제 true** | 개발 트레이 표시 여부. 운영 빌드는 설정값 무시 |
 | `Startup.AutostartEnabled` | `true` | 사용자 세션 자동 시작 등록 여부 |
 | `Logging.CrashLogEnabled` | `true` | 오류 로그(`%LOCALAPPDATA%\Popup\logs\crash-yyyyMMdd.log`) 기록 여부. 예외 처리·자동 재시작은 값과 관계없이 동작 |
 | `Logging.DisplayDiagnosticsEnabled` | `true` | 화면 변경 진단 로그(`display-yyyyMMdd.log`, 설계 76) 기록 여부. 재배치는 값과 관계없이 동작 |
