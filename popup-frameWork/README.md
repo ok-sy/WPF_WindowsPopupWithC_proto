@@ -1194,12 +1194,50 @@ Demo 관리 화면에서 텍스트·이미지·동영상·설문·퀴즈·동영
 
 | 무엇 | 현재 값 | 수정 위치 | 화면·동작 영향 |
 |---|---|---|---|
-| 제품명(버전정보 창) | 없음 → 어셈블리 이름 `popupSample` 표시 | `Popup/Popup.csproj`의 첫 `<PropertyGroup>`에 `<Product>배포 제품명</Product>` 한 줄 추가 | 트레이 「버전정보」 창의 제품명만 바뀐다. 버전(`X-Client-Version`)·EXE 이름은 그대로 |
+| 제품명(버전정보 창·파일 속성 「제품 이름」) | 없음 → 어셈블리 이름 `popupSample` 표시 | `Popup/Popup.csproj`의 첫 `<PropertyGroup>`에 `<Product>배포 제품명</Product>` 한 줄 추가 | 트레이 「버전정보」 창과 EXE 파일 속성의 제품 이름이 바뀐다. 버전(`X-Client-Version`)·EXE 이름은 그대로 |
 | 자동 시작 등록 이름 | `OksyPopupClient` | `Popup/Services/WindowsStartupService.cs`의 `StartupValueName` | `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` 아래 값 이름(작업 관리자 시작 앱 목록) |
 | 자동 시작 이력 키 | `Software\OksyPopupClient` | 같은 파일의 `DefaultStateRegistryKeyPath` | `HKCU\<키>\AutostartInitialized=1`(첫 실행 1회 등록 기록) |
 | 중복 실행 방지 이름(선택) | `Local\OksyPopupClient.SingleInstance` | `Popup/App.xaml.cs`의 `SingleInstanceMutexName` | 화면 영향 없음. 레지스트리명과 맞추고 싶을 때만 바꾼다 |
 
-- `<AssemblyName>popupSample</AssemblyName>`은 바꾸지 않는다. XAML 리소스 경로(pack URI)가 이 이름을 쓰므로 바꾸면 화면 리소스를 찾지 못한다. EXE 파일 이름을 바꾸려면 배포 단계에서 파일 이름만 바꾼다.
+
+##### EXE 파일 속성(속성 > 자세히)에 보이는 값
+
+어셈블리 이름(`<AssemblyName>`)은 아래 칸들의 **기본값**이다. 「원래 파일 이름·내부 이름」을 뺀 나머지는 어셈블리 이름을 바꾸지 않고 `Popup.csproj` 첫 `<PropertyGroup>`에 속성을 추가해 바꾼다(2026-12-02 Release 빌드 실측).
+
+| 속성 > 자세히 | 현재 값 | 바꾸는 csproj 속성 |
+|---|---|---|
+| 파일 설명(작업 관리자 프로세스 표시 이름) | `popupSample` | `<AssemblyTitle>` |
+| 제품 이름 | `popupSample` | `<Product>` (버전정보 창과 같은 값) |
+| 회사 | `popupSample` | `<Company>` |
+| 저작권 | 비어 있음 | `<Copyright>` |
+| 파일 버전 | `1.0.0.0` | `<FileVersion>` |
+| 제품 버전 | `1.0.0+<Git 커밋>` | `<Version>`. 뒤의 `+커밋`을 빼려면 `<IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>` (서버로 보내는 `X-Client-Version`은 이미 `+` 앞만 씀) |
+| 원래 파일 이름·내부 이름 | `popupSample.dll` | **`<AssemblyName>`** — 아래 절차 |
+
+##### 어셈블리 이름(`<AssemblyName>`) 변경 절차
+
+EXE 파일 이름만 바꾸면 되는 경우에는 이 절차 없이 **배포 때 `popupSample.exe` 파일 이름만 바꿔도** 정상 실행된다(내부 어셈블리 이름은 유지). 이 경우에도 6번(자동 시작 정리)은 필요하다.
+
+어셈블리 이름은 출력 파일 이름이면서 XAML 리소스 경로(`/popupSample;component/...`)에 들어 있다. csproj만 바꾸면 빌드는 되지만 팝업을 여는 순간 스타일·로고를 찾지 못해 오류가 난다.
+
+1. `Popup/Popup.csproj`: `<AssemblyName>popupSample</AssemblyName>` → `<AssemblyName>새이름</AssemblyName>`.
+2. 리소스 경로 8곳(6개 파일)의 `/popupSample;component/` → `/새이름;component/`:
+   `Views/Windows/PopupWindow.xaml` 2곳(스타일·헤더 로고 `HeaderLogo.png`), `Views/Contents/SurveyDesign.cs` 2곳, `Views/Contents/TextPopupView.xaml`·`ImagePopupView.xaml`·`VideoPopupView.xaml`·`Views/Windows/PopupAlert.cs` 각 1곳.
+   `Popup` 폴더에서 한 번에 바꾸기:
+   ```powershell
+   Get-ChildItem -Recurse -Include *.xaml,*.cs | Where-Object { $_.FullName -notmatch '\\(bin|obj)\\' } |
+     ForEach-Object { $t = [IO.File]::ReadAllText($_.FullName); if ($t.Contains('/popupSample;component/')) {
+       [IO.File]::WriteAllText($_.FullName, $t.Replace('/popupSample;component/', '/새이름;component/'), (New-Object Text.UTF8Encoding $true)) } }
+   ```
+   바꾼 뒤 `popupSample;component`가 0건인지 검색한다.
+3. 선택(동작 영향 없음): `app.manifest`의 `assemblyIdentity name="popupSample.app"`, Demo 화면 안내 글자 `popupSample.exe --demo`(`DemoWindow.xaml`·`DemoWindow.Api.cs`).
+4. `Popup/bin`·`Popup/obj`를 지우고 `scripts/build-wpf-offline.ps1`(단일 EXE는 `-SingleFile`)로 다시 빌드한다. 결과는 `publish\win-x64\새이름.exe`.
+5. 확인: TEXT·IMAGE·VIDEO·설문 팝업을 한 번씩 연다(경로가 하나라도 남으면 그 팝업을 열 때 오류), 헤더 로고 표시, 트레이 「버전정보」 제품명(`<Product>`가 없으면 새 어셈블리 이름), 파일 속성.
+6. 이미 실행한 PC의 자동 시작 정리: Run 값에 옛 EXE 경로가 남고, 이력 키(`AutostartInitialized=1`)가 있으면 새 EXE가 다시 등록하지 않아 **자동 시작이 끊긴다**. 아래 `reg delete` 두 줄로 옛 값을 지운 뒤 새 EXE를 한 번 실행하면 다시 등록된다. 프로세스 이름도 바뀌므로 이름으로 종료·감시하는 도구가 있으면 함께 고친다.
+
+바꾸지 않아도 되는 것: 서버 API, `X-Client-Version`(csproj `<Version>`), 내장 appsettings, 중복 실행 방지 이름, 테스트 프로젝트 `InternalsVisibleTo`(폐쇄망 미반입).
+
+##### 레지스트리 이름을 바꿀 때
 - 레지스트리 이름을 바꾸면 이미 실행한 PC에는 옛 값(`Run\OksyPopupClient`, `HKCU\Software\OksyPopupClient`)이 남는다. 새 이름으로는 첫 실행 때 다시 1회 등록되므로, 옛 Run 값이 남아 있으면 로그인 때 두 번 시작을 시도한다(중복 실행 방지 이름을 함께 바꿨다면 실제로 두 개가 뜰 수 있다). 개발·시험 PC에서 실행한 적이 있으면 옛 값 두 개를 지운다: `reg delete "HKCU\Software\Microsoft\Windows\CurrentVersion\Run" /v OksyPopupClient /f`, `reg delete "HKCU\Software\OksyPopupClient" /f`.
 - `appsettings.json`·`WindowsStartupService.cs` 주석에 적힌 `OksyPopupClient`는 설명 글이라 빌드에 영향이 없다. 필요하면 같이 고친다.
 - 검사 코드(`scripts/PopupWindowTests`)는 시험 전용 키를 써서 이름 변경과 무관하다(폐쇄망에는 반입하지 않음).

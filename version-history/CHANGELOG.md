@@ -7,6 +7,7 @@
 - 주요 파일: `popup-frameWork/README.md`, `docs/design/20261028_WPF_백그라운드기본_자동시작_TRAY옵션_TODO.md`, `docs/policies/ACTIVE_TASKS.md`.
 - 검증: 안내한 위치·현재 값을 소스(`Popup.csproj`, `WindowsStartupService.cs`, `App.xaml.cs`, `VersionInfoDialog.xaml.cs`)와 대조. 코드 변경 없음, 빌드·실행 불필요.
 - 상태: 커밋·원격 반영. 폐쇄망 수정·빌드는 폐쇄망 측 작업.
+- 후속 보완(같은 날): 「AssemblyName은 바꾸지 않는다」를 변경 절차로 교체 — csproj, pack URI 8곳(6개 파일) 일괄 치환 명령, 선택 항목(app.manifest·Demo 안내 글자), bin/obj 삭제 후 재빌드, 유형별 팝업·로고·버전정보 확인, 자동 시작 Run 값·이력 키 정리. EXE 파일 속성 표 추가(Release 빌드 `VersionInfo` 실측: 파일 설명·제품 이름·회사 = AssemblyName 기본값, 원래 파일 이름·내부 이름 = `popupSample.dll`, 제품 버전 `1.0.0+커밋`) — `<AssemblyTitle>`·`<Product>`·`<Company>`·`<Copyright>`·`<FileVersion>`·`<Version>`으로 AssemblyName 변경 없이 바꿀 수 있고, 원래 파일 이름만 AssemblyName 변경이 필요함을 정리. 검증: 참조 위치를 소스 검색(`popupSample;component` 8건)으로 대조, `ClientVersion.ReadVersion`이 `+` 앞만 쓰는 것 확인. 임시 사본에서 절차 수행(AssemblyName `renamedPopup` + 경로 치환, bin·obj 삭제 후 빌드) → PopupWindowTests 6개 검사 240건 통과(설문·이미지·OX·영상 푸터·버전정보 창), EXE 속성 원래 파일 이름 `renamedPopup.dll` 확인. csproj만 빠진 상태(경로만 치환)에서는 팝업 생성 시 XAML 리소스 오류로 실패함도 확인. 폐쇄망 빌드 스크립트·단일 EXE로는 미수행.
 
 ## 2026-12-02-04 — dev: 14_운영반입소스_주석간략화_추가
 
