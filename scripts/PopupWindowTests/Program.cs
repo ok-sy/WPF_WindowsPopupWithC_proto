@@ -119,6 +119,7 @@ internal static class Program
         CheckRegressionB2356();
         CheckSurveyCompletedNotice();
         CheckBackgroundStartupA16();
+        CheckVersionInfo20261202();
         CheckOverlayCleanupOnFailure44();
         CheckDisplayChangeRecovery76();
         CheckOverlayDefault52();
@@ -2078,6 +2079,31 @@ internal static class Program
      *  숨김 시작: 화면 밖·비활성으로 Show 후 숨기고 가운데로 되돌린다.
      *  레지스트리는 HKCU\Software\OksyPopupClient.Tests 아래 테스트 키만 쓰고 끝나면 지운다(실제 Run 키는 건드리지 않음).
      */
+    /// <summary>운영 버전정보 창은 공통 PopupAlert와 독립이며 모든 모서리·버튼이 직각이다.</summary>
+    private static void CheckVersionInfo20261202()
+    {
+        var dialog = new VersionInfoDialog();
+        Check(dialog.WindowStyle == WindowStyle.None && dialog.ResizeMode == ResizeMode.NoResize
+            && !dialog.ShowInTaskbar && dialog.Width == 360, "[20261202] version window is small, fixed and has custom chrome");
+        var border = (Border)dialog.FindName("VersionOuterBorder");
+        Check(border.CornerRadius == new CornerRadius(0), "[20261202] version window has square corners");
+        var footer = (Button)dialog.FindName("VersionCloseButton");
+        Check(footer.Height == 32 && footer.MinWidth == 88
+            && footer.Padding.Left == 24 && footer.Padding.Right == 24,
+            "[20261202] footer button height 32, horizontal padding 24, minimum width 88");
+        var header = (Button)dialog.FindName("VersionHeaderCloseButton");
+        Check(header.Width == 40 && header.Height == 40, "[20261202] titlebar close button has 40 DIP target");
+        var product = (TextBlock)dialog.FindName("ProductNameText");
+        var version = (TextBlock)dialog.FindName("VersionText");
+        Check(!string.IsNullOrWhiteSpace(product.Text) && version.Text == ClientVersion.Value,
+            "[20261202] product metadata and actual API client version are shown");
+        // 운영 트레이는 false 설정과 무관하게 켜지고, 개발 환경의 명시 false는 유지한다.
+        bool expected = !BuildProfile.AllowsExternalConfiguration;
+        Check(StartupOptions.Resolve(LaunchArguments.Parse(Array.Empty<string>()), _ => null, false, true).TrayEnabled == expected,
+            "[20261202] production forces tray; development respects configured false");
+        dialog.Close();
+    }
+
     private static void CheckBackgroundStartupA16()
     {
         Check(Popup.Services.LaunchArguments.Parse(new[] { "--tray" }).Tray && Popup.Services.LaunchArguments.Parse(new[] { "-Tray" }).Tray
@@ -2087,10 +2113,11 @@ internal static class Program
             Popup.Services.StartupOptions.Resolve(Popup.Services.LaunchArguments.Parse(args),
                 name => name == Popup.Services.StartupOptions.TrayEnvironmentVariable ? tray
                     : name == Popup.Services.StartupOptions.AutostartEnvironmentVariable ? autostart : null);
-        Check(Resolve(Array.Empty<string>(), null, null) == new Popup.Services.StartupOptions(false, true), "[A-1 6] default: no tray, autostart on");
+        bool prodTray = !Popup.Services.BuildProfile.AllowsExternalConfiguration;
+        Check(Resolve(Array.Empty<string>(), null, null) == new Popup.Services.StartupOptions(prodTray, true), "[A-1 6] developer: no tray; production: tray required; autostart on");
         Check(Resolve(new[] { "--tray" }, "false", null).TrayEnabled, "[A-1 6] --tray wins over WPF_POPUP_TRAY_ENABLED=false");
         Check(Resolve(Array.Empty<string>(), " TRUE ", null).TrayEnabled && Resolve(Array.Empty<string>(), "1", null).TrayEnabled
-            && !Resolve(Array.Empty<string>(), "maybe", null).TrayEnabled && !Resolve(Array.Empty<string>(), "", null).TrayEnabled,
+            && Resolve(Array.Empty<string>(), "maybe", null).TrayEnabled == prodTray && Resolve(Array.Empty<string>(), "", null).TrayEnabled == prodTray,
             "[A-1 6] tray env accepts true/1, invalid or empty falls back to false");
         Check(!Resolve(Array.Empty<string>(), null, "false").AutostartEnabled && !Resolve(Array.Empty<string>(), null, "off").AutostartEnabled
             && Resolve(Array.Empty<string>(), null, "yes").AutostartEnabled && Resolve(Array.Empty<string>(), null, "maybe").AutostartEnabled,
@@ -2104,11 +2131,11 @@ internal static class Program
                 configuredTray, configuredAutostart);
         Check(Configured(Array.Empty<string>(), null, null, true, false) == new Popup.Services.StartupOptions(true, false),
             "[A-1 6] appsettings Startup values apply when there is no argument or environment variable");
-        Check(Configured(Array.Empty<string>(), "false", "true", true, false) == new Popup.Services.StartupOptions(false, true),
+        Check(Configured(Array.Empty<string>(), "false", "true", true, false) == new Popup.Services.StartupOptions(prodTray, true),
             "[A-1 6] environment variables win over appsettings");
         Check(Configured(new[] { "--tray" }, null, null, false, null).TrayEnabled
             && Configured(Array.Empty<string>(), "maybe", "maybe", true, false) == new Popup.Services.StartupOptions(true, false)
-            && Configured(Array.Empty<string>(), null, null, null, null) == new Popup.Services.StartupOptions(false, true),
+            && Configured(Array.Empty<string>(), null, null, null, null) == new Popup.Services.StartupOptions(prodTray, true),
             "[A-1 6] --tray wins over appsettings false, invalid environment values fall back to appsettings, nothing set uses defaults");
         // 주석·끝 쉼표가 있는 실제 appsettings.json(EXE 옆 파일 또는 내장 리소스)을 읽고 Startup 항목을 가져온다.
         var load = typeof(Popup.MainWindow).GetMethod("LoadPopupClientSettings", BindingFlags.Static | BindingFlags.NonPublic)!;
