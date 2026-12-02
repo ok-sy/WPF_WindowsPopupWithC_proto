@@ -838,7 +838,7 @@ flowchart LR
 | 로컬 Demo | `--demo` 또는 `DemoMode=true`(`DemoType` 생략·`InMemory`) | 내장 샘플과 메모리 응답으로 시연. 실제 서버·DB 저장 없음 |
 | API Demo | `--demo --api` 또는 `DemoMode=true`+`DemoType=Api` | 실제 API를 화면에서 수동 호출. 실제 전달 건·결과 생성 |
 | 개발용 트레이 | `--tray` 또는 관련 설정(개발/Debug) | 관리 화면·재조회·자동 실행·종료 메뉴 |
-| 운영 트레이 | Release 기본(`PopupAllowExternalConfig=false`) | 항상 표시, **버전정보** 단일 메뉴·더블클릭 |
+| 운영 트레이 | Release 기본(`PopupAllowExternalConfig=false`), 일반 실행 | 항상 표시, **버전정보** 단일 메뉴·더블클릭(`-Demo`는 시연 메뉴 유지) |
 
 로컬 Demo 샘플(`DemoPopupDataService`, 12건): 유형별 기본 샘플(텍스트·이미지·동영상·설문·퀴즈)과 선택해서만 띄우는 시나리오 샘플(동영상 + 퀴즈, 푸터 바로가기, 설문 디자인 평가, 2026-11-30 추가 TEXT 글자 배치 비교 5종: 긴 일반 본문·본문 크기 18·서식 글꼴·서식 크기·정렬·좁은 창). 시나리오 샘플은 유형 필터에서 빠지고 `ScenarioFilters`·`MatchesFilter` 한곳에서 판정한다. 글자 배치 샘플은 관리자 「실제 크기로 보기」와 같은 문장으로 줄바꿈·줄 간격을 비교하는 용도다.
 
