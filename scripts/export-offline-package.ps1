@@ -19,6 +19,12 @@ POL-15-01 : 배포 범위
   6-offline-packages  (선택 -IncludeDevDependencies) NuGet·SDK 개발 의존 — 통합 TGZ에는 넣지 않는다
   9-git-history       2026-12-02 폐기. Git 이력 번들은 더 이상 만들지 않는다(-GitHistoryDir·export-git-history-bundle.sh 삭제).
 
+소스 주석 간략화(TODO14 후속, 2026-12-02): 2-zero-rule-web·3-popup-frameWork의 .cs·.xaml·.ts·.tsx는 묶음 사본에서
+주석 덩어리마다 기능 설명 1~2줄만 남긴다(scripts/simplify-export-comments.cjs). 저장소 작업 트리·Git 원본의 상세 주석은 그대로다.
+  - 웹 M 파일은 baseline에 이미 있던 주석을 고치지 않는다. -CommentKeepPaths 아래(인계 샘플)는 고치지 않는다.
+  - 검증: 주석을 뺀 코드 비교(TS는 TypeScript 토큰), 대상 외 파일 바이트 동일, WPF는 원본·결과를 Release·Debug로 각각 빌드해 DLL 해시 동일.
+    하나라도 어긋나면 패키지 생성을 중단한다. 결과 목록은 COMMENTS-<묶음>.txt. -KeepFullComments면 간략화하지 않는다.
+
 같은 날짜 반입은 폴더 하나·TGZ 하나로 합친다. 날짜 뒤에 이름을 붙인 별도 폴더·압축을 만들지 않고, 같은 날 추가분은 옵션을 모두 지정해 -Force로 다시 만든다.
 
 이유: 폐쇄망에는 zero-rule-server/zero-rule-web 전체가 이미 있으므로 팝업 관련 변경분만 반입하고,
@@ -57,6 +63,10 @@ param(
     [string]$GitInstallerPath = "",
     # 선택: scripts/prepare-offline-npm.cjs 출력 폴더(pnpm store 묶음). 지정하면 5-npm-ckeditor 묶음으로 통합 TGZ에 넣는다.
     [string]$NpmBundleDir = "",
+    # 소스 주석 간략화(TODO14 후속): 고치지 않을 경로 접두사(주석이 곧 인계 설명인 웹 샘플). -KeepFullComments면 간략화 자체를 하지 않는다.
+    [string[]]$CommentKeepPaths = @("zero-rule-web/main/src/features/PopupcommonComponent/sample/"),
+    [int]$CommentMaxLines = 2,
+    [switch]$KeepFullComments,
     [switch]$UseWorkingChangelog,
     [switch]$IncludeDevDependencies,
     # 5-npm-ckeditor에 pnpm 설치용 파일(pnpm-store-v3.tgz·install-pnpm-store.ps1·package.json·pnpm-lock.yaml·collect-workspace-manifest.ps1)도 넣는다.
@@ -214,6 +224,65 @@ try {
         -ExcludeExtensions @(".exe", ".dll", ".pdb", ".deps.json", ".runtimeconfig.json", ".cache", ".user") `
         -ExcludePatterns @() `
         -ExtraFiles @("global.json", "NuGet.config", "scripts/build-wpf-offline.ps1", "scripts/set-wpf-api-target.ps1", "scripts/wpf-api-targets.json")
+    # 소스 주석 간략화(TODO14 후속): 묶음 사본만 고친다. 원본 사본·기준 파일·검증 빌드는 .offline-verify\comments-<날짜> 아래에 둔다.
+    $commentReports = @()
+    if (-not $KeepFullComments) {
+        $node = Get-Command node -ErrorAction SilentlyContinue
+        if (-not $node) { throw "주석 간략화에 Node.js가 필요합니다(-KeepFullComments로 건너뛸 수 있음)" }
+        $tsModule = Join-Path $repositoryRoot "zero-rule-web\node_modules\typescript"
+        if (-not (Test-Path -LiteralPath (Join-Path $tsModule "package.json"))) { throw "TypeScript 모듈 없음: $tsModule (zero-rule-web 의존성 설치 필요)" }
+        if ([string]::IsNullOrWhiteSpace($NuGetBundle)) { $NuGetBundle = Join-Path $exportsRoot "20261006\6-offline-packages" }
+        if (-not (Test-Path -LiteralPath $NuGetBundle)) { throw "NuGet 반입본 없음(주석 간략화 빌드 비교용): $NuGetBundle" }
+        $simplifier = Join-Path $repositoryRoot "scripts\simplify-export-comments.cjs"
+        $commentWork = Join-Path $repositoryRoot ".offline-verify\comments-$Date"
+        if (Test-Path -LiteralPath $commentWork) { Remove-Item -LiteralPath $commentWork -Recurse -Force }
+        New-Item -ItemType Directory -Force (Join-Path $commentWork "orig") | Out-Null
+        # 웹 M 파일의 baseline 원본(업스트림에 이미 있던 주석은 고치지 않기 위해)
+        $baselineDir = Join-Path $commentWork "baseline"
+        New-Item -ItemType Directory -Force $baselineDir | Out-Null
+        $modified = @(Get-Content -Encoding UTF8 (Join-Path $OutputRoot "MANIFEST-2-zero-rule-web.txt") | Where-Object { $_ -match "^M`t" } | ForEach-Object { ($_ -split "`t")[1] })
+        if ($modified) {
+            $baselineTar = Join-Path $commentWork "baseline.tar"
+            & git -C $worktree archive --format=tar -o $baselineTar $WebBaseline -- @modified
+            if ($LASTEXITCODE -ne 0) { throw "웹 baseline 파일 추출 실패" }
+            & tar -xf $baselineTar -C $baselineDir
+            if ($LASTEXITCODE -ne 0) { throw "웹 baseline 파일 풀기 실패" }
+        }
+        $keepArgs = @(); foreach ($keepPath in $CommentKeepPaths) { $keepArgs += @("--keep", $keepPath) }
+        foreach ($bundle in @("2-zero-rule-web", "3-popup-frameWork")) {
+            $bundlePath = Join-Path $OutputRoot $bundle
+            Copy-Item -LiteralPath $bundlePath -Destination (Join-Path $commentWork "orig\$bundle") -Recurse
+            $report = Join-Path $OutputRoot "COMMENTS-$bundle.txt"
+            $extra = @(); if ($bundle -eq "2-zero-rule-web") { $extra = @("--baseline", $baselineDir) }
+            & node $simplifier simplify --root $bundlePath --report $report --max $CommentMaxLines --ts $tsModule @keepArgs @extra
+            if ($LASTEXITCODE -ne 0) { throw "주석 간략화 실패: $bundle" }
+            & node $simplifier verify --orig (Join-Path $commentWork "orig\$bundle") --root $bundlePath --ts $tsModule
+            if ($LASTEXITCODE -ne 0) { throw "주석 간략화 검증 실패: $bundle" }
+            $commentReports += "COMMENTS-$bundle.txt"
+        }
+        # WPF: 원본·간략화 소스를 각각 빌드해 DLL이 같은지 확인한다(주석은 IL에 들어가지 않는다).
+        # Debug는 #if 개발 전용 코드·Debug 전용 호출까지 보려고 함께 빌드하며, XAML 줄 번호 정보(BAML)는 끈다. PDB는 만들지 않는다.
+        $dllHashes = @{}
+        foreach ($variant in @("orig", "new")) {
+            $buildRoot = Join-Path $commentWork "build-$variant"
+            New-Item -ItemType Directory -Force $buildRoot | Out-Null
+            Copy-Item -Path (Join-Path $NuGetBundle "*") -Destination $buildRoot -Recurse -Force
+            $sourceBundle = if ($variant -eq "orig") { Join-Path $commentWork "orig\3-popup-frameWork" } else { Join-Path $OutputRoot "3-popup-frameWork" }
+            Copy-Item -Path (Join-Path $sourceBundle "*") -Destination $buildRoot -Recurse -Force
+            $project = Join-Path $buildRoot "popup-frameWork\Popup\Popup.csproj"
+            foreach ($configuration in @("Release", "Debug")) {
+                & dotnet build $project -c $configuration -p:DebugType=none -p:XamlDebuggingInformation=false -nologo -v q | Out-Null
+                if ($LASTEXITCODE -ne 0) { throw "주석 비교 빌드 실패: $variant $configuration" }
+                $dll = Get-ChildItem -LiteralPath (Join-Path $buildRoot "popup-frameWork\Popup\bin\$configuration") -Recurse -Filter "popupSample.dll" | Select-Object -First 1
+                $dllHashes["$variant-$configuration"] = (Get-FileHash -LiteralPath $dll.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+            }
+        }
+        foreach ($configuration in @("Release", "Debug")) {
+            if ($dllHashes["orig-$configuration"] -ne $dllHashes["new-$configuration"]) { throw "주석 간략화 후 WPF $configuration DLL이 다릅니다" }
+            Write-Host "[comments] WPF $configuration DLL 동일 $($dllHashes["new-$configuration"].Substring(0, 12))"
+        }
+    }
+    else { Write-Host "[comments] 간략화하지 않음(-KeepFullComments)" }
     # 문서: docs/interfaces/OLD는 Git 제외 로컬 보관, AGENTS.md는 개발 저장소 작업 규칙이라 넣지 않는다.
     $docRoots = @("docs", "api")
     if ($IncludeDb) { $docRoots = @("docs", "db", "api") } else { Write-Host "[4-docs] db 넣지 않음(-IncludeDb 없음)" }
@@ -350,6 +419,10 @@ try {
     if ($NotesFile) { $notes = (Get-Content -Encoding UTF8 -Raw $NotesFile).TrimEnd() }
     $previousText = "직전 반입본 없음"
     $previousDeletes = ""
+    $commentNote = "소스 주석: 개발 원본 그대로(-KeepFullComments)."
+    if (-not $KeepFullComments) {
+        $commentNote = "소스 주석: 2-zero-rule-web·3-popup-frameWork의 .cs·.xaml·.ts·.tsx는 반입용으로 주석 덩어리마다 기능 설명 1~$($CommentMaxLines)줄만 남겼다(코드·설정·빌드 결과 동일 확인, 목록 COMMENTS-*.txt). 상세 설계 근거·이력은 개발 저장소 원본과 4-docs 문서에 있다. 인계 샘플($($CommentKeepPaths -join ', '))과 웹 baseline에 원래 있던 주석은 고치지 않았다."
+    }
     $gitHistoryNote = "Git 이력 번들(9-git-history)은 2026-12-02부터 만들지 않는다. 이전 번들에서 subtree로 연결한 폐쇄망 웹·WPF Git 폴더는 더 이상 번들 pull로 갱신하지 않고 이 TAR 소스로 덮어쓴다."
     $serverRow = "| (서버) | 넣지 않음 — 서버·DB는 폐쇄망 구조가 달라 요청 시에만 반입. 필요하면 이전 반입본에서 복원 | - |`n"
     if ($server) {
@@ -380,6 +453,8 @@ $($serverRow)| 2-zero-rule-web.tar | 관리자 웹 팝업 기능 신규(A $($web
 | 3-popup-frameWork.tar | WPF 소스 $wpf 파일, 오프라인 빌드 스크립트 | 소스 트리 덮어쓰기. MockSso·Popup.slnx는 반입하지 않으며 이전 반입분은 DELETE 목록으로 삭제. EXE/DLL/PDB/bin/obj/publish·검증 하네스·개인 launchSettings 제외 |
 | 4-docs.tar | $docsLabel $docs 파일 | 계약 문서 확인 |
 $($npmRow)
+$commentNote
+
 $gitHistoryNote
 
 삭제: $deleteName(누적 $($cumulative.Count)개).$previousDeletes
@@ -435,7 +510,7 @@ SOURCE-SHA256SUMS.txt는 반입 소스 파일별, SHA256SUMS.txt는 개별 TAR, 
     }
     $sourceSums | Set-Content -Encoding UTF8 (Join-Path $OutputRoot "SOURCE-SHA256SUMS.txt")
 
-    $payload = @("README-IMPORT.md", "SHA256SUMS.txt", "SOURCE-SHA256SUMS.txt", $deleteName)
+    $payload = @("README-IMPORT.md", "SHA256SUMS.txt", "SOURCE-SHA256SUMS.txt", $deleteName) + $commentReports
     if ($npmCount -gt 0) {
         foreach ($extra in @("cleanup-after-import.ps1", "CKEDITOR-KEEP.txt")) {
             $sums += "$((Get-FileHash -LiteralPath (Join-Path $OutputRoot $extra) -Algorithm SHA256).Hash.ToLower())  $extra"

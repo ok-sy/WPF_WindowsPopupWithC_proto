@@ -1,5 +1,20 @@
 # 변경 이력
 
+## 2026-12-02-04 — dev: 14_운영반입소스_주석간략화_추가
+
+- 이유: 폐쇄망에 전달하는 소스는 기능 설명 1~2줄 수준의 주석만 두고, 로컬·Git 원본의 설계 근거·이력 주석은 유지하기 위한 TODO14 후속 구현. 방식은 반입 패키지 사본에서 변환, 범위는 웹·WPF, Git 이력 번들은 폐기(2026-12-02-03)로 결정.
+- 변경:
+  - `scripts/simplify-export-comments.cjs` 신규: `simplify`는 묶음 폴더의 `.cs`·`.xaml`·`.ts`·`.tsx` 주석 덩어리(연속 `//`, `///`, 여러 줄 `/* */`·`<!-- -->`)마다 기능 설명 2줄만 남김. 정책 번호만 있는 줄·`- in/out` 줄·구분선은 다른 설명이 없을 때만 남기고, 블록 여닫는 줄·문서 주석 XML 태그 줄은 항상 유지. `[실연동]`·`[옵션]`·`[주의]` 등 표식과 보안·라이선스 줄 보존, 도구 지시어 덩어리 통째 보존. `--keep` 경로·`--baseline`(웹 M 파일의 원래 주석) 제외. `verify`는 원본 사본과 결과를 비교(TS는 TypeScript 토큰 열, C#·XAML은 주석 제거 후 코드, 대상 외 파일 바이트·파일 목록·BOM·줄바꿈).
+  - `scripts/export-offline-package.ps1`: WPF 묶음 생성 뒤 간략화 단계 추가. 원본 사본·웹 baseline 파일을 `.offline-verify\comments-<날짜>`에 두고 simplify·verify 실행, WPF 원본·결과를 NuGet 반입본으로 Release·Debug(`DebugType=none`, `XamlDebuggingInformation=false`) 빌드해 `popupSample.dll` 해시 비교. 하나라도 어긋나면 중단. `COMMENTS-<묶음>.txt`를 TGZ에 넣고 README-IMPORT에 안내. 옵션 `-KeepFullComments`·`-CommentMaxLines`·`-CommentKeepPaths`(기본: 웹 인계 샘플 `features/PopupcommonComponent/sample/`).
+  - 문서: TODO14 후속(결정·구현·검증), ACTIVE_TASKS, `OFFLINE_WPF_BUILD.md` 4절.
+- 주요 파일: `scripts/simplify-export-comments.cjs`, `scripts/export-offline-package.ps1`, `docs/design/14_폐쇄망_반입_및_UI_보완_TODO.md`, `OFFLINE_WPF_BUILD.md`.
+- 검증:
+  - DLL 비교 방식 사전 확인: 같은 소스를 다른 경로에서 빌드해도 Release DLL 동일, 주석만 지우면 동일, 실제 리터럴을 바꾸면 달라짐. Debug는 XAML 줄 정보 때문에 달라져 `XamlDebuggingInformation=false`로 끄고 동일 확인.
+  - 20261202 반입본 사본 대상 단독 실행: 웹 56·WPF 83 파일 간략화, verify 불일치 0, WPF Release·Debug DLL 해시 원본과 동일.
+  - 반입 스크립트 시험 생성(HEAD 71cc241, `-Date 20261203`, 임시 출력 폴더): 웹 대상 63개 중 54개·801줄, WPF 대상 94개 중 83개·1,675줄 삭제, 검증 불일치 0, Release·Debug DLL 동일, TAR·TGZ 검사 통과. 생성 전후 `popup-frameWork`·`zero-rule-web` 작업 트리 변경 없음.
+  - 짧은 경로(8.3 이름)를 `-OutputRoot`로 주면 기존 TAR 목록 대조에서 상대 경로 계산이 어긋나 실패함(이번 변경과 무관, 긴 경로로 실행).
+- 상태: 커밋·원격 반영. 실제 `offline-export` 반입본 생성(`-VerifyBuild` 포함)과 폐쇄망 적용 확인은 다음 반입 때 진행.
+
 ## 2026-12-02-03 — dev: 14_Git이력번들반입_삭제
 
 - 이유: 폐쇄망 반입에서 Git 이력 번들(9-git-history)을 더 이상 쓰지 않기로 결정. TODO14 후속(반입 소스 주석 간략화)에서 번들은 원본 주석·이력을 그대로 담아 간략화 사본과 충돌하고, 폐쇄망 웹·WPF 폴더도 TAR 소스로 갱신할 수 있어 번들 유지 비용(필터 규칙 고정·연속성 확인)이 필요 없어짐.
