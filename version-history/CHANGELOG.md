@@ -1,5 +1,19 @@
 # 변경 이력
 
+## 2026-12-02-01 — dev: 운영트레이_버전정보안내창_구현
+
+- 이유: 운영 EXE의 트레이를 기본 표시하고 사용자 메뉴를 버전정보로 제한하며, 클라이언트가 선호하는 Windows 기본 알림창에 가까운 직각형 버전정보 창 제공.
+- 변경:
+  - `StartupOptions.Resolve`: 운영 빌드(`BuildProfile.AllowsExternalConfiguration=false`)는 내장 `Startup.TrayEnabled=false`에도 tray=true 고정. 개발/Debug는 명령행·환경변수·설정 우선순위 유지.
+  - `App.CreateTrayIcon`: 운영은 「버전정보」 한 항목만 노출, 트레이 더블클릭도 동일 창. 개발·Demo 트레이의 관리 화면·재조회·자동 실행 토글·종료는 유지. 창 중복 생성 방지·앱 종료 처리.
+  - `VersionInfoDialog.xaml(.cs)`: 전용 Window, 검정 Header·상단 X·하단 닫기, Window·버튼 Radius 0, 하단 Height 32 DIP·MinWidth 88 DIP·좌우 Padding 24 DIP, 로고 없음. 제품명 AssemblyProduct 메타데이터(없으면 어셈블리 이름), 버전 ClientVersion.Value. 일반 팝업 및 PopupAlert 수정 없음.
+  - `PopupWindowTests.CheckVersionInfo20261202`: 빌드별 TrayEnabled·안내창의 외곽·버튼·버전 표시 속성 검사 추가. 기존 CheckBackgroundStartupA16의 운영 프로필 기본 Tray 기대값 보완.
+  - TODO(20261028)·설계75·POL-15·ACTIVE_TASKS·WPF 사양 2종·WPF README·설정 주석을 정합성 갱신.
+- 주요 파일: `popup-frameWork/Popup/App.xaml.cs`, `Services/StartupOptions.cs`, `Views/Windows/VersionInfoDialog.xaml(.cs)`, `scripts/PopupWindowTests/Program.cs`.
+- 검증: Git 기준 소스 정적 검토 및 변경 파일·설정·문서 참조 대조. 실행 환경에 Windows .NET SDK가 없어 컴파일, PopupWindowTests 실행, 운영 EXE·단일 파일 빌드, Windows/폐쇄망 실화면은 미검증.
+- 남은 사항: **공식 배포 제품명 미확정**. 현재는 프로젝트 어셈블리 Product 값 사용; 확정 시 `Popup.csproj`의 `<Product>`를 승인된 값으로 지정. 실제 트레이 메뉴·X/하단 닫기·Esc·Enter·DPI·업무 폴링 연속성을 실기기에서 검증.
+- 상태: 구현 소스·테스트 정의·문서 Git 반영, 실행 검증 대기. 서버·Oracle·관리자 웹·API 계약 변경 없음.
+
 ## 2026-12-01-04 — docs: 20261202 반입본 생성
 
 - 이유 · 반입 준비. 폐쇄망 적용이 확인된 20261126(53d4d41) 이후 API 경로 설정화·Demo 도구(TODO51), IS063 공통코드 스토어·import 진입점(TODO68·69), 미리보기 표시 모드·본문 줄높이·기본 글꼴(TODO61-23·24), 취소선 위치(TODO62-5), 샘플 저장 검증·0101 기본 크기 검증이 쌓임.
