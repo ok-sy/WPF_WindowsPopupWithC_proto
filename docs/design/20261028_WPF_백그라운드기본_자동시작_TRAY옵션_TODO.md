@@ -41,3 +41,30 @@
 - [x] 구현 때 WPF 실행 README, ALL/MINIMAL 명세 및 관련 설정 문서를 함께 검토·갱신한다. — 2026-11-03: popup-frameWork/README 시작 순서·설정 표, ALL_SPEC 실행 행. MINIMAL_SPEC은 팝업 JSON 최소 범위라 변경하지 않음.
 
 2026-11-03 코드·단위 검사·문서 반영. 실제 Windows 로그인 자동 시작·트레이 표시·서버 연동 업무 팝업 실기동은 수행하지 않았다(R4).
+
+## 후속 — 2026-12-02 운영 빌드 트레이·버전정보 안내창
+
+**합의:** 운영 빌드(BuildProfile.Prod)는 트레이를 항상 켠다. 트레이 메뉴에는 **버전정보 한 항목만** 두며 트레이 더블클릭도 같은 창을 연다. 개발·Demo 빌드는 기존 진단/종료 메뉴를 유지한다. 기존 업무 팝업·PopupAlert·자동 시작·API 폴링·업데이트 426 처리에는 영향이 없어야 한다.
+
+- [x] **운영 트레이 true 강제**: `StartupOptions.Resolve()`에서 운영 빌드이면 내장 설정 `Startup.TrayEnabled=false`에도 true. Debug 및 외부 설정 허용 개발 빌드는 기존 우선순위 유지. `appsettings.json` 공통 값을 변경하지 않는다.
+- [x] **운영 메뉴 한 항목**: `App.CreateTrayIcon()`에서 운영은 `버전정보`만 표시하며 관리 화면·재조회·자동 시작 토글·종료 및 구분선을 제거한다. 운영 더블클릭도 버전정보를 연다. 개발·Demo 메뉴는 현행 유지.
+- [x] **전용 버전정보 창**: `Views/Windows/VersionInfoDialog.xaml(.cs)`. Windows 기본 알림에 가까운 작은 고정 창, 검정 Header(제목: 버전 정보), 로고 없음, 상단 X와 하단 닫기. 창·헤더·두 버튼 모두 `CornerRadius=0`. 하단 닫기 버튼 `Height=32`, `MinWidth=88`, `Padding=24,0`, 하단 우측 정렬. Enter/Esc·X 모두 안내창만 종료.
+- [x] **본문 정보 2종**: 제품명은 실행 어셈블리의 `AssemblyProductAttribute`(없으면 어셈블리 이름)를 사용하고, 버전은 API `X-Client-Version`과 같은 `ClientVersion.Value` 사용. 레퍼런스 `i-oneNet V4.0` / `FTC V4.0.4 S001`는 그대로 하드코딩하지 않으며 구성요소·서버 정보 표시 안 함.
+- [x] **공통 UI 비변경**: 기존 `PopupAlert`, `PopupWindow`, 공통 ActionButtonStyle 수정 없음. `App.ExitAgent()`와 Windows 종료·로그오프, 426 동작 유지.
+- [x] **회귀검사 코드 추가**: `scripts/PopupWindowTests/Program.cs`의 `CheckVersionInfo20261202()`에서 창·버튼 크기·제품명·버전·빌드별 TrayEnabled를 검사한다. 기존 `CheckBackgroundStartupA16` 기대값을 운영/개발 프로필에 맞춰 수정한다. **추가 코드의 실제 테스트 실행은 미실시.**
+
+### 구현 전에 결정할 사항 중 남은 항목
+
+| 항목 | 이유·선택지 | 추천·영향 |
+|---|---|---|
+| 실제 배포 제품명 | 공식 제품명이 제공되지 않았으며 프로젝트 출력명은 `popupSample`이다. A. 현재 어셈블리 Product 사용, B. 배포 시 `Popup.csproj` `<Product>`로 명시 | **A로 구현, B는 실제 배포명 승인 후 적용**. 명칭 변경은 안내창의 제품명에만 반영하며 API 버전은 바꾸지 않는다 |
+| 운영 종료 절차 | 트레이 종료 제거 시 사용자에게 앱 강제 종료 UI가 없다. A. 기존 정책대로 Windows 로그오프/종료·426/관리 도구 이용, B. 사용자 종료 메뉴 복구 | **A 유지**. 사용자 일반 종료 기능을 신설하지 않는 기존 결정을 따르며 보수·재시작 절차는 반입 시 별도 확인 |
+
+### 구현 후 남은 검증
+
+- [ ] Debug(개발)/Release(운영, `PopupAllowExternalConfig=false`) 빌드 및 `dotnet run --project scripts/PopupWindowTests` 전체 회귀.
+- [ ] 운영 EXE를 내장 `TrayEnabled=false`로 실행해 실제 트레이 표시·버전정보 단일 메뉴·더블클릭·중복 열기·X/닫기/Enter/Esc를 확인. 팝업 종료 후 앱·폴링 유지.
+- [ ] 개발·Demo 트레이 메뉴 4개 및 `--tray`, 환경변수 true/false 회귀. 운영에서 외부 appsettings·환경변수가 트레이를 바꾸지 않는지 확인.
+- [ ] Windows 배율 100/125/150/175%, 화면 경계·Tab 포커스·클릭·문구 잘림. 단일 EXE·폐쇄망 실제 반입본 확인.
+
+**2026-12-02 정적 검토:** 코드 및 회귀검사 추가, Git 기반 소스 대조만 수행. Windows/WPF 빌드·실화면 검증은 완료로 표시하지 않음.
