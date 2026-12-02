@@ -16,6 +16,8 @@ namespace Popup.Services
      *   Release에서 개발 EXE가 필요하면 명시적으로 -p:PopupAllowExternalConfig=true 를 준다
      *   (scripts/build-wpf-offline.ps1 -DevConfig).
      * - 명령행 인자(-Demo·-Api·--tray)는 이 분리 대상이 아니다(설계 75 결정: 기존 인자 유지).
+     * - 운영 트레이(2026-12-02): StartupOptions.Resolve에서 true 강제, App.CreateTrayIcon은 버전정보 단일 메뉴.
+     *   개발·Demo 트레이의 기존 진단/종료 메뉴에는 영향이 없다.
      * - Windows·.NET 런타임이 쓰는 일반 환경변수(DOTNET_*, WebView2 등)는 범위 밖이다.
      */
     public static class BuildProfile
