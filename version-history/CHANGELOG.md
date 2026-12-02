@@ -1,5 +1,13 @@
 # 변경 이력
 
+## 2026-12-02-07 — docs: 20261202 반입본 미반입·삭제
+
+- 이유: 20261202 반입본(기준 1594813)을 폐쇄망에 반입하지 못해, 다음 반입은 폐쇄망 적용이 확인된 20261126(53d4d41)을 직전 기준으로 다시 만들 필요.
+- 변경: 로컬 산출물 `offline-export/20261202/`(약 90MB)와 `.offline-cache/git-history-20261202/`(약 8.1MB, 번들 폐기로 사용처 없음) 삭제. 변경 요약 `.offline-cache/notes-20261202.md`는 다음 반입 요약의 바탕으로 유지. 문서의 "마지막 번들 20261202"를 "마지막으로 반입된 번들 20261126"으로 정정(TODO14 결정표·`OFFLINE_WPF_BUILD.md`·2026-12-02-03 항목). ACTIVE_TASKS 반입본 재생성 행 갱신, 2026-12-01-04 상태에 미반입·삭제 표시.
+- 주요 파일: `docs/policies/ACTIVE_TASKS.md`, `OFFLINE_WPF_BUILD.md`, `docs/design/14_폐쇄망_반입_및_UI_보완_TODO.md`, `version-history/CHANGELOG.md`(삭제한 산출물은 Git 제외 대상).
+- 검증: 삭제 전 두 폴더가 Git 무시 대상임을 확인, 삭제 후 `offline-export` 최신 폴더 20261126 확인.
+- 상태: 커밋·원격 반영. 다음 반입본은 `-PreviousExport 20261126 -PreviousCommit 53d4d41`로 생성 예정(미생성).
+
 ## 2026-12-02-05 — dev: 운영트레이_제품명레지스트리명안내_추가
 
 - 이유: 배포 제품명과 자동 시작 레지스트리 이름은 개발 저장소에서 확정하지 않고 폐쇄망에서 직접 정하기로 결정. 코드는 그대로 두고 수정 위치·영향만 문서로 남김.
@@ -29,7 +37,7 @@
 - 이유: 폐쇄망 반입에서 Git 이력 번들(9-git-history)을 더 이상 쓰지 않기로 결정. TODO14 후속(반입 소스 주석 간략화)에서 번들은 원본 주석·이력을 그대로 담아 간략화 사본과 충돌하고, 폐쇄망 웹·WPF 폴더도 TAR 소스로 갱신할 수 있어 번들 유지 비용(필터 규칙 고정·연속성 확인)이 필요 없어짐.
 - 변경:
   - `scripts/export-offline-package.ps1`: `-GitHistoryDir` 인자와 9-git-history 묶음 생성·MANIFEST·README 행·반입 절차 7번 삭제. README-IMPORT에 번들 폐기 안내 추가.
-  - `scripts/export-git-history-bundle.sh` 삭제(마지막 번들은 20261202, 이력은 Git에 남음).
+  - `scripts/export-git-history-bundle.sh` 삭제(마지막으로 반입된 번들은 20261126, 이력은 Git에 남음).
   - `OFFLINE_WPF_BUILD.md` 4절 번들 명령·설명을 폐기 안내로 교체, `popup-frameWork/.gitignore` Media 무시 사유 주석 정정.
 - 주요 파일: `scripts/export-offline-package.ps1`, `scripts/export-git-history-bundle.sh`(삭제), `OFFLINE_WPF_BUILD.md`, `popup-frameWork/.gitignore`.
 - 검증: 스크립트 PowerShell 구문 분석 오류 0. 반입본 시험 생성은 다음 항목(주석 간략화 포함본)에서 함께 실행.
@@ -72,7 +80,7 @@
   - 구성: 웹 A 60·M 22·D 3, WPF 소스 105(설정 스크립트 2 포함), 문서 227 + CI 이미지 2, 히스토리 번들 5. npm 변경 없음, 새 삭제 0(누적 24).
 - 검증 · 폴더형 publish·단일 EXE(91,918,158 Byte). TAR 4개 검증, TGZ SHA256 `ec2319a76c832350738e1cb7d0349b468fee04e7acbdccb8d3cb024961b3d763` 일치(26,745,798 Byte). 누락 점검: `set-wpf-api-target.ps1`·`wpf-api-targets.json`·Word·PDF·`WPF_SPEC_v3.11.xlsx`·CI 이미지 포함, RgstPop·`globalStyle.ts`·`wpf-api-reference`·`run-wpf-api-reference.ps1` 없음, scene-router RgstPop 참조 0. `IS063M02Sample.tsx`·`popupDefaults.ts`·`popupSampleData.ts`·`PopupPreview.tsx`·`DemoWindow.Api.cs`·`appsettings.json`이 작업 트리와 같음(줄바꿈 제외). README-IMPORT 기준 1594813·직전 20261126(53d4d41).
 - 미완료 · 폐쇄망 반입·적용, Closed 프리셋 값 입력, 폐쇄망 확인 요청(취소선·기본 글꼴·전체 화면).
-- 상태 · 반입본 생성·검증 완료(`offline-export/20261202`). 이 기록은 커밋에 포함, 원격 반영. 이 기록 자체는 반입본의 CHANGELOG에 없음.
+- 상태 · 반입본 생성·검증 완료(`offline-export/20261202`). 이 기록은 커밋에 포함, 원격 반영. 이 기록 자체는 반입본의 CHANGELOG에 없음. **2026-12-02 미반입·삭제**(2026-12-02-07).
 
 ## 2026-12-01-03 — dev: 68_0101기본크기최대검증_추가
 

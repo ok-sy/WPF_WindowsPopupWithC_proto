@@ -792,7 +792,7 @@ VSIX
 |---|---|---|
 | 변환 시점 | **반입 패키지 사본에서 생성.** `export-offline-package.ps1`이 worktree에서 복사한 묶음 폴더만 고친다 | 로컬 작업 트리·Git 원본 불변 |
 | 적용 범위 | **웹·WPF 함께.** 2-zero-rule-web·3-popup-frameWork의 `.cs`·`.xaml`·`.ts`·`.tsx` | 설정(json)·스크립트(ps1)·문서·4-docs는 대상 아님 |
-| Git Bundle 처리 | **번들 반입 폐기.** `-GitHistoryDir`·`scripts/export-git-history-bundle.sh` 삭제, 마지막 번들은 20261202 | 폐쇄망 웹·WPF 폴더는 **폐쇄망 로컬 수정본을 기준으로 이어 간다**(반입 TAR를 diff로 비교해 반영, 폐쇄망 수정 유지, 통째 덮어쓰기 금지). 간략화된 주석 차이도 같은 방식으로 반영 |
+| Git Bundle 처리 | **번들 반입 폐기.** `-GitHistoryDir`·`scripts/export-git-history-bundle.sh` 삭제, 마지막으로 반입된 번들은 20261126(20261202 반입본은 미반입·삭제) | 폐쇄망 웹·WPF 폴더는 **폐쇄망 로컬 수정본을 기준으로 이어 간다**(반입 TAR를 diff로 비교해 반영, 폐쇄망 수정 유지, 통째 덮어쓰기 금지). 간략화된 주석 차이도 같은 방식으로 반영 |
 | 축약 원칙·예외 | **기본 1~2줄, 필수 예외 유지(추천안 B)** | 아래 규칙 |
 | 자동화 방식 | **파서 기반 + 검증 동반(A·B).** TS/TSX는 TypeScript 파서, C#·XAML은 문자열 보호 스캐너, 결과는 별도 방법으로 검증 | 불일치 시 패키지 생성 중단 |
 
