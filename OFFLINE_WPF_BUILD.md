@@ -101,7 +101,7 @@ Set-ExecutionPolicy -Scope Process Bypass
 .\scripts\export-offline-package.ps1 -IncludeDevDependencies          # 6-offline-packages(offline-packages·offline-sdk)도 생성
 ```
 
-- Git 이력 번들(9-git-history)은 2026-12-02에 폐기했다(`-GitHistoryDir`·`scripts/export-git-history-bundle.sh` 삭제, 마지막 번들은 20261202). 폐쇄망 웹·WPF 폴더는 번들 pull 대신 TAR 소스로 덮어써 갱신한다.
+- Git 이력 번들(9-git-history)은 2026-12-02에 폐기했다(`-GitHistoryDir`·`scripts/export-git-history-bundle.sh` 삭제, 마지막 번들은 20261202). 폐쇄망 웹·WPF Git 폴더는 폐쇄망 로컬 수정본을 기준으로 이어 간다 — 반입 TAR를 별도 폴더에 풀어 MANIFEST·diff로 비교해 바뀐 부분만 반영하고, 폐쇄망에서 고친 내용은 유지한 채 폐쇄망 Git에 커밋한다(통째 덮어쓰기 금지).
 
 - 묶음: `1-zero-rule-server`·`2-zero-rule-web`(베이스라인 대비 변경분), `3-popup-frameWork`(WPF 소스, EXE/DLL/PDB·검증 하네스 제외. 개발용 MockSso·`Popup.slnx`는 2026-11-03부터 제외 — `build-wpf-offline.ps1`은 `Popup.csproj`를 직접 복원·게시. 이전 반입분 MockSso 파일·`Popup.slnx`는 DELETE 목록에 넣어 `cleanup-after-import.ps1`로 지움), `4-docs`(docs·db·api·README·변경 이력), 선택 `6-offline-packages`.
 - 같은 날짜 반입은 폴더 하나·TGZ 하나로 합친다(날짜 뒤에 이름을 붙인 별도 폴더·압축 금지).

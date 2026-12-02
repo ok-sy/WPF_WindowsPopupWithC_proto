@@ -19,12 +19,13 @@
 
 - 이유: 폐쇄망 반입에서 Git 이력 번들(9-git-history)을 더 이상 쓰지 않기로 결정. TODO14 후속(반입 소스 주석 간략화)에서 번들은 원본 주석·이력을 그대로 담아 간략화 사본과 충돌하고, 폐쇄망 웹·WPF 폴더도 TAR 소스로 갱신할 수 있어 번들 유지 비용(필터 규칙 고정·연속성 확인)이 필요 없어짐.
 - 변경:
-  - `scripts/export-offline-package.ps1`: `-GitHistoryDir` 인자와 9-git-history 묶음 생성·MANIFEST·README 행·반입 절차 7번 삭제. README-IMPORT에 "번들 폐기, 이전 번들로 연결한 폐쇄망 Git 폴더는 TAR 소스로 덮어씀" 안내 추가.
+  - `scripts/export-offline-package.ps1`: `-GitHistoryDir` 인자와 9-git-history 묶음 생성·MANIFEST·README 행·반입 절차 7번 삭제. README-IMPORT에 번들 폐기 안내 추가.
   - `scripts/export-git-history-bundle.sh` 삭제(마지막 번들은 20261202, 이력은 Git에 남음).
   - `OFFLINE_WPF_BUILD.md` 4절 번들 명령·설명을 폐기 안내로 교체, `popup-frameWork/.gitignore` Media 무시 사유 주석 정정.
 - 주요 파일: `scripts/export-offline-package.ps1`, `scripts/export-git-history-bundle.sh`(삭제), `OFFLINE_WPF_BUILD.md`, `popup-frameWork/.gitignore`.
 - 검증: 스크립트 PowerShell 구문 분석 오류 0. 반입본 시험 생성은 다음 항목(주석 간략화 포함본)에서 함께 실행.
-- 상태: 커밋·원격 반영. 폐쇄망에서 기존 subtree 연결(closed-enc 브랜치) 정리는 폐쇄망 측 작업으로 남음.
+- 상태: 커밋·원격 반영.
+- 후속 정정(같은 날): 폐쇄망 웹·WPF 폴더를 "TAR 소스로 덮어씀"으로 안내했던 것을 "폐쇄망 로컬 수정본을 기준으로 이어 감(반입 TAR를 별도 폴더에 풀어 MANIFEST·diff로 비교해 반영, 폐쇄망 수정 유지, 통째 덮어쓰기 금지)"으로 정정. README-IMPORT 번들 안내·3-popup-frameWork 행·반입 절차 3번, `OFFLINE_WPF_BUILD.md` 4절, TODO14 결정표 수정. 검증: 스크립트 구문 분석 오류 0.
 
 ## 2026-12-02-02 — doc: 14_운영반입소스_주석간략화_TODO_추가
 

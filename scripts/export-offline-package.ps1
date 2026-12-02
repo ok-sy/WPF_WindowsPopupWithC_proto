@@ -423,7 +423,7 @@ try {
     if (-not $KeepFullComments) {
         $commentNote = "소스 주석: 2-zero-rule-web·3-popup-frameWork의 .cs·.xaml·.ts·.tsx는 반입용으로 주석 덩어리마다 기능 설명 1~$($CommentMaxLines)줄만 남겼다(코드·설정·빌드 결과 동일 확인, 목록 COMMENTS-*.txt). 상세 설계 근거·이력은 개발 저장소 원본과 4-docs 문서에 있다. 인계 샘플($($CommentKeepPaths -join ', '))과 웹 baseline에 원래 있던 주석은 고치지 않았다."
     }
-    $gitHistoryNote = "Git 이력 번들(9-git-history)은 2026-12-02부터 만들지 않는다. 이전 번들에서 subtree로 연결한 폐쇄망 웹·WPF Git 폴더는 더 이상 번들 pull로 갱신하지 않고 이 TAR 소스로 덮어쓴다."
+    $gitHistoryNote = "Git 이력 번들(9-git-history)은 2026-12-02부터 만들지 않는다. 폐쇄망 웹·WPF Git 폴더는 폐쇄망 로컬 수정본을 기준으로 이어 간다 — 반입 TAR를 별도 폴더에 풀어 MANIFEST·diff로 비교해 바뀐 부분만 반영하고, 폐쇄망에서 고친 내용은 유지한 채 폐쇄망 Git에 커밋한다(통째 덮어쓰기 금지)."
     $serverRow = "| (서버) | 넣지 않음 — 서버·DB는 폐쇄망 구조가 달라 요청 시에만 반입. 필요하면 이전 반입본에서 복원 | - |`n"
     if ($server) {
         $serverRow = "| 1-zero-rule-server.tar | 서버 팝업 관련 신규(A $($server.A))·수정(M $($server.M))·삭제(D $($server.D)) (baseline $ServerBaseline) | MANIFEST의 A는 추가, M은 폐쇄망 기존 파일과 비교 후 반영, D는 삭제 |`n"
@@ -450,7 +450,7 @@ try {
 | 묶음 | 내용 | 반입 |
 |---|---|---|
 $($serverRow)| 2-zero-rule-web.tar | 관리자 웹 팝업 기능 신규(A $($web.A))·수정(M $($web.M))·삭제(D $($web.D)) (baseline $WebBaseline). 프로토타입 features/RgstPop·/rgst-pop 경로 제외 | 위와 같음. package.json·pnpm-lock.yaml이 바뀌었으면 폐쇄망 node_modules 버전 확인 |
-| 3-popup-frameWork.tar | WPF 소스 $wpf 파일, 오프라인 빌드 스크립트 | 소스 트리 덮어쓰기. MockSso·Popup.slnx는 반입하지 않으며 이전 반입분은 DELETE 목록으로 삭제. EXE/DLL/PDB/bin/obj/publish·검증 하네스·개인 launchSettings 제외 |
+| 3-popup-frameWork.tar | WPF 소스 $wpf 파일, 오프라인 빌드 스크립트 | 폐쇄망 로컬 수정본 기준으로 diff 비교 후 반영(폐쇄망에서 고친 부분 유지, 통째 덮어쓰기 금지). MockSso·Popup.slnx는 반입하지 않으며 이전 반입분은 DELETE 목록으로 삭제. EXE/DLL/PDB/bin/obj/publish·검증 하네스·개인 launchSettings 제외 |
 | 4-docs.tar | $docsLabel $docs 파일 | 계약 문서 확인 |
 $($npmRow)
 $commentNote
@@ -471,7 +471,7 @@ $gitReadme
 
 1. ``tar -xzf $Date.tgz`` 후 SHA256SUMS.txt로 TAR 체크섬을 확인한다.
 2. 1(있을 때)·2·4 TAR을 반입 루트에 풀고 MANIFEST와 $deleteName 에 따라 병합·삭제한다.
-$($npmStep)3. NuGet·SDK(20261006의 6-offline-packages)를 먼저 반입 루트에 푼 다음 3-popup-frameWork.tar를 풀어 덮어쓴다(scripts/build-wpf-offline.ps1은 3-popup-frameWork의 것이 남아야 한다).
+$($npmStep)3. NuGet·SDK(20261006의 6-offline-packages)를 먼저 반입 루트에 푼 다음, 3-popup-frameWork.tar는 별도 폴더에 풀어 폐쇄망 WPF 폴더와 비교해 반영한다(scripts/build-wpf-offline.ps1은 3-popup-frameWork의 것이 남아야 한다).
 $dbStep
 5. 서버(1-zero-rule-server를 넣었을 때): custom.wpf-popup.dev-user-header는 운영 프로파일에서 false, custom.wpf-auth-prototype.enabled는 로컬 전용, custom.wpf-client 버전 값은 반입 WPF 버전과 맞춘다.
 6. WPF: appsettings.json의 BaseUrl·Auth.SsoUrl을 폐쇄망 주소로(BaseUrl은 컨텍스트 경로까지, /p 제외. Auth.LoginPath=/p/api/auth/sso/login), DevUserId는 비운다. Popup/Properties/launchSettings.json은 개발용 POPUP_DEV_USER_ID를 담고 있어 폐쇄망 실행 설정과 맞춰 조정한다. scripts/build-wpf-offline.ps1(폴더형) 또는 -SingleFile로 빌드한다. WebView2 Runtime은 대상 PC에 별도 설치.
