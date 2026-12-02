@@ -1,5 +1,17 @@
 # 변경 이력
 
+## 2026-12-03-01 — docs: 20261203 반입본 생성
+
+- 이유 · 반입 준비. 20261202 반입본을 반입하지 못해 삭제(2026-12-02-07)했으므로, 폐쇄망 적용이 확인된 20261126(53d4d41)을 직전 기준으로 다시 생성. 20261202 내용에 운영 트레이·버전정보 창, 반입 소스 주석 간략화, Git 이력 번들 폐기·로컬 수정본 기준 반영 안내, 이름 변경 README가 더해짐.
+- 변경 ·
+  - 인터페이스 `WPF_Popup_API_Interface_v3.7.docx`·`.pdf` 재생성(5ceab00) — 부록 B 원본 `WPF_POPUP_ALL_SPEC.md` 실행 행(운영 트레이·버전정보)이 바뀜. Excel `WPF_SPEC_v3.11.xlsx`는 원본 변경이 없어 그대로.
+  - 변경 요약 `.offline-cache/notes-20261203.md`: `notes-20261202.md`를 바탕으로 반입 방식 변경(번들 없음·폐쇄망 로컬 수정본 기준 diff 반영), 주석 간략화(`COMMENTS-*.txt`, diff에 주석 차이가 많이 보임), 운영 트레이·버전정보, 폐쇄망에서 바꾸는 이름(README 안내)을 추가하고 9-git-history 항목을 "넣지 않음"으로 교체.
+  - 옵션 `-Date 20261203 -PreviousExport 20261126 -PreviousCommit 53d4d41 -NotesFile -VerifyBuild`(서버·DB 제외, 53d4d41 이후 서버·DB 변경 없음). CI 이미지는 506e3ec 블록을 작업 트리 스크립트에만 넣어 생성하고 원복.
+  - 구성: 웹 A 60·M 22·D 3, WPF 소스 107, 문서 227 + CI 이미지 2. 주석 간략화 웹 54개 파일·801줄, WPF 83개 파일·1,675줄. npm 변경 없음, 새 삭제 0(누적 24).
+- 검증 · 주석 간략화 검증 불일치 0, WPF 원본·간략화본 Release·Debug DLL 해시 동일. 폴더형 publish·단일 EXE(91,922,766 Byte) 빌드(`-VerifyBuild`). TAR 3개 검증, TGZ SHA256 `f4136a2dbf62574a9d24f25c7021b044144c3f91e66dc927bd59f94c88408e25`(18,292,748 Byte). 누락 점검: `set-wpf-api-target.ps1`·`wpf-api-targets.json`·Word·PDF·Excel·CI 이미지·`COMMENTS-*.txt` 포함, RgstPop·`globalStyle.ts`·`wpf-api-reference`·9-git-history 없음, scene-router RgstPop 참조 0, 반입 PDF가 작업 트리와 같음. README-IMPORT 기준 5ceab00·직전 20261126(53d4d41).
+- 미완료 · 폐쇄망 반입·적용(로컬 수정본 기준 diff 반영), Closed 프리셋 값 입력 후 Release 빌드, 폐쇄망 확인 요청(취소선·기본 글꼴·실제 크기 보기 전체 화면·운영 트레이 버전정보 창).
+- 상태 · 반입본 생성·검증 완료(`offline-export/20261203`). 이 기록은 커밋에 포함, 원격 반영. 이 기록 자체는 반입본의 CHANGELOG에 없음.
+
 ## 2026-12-02-07 — docs: 20261202 반입본 미반입·삭제
 
 - 이유: 20261202 반입본(기준 1594813)을 폐쇄망에 반입하지 못해, 다음 반입은 폐쇄망 적용이 확인된 20261126(53d4d41)을 직전 기준으로 다시 만들 필요.
