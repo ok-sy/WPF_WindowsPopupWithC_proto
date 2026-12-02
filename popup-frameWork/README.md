@@ -1184,5 +1184,22 @@ Demo 관리 화면에서 텍스트·이미지·동영상·설문·퀴즈·동영
 - Release 기본(`PopupAllowExternalConfig=false`)은 `StartupOptions.Resolve()`에서 `TrayEnabled=true`를 고정한다. 앱 설정 파일의 `Startup.TrayEnabled=false`를 변경할 필요가 없다.
 - 운영 일반 실행의 트레이 우클릭 메뉴에는 **버전정보**만 보이며 트레이 더블클릭도 같은 안내창을 연다. 운영 빌드에서 명시적으로 `-Demo` 시연을 실행하면 기존 진단 메뉴를 유지한다. 관리 화면·수동 조회·자동 실행 변경·종료 메뉴는 **운영에서 노출하지 않는다**.
 - `VersionInfoDialog.xaml`: Window 기본 알림에 가까운 각진 창(검정 Header, 상단 X, 하단 닫기 32 DIP/좌우 24 DIP, 로고 없음). 본문은 제품명(`AssemblyProductAttribute`/어셈블리명)과 버전(`ClientVersion.Value`)만 표시한다.
-- 공식 배포 제품명은 아직 미확정. 레퍼런스 `i-oneNet` / `FTC`는 참고 자료이며 실행 제품명으로 사용하지 않는다. 실제 배포명 결정 시 `Popup.csproj`의 `<Product>` 메타데이터로 지정한다.
+- 레퍼런스 `i-oneNet` / `FTC`는 참고 자료이며 실행 제품명으로 사용하지 않는다.
 - 개발·Demo의 기존 트레이 진단 메뉴는 변경하지 않는다. 창의 닫기 동작은 안내창만 종료하며 상주 Agent·로그인·조회 타이머는 유지한다.
+- 제품명·레지스트리명은 개발 저장소에서 정하지 않고 **폐쇄망에서 직접 수정**한다. 수정 위치는 아래 「폐쇄망에서 바꾸는 이름」 절.
+
+#### 폐쇄망에서 바꾸는 이름 (제품명·레지스트리명)
+
+개발 저장소 값은 임시 이름이다. 폐쇄망에서 배포 이름이 정해지면 아래 위치만 고친 뒤 다시 빌드한다(`scripts/build-wpf-offline.ps1`). 다른 코드·설정·서버 API는 바꿀 필요가 없다.
+
+| 무엇 | 현재 값 | 수정 위치 | 화면·동작 영향 |
+|---|---|---|---|
+| 제품명(버전정보 창) | 없음 → 어셈블리 이름 `popupSample` 표시 | `Popup/Popup.csproj`의 첫 `<PropertyGroup>`에 `<Product>배포 제품명</Product>` 한 줄 추가 | 트레이 「버전정보」 창의 제품명만 바뀐다. 버전(`X-Client-Version`)·EXE 이름은 그대로 |
+| 자동 시작 등록 이름 | `OksyPopupClient` | `Popup/Services/WindowsStartupService.cs`의 `StartupValueName` | `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` 아래 값 이름(작업 관리자 시작 앱 목록) |
+| 자동 시작 이력 키 | `Software\OksyPopupClient` | 같은 파일의 `DefaultStateRegistryKeyPath` | `HKCU\<키>\AutostartInitialized=1`(첫 실행 1회 등록 기록) |
+| 중복 실행 방지 이름(선택) | `Local\OksyPopupClient.SingleInstance` | `Popup/App.xaml.cs`의 `SingleInstanceMutexName` | 화면 영향 없음. 레지스트리명과 맞추고 싶을 때만 바꾼다 |
+
+- `<AssemblyName>popupSample</AssemblyName>`은 바꾸지 않는다. XAML 리소스 경로(pack URI)가 이 이름을 쓰므로 바꾸면 화면 리소스를 찾지 못한다. EXE 파일 이름을 바꾸려면 배포 단계에서 파일 이름만 바꾼다.
+- 레지스트리 이름을 바꾸면 이미 실행한 PC에는 옛 값(`Run\OksyPopupClient`, `HKCU\Software\OksyPopupClient`)이 남는다. 새 이름으로는 첫 실행 때 다시 1회 등록되므로, 옛 Run 값이 남아 있으면 로그인 때 두 번 시작을 시도한다(중복 실행 방지 이름을 함께 바꿨다면 실제로 두 개가 뜰 수 있다). 개발·시험 PC에서 실행한 적이 있으면 옛 값 두 개를 지운다: `reg delete "HKCU\Software\Microsoft\Windows\CurrentVersion\Run" /v OksyPopupClient /f`, `reg delete "HKCU\Software\OksyPopupClient" /f`.
+- `appsettings.json`·`WindowsStartupService.cs` 주석에 적힌 `OksyPopupClient`는 설명 글이라 빌드에 영향이 없다. 필요하면 같이 고친다.
+- 검사 코드(`scripts/PopupWindowTests`)는 시험 전용 키를 써서 이름 변경과 무관하다(폐쇄망에는 반입하지 않음).

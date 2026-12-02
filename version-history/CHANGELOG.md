@@ -1,5 +1,13 @@
 # 변경 이력
 
+## 2026-12-02-05 — dev: 운영트레이_제품명레지스트리명안내_추가
+
+- 이유: 배포 제품명과 자동 시작 레지스트리 이름은 개발 저장소에서 확정하지 않고 폐쇄망에서 직접 정하기로 결정. 코드는 그대로 두고 수정 위치·영향만 문서로 남김.
+- 변경: `popup-frameWork/README.md` 운영 트레이·버전정보 절에 「폐쇄망에서 바꾸는 이름」 추가 — 제품명(`Popup.csproj` `<Product>` 추가), 자동 시작 Run 값 이름(`WindowsStartupService.StartupValueName`), 이력 키(`DefaultStateRegistryKeyPath`), 선택 사항으로 중복 실행 방지 이름(`App.SingleInstanceMutexName`)의 현재 값·위치·영향. `<AssemblyName>`은 XAML pack URI 때문에 바꾸지 말 것, 이름 변경 시 옛 Run 값·이력 키 정리 명령 안내. 기존 "실제 배포명 결정 시 `<Product>`로 지정" 문구 대체. TODO(20261028 후속) 결정표·ACTIVE_TASKS 갱신.
+- 주요 파일: `popup-frameWork/README.md`, `docs/design/20261028_WPF_백그라운드기본_자동시작_TRAY옵션_TODO.md`, `docs/policies/ACTIVE_TASKS.md`.
+- 검증: 안내한 위치·현재 값을 소스(`Popup.csproj`, `WindowsStartupService.cs`, `App.xaml.cs`, `VersionInfoDialog.xaml.cs`)와 대조. 코드 변경 없음, 빌드·실행 불필요.
+- 상태: 커밋·원격 반영. 폐쇄망 수정·빌드는 폐쇄망 측 작업.
+
 ## 2026-12-02-04 — dev: 14_운영반입소스_주석간략화_추가
 
 - 이유: 폐쇄망에 전달하는 소스는 기능 설명 1~2줄 수준의 주석만 두고, 로컬·Git 원본의 설계 근거·이력 주석은 유지하기 위한 TODO14 후속 구현. 방식은 반입 패키지 사본에서 변환, 범위는 웹·WPF, Git 이력 번들은 폐기(2026-12-02-03)로 결정.
