@@ -788,10 +788,10 @@ VSIX
 
 ### 구현 시 확인할 사항
 
-- [ ] 대상 소스 및 주석 유형 조사: 우선 \`popup-frameWork/Popup/**/*.cs\`·\`*.xaml\`·빌드에 포함되는 보조 파일을 조사하고, 웹·서버·배포 스크립트의 포함 필요성은 별도 판정한다. 클래스/메서드 주석과 컴파일 지시어·XAML 주석·문서 예제의 차이를 분류한다.
-- [ ] \`scripts/export-offline-package.ps1\`의 \`Export-TreeBundle()\`가 \`3-popup-frameWork\` 소스를 원본 복사하는 구간을 기준으로 **원본 작업 트리 불변** 및 변환 대상 임시 사본 여부를 확인한다. \`scripts/build-wpf-offline.ps1\` 및 \`OFFLINE_WPF_BUILD.md\`와 입력/출력 파일 경로를 대조한다.
-- [ ] \`scripts/export-git-history-bundle.sh\` → Git Bundle → 폐쇄망 \`git subtree split\`·\`pull\` 동기화 경로에서 간략 주석 파일이 **tracked 소스 차이, 병합 충돌, 후속 pull 덮어쓰기**를 유발하지 않는지 검증한다. Git 이력 재작성·filter 규칙 변경은 이 TODO의 자동 승인 범위가 아니다.
-- [ ] 변환 구현 시 원본과 결과의 **주석 제외 토큰/코드 동등성**을 검사한다. \`scripts/check-comment-only-71.py\` 재사용 가능성을 검토하고, 전처리 지시문(\`#if\` 등), 문자열·보간문·정규식·XAML 바인딩, 인코딩/BOM·줄바꿈, 주석 내부의 실행용 예제를 보호한다.
+- [ ] 대상 소스 및 주석 유형 조사: 우선 `popup-frameWork/Popup/**/*.cs`·`*.xaml`·빌드에 포함되는 보조 파일을 조사하고, 웹·서버·배포 스크립트의 포함 필요성은 별도 판정한다. 클래스/메서드 주석과 컴파일 지시어·XAML 주석·문서 예제의 차이를 분류한다.
+- [ ] `scripts/export-offline-package.ps1`의 `Export-TreeBundle()`가 `3-popup-frameWork` 소스를 원본 복사하는 구간을 기준으로 **원본 작업 트리 불변** 및 변환 대상 임시 사본 여부를 확인한다. `scripts/build-wpf-offline.ps1` 및 `OFFLINE_WPF_BUILD.md`와 입력/출력 파일 경로를 대조한다.
+- [ ] `scripts/export-git-history-bundle.sh` → Git Bundle → 폐쇄망 `git subtree split`·`pull` 동기화 경로에서 간략 주석 파일이 **tracked 소스 차이, 병합 충돌, 후속 pull 덮어쓰기**를 유발하지 않는지 검증한다. Git 이력 재작성·filter 규칙 변경은 이 TODO의 자동 승인 범위가 아니다.
+- [ ] 변환 구현 시 원본과 결과의 **주석 제외 토큰/코드 동등성**을 검사한다. `scripts/check-comment-only-71.py` 재사용 가능성을 검토하고, 전처리 지시문(`#if` 등), 문자열·보간문·정규식·XAML 바인딩, 인코딩/BOM·줄바꿈, 주석 내부의 실행용 예제를 보호한다.
 - [ ] 소스 주석의 불필요한 장문만 축약하되 **특허·저작권·라이선스·보안·필수 계약/예외 조건**의 삭제를 방지한다. 주석 자체가 빌드/문서 생성·정적 분석에 사용되는 파일을 제외하거나 별도 검증한다.
 - [ ] 반입 전후 파일 목록·원본/간략화 사본의 해시·MANIFEST·변환 대상 목록과 변경 요약을 비교한다. 단일 EXE/소스 빌드 성공 여부, 개발·운영 동작 회귀, 폐쇄망 적용 결과를 별도 기록한다.
 - [ ] 실패 또는 미지원 구문 탐지 시 **패키지 생성을 중단**하고 원본을 훼손하지 않는다. 실패를 무시한 무조건 주석 제거, 로컬 소스 일괄 치환, 전체 파일 교체는 금지한다.
@@ -814,7 +814,7 @@ VSIX
 - [ ] Git Bundle 연속성/서브트리 merge·pull 시험과 반입 패키지 무결성 확인을 통과한다. Git 추적 파일에 불필요한 주석 diff를 누적시키지 않는다.
 - [ ] 개발/운영 WPF 빌드 및 기존 회귀검증·폐쇄망 반입 후 확인 결과를 별도로 남긴다. 실행하지 않은 검증은 완료 표시하지 않는다.
 
-**2026-12-02 확인 범위:** Git main의 \`scripts/export-offline-package.ps1\`·\`Export-TreeBundle()\`, \`scripts/export-git-history-bundle.sh\`, \`OFFLINE_WPF_BUILD.md\`, \`scripts/check-comment-only-71.py\`, \`README.md\` 정적 확인. 기존 반입본과 실제 폐쇄망 파일은 미검증이며 **TODO만 등록**, 기능 구현·주석 변경·배포·Git 이력 재작성은 하지 않음.
+**2026-12-02 확인 범위:** Git main의 `scripts/export-offline-package.ps1`·`Export-TreeBundle()`, `scripts/export-git-history-bundle.sh`, `OFFLINE_WPF_BUILD.md`, `scripts/check-comment-only-71.py`, `README.md` 정적 확인. 기존 반입본과 실제 폐쇄망 파일은 미검증이며 **TODO만 등록**, 기능 구현·주석 변경·배포·Git 이력 재작성은 하지 않음.
 
 ---
 
