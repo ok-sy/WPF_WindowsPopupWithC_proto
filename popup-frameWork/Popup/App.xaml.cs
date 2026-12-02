@@ -259,9 +259,10 @@ namespace Popup
             };
 
             // 운영 트레이 더블클릭도 관리 화면이 아닌 버전정보만 연다.
-            _trayIcon.DoubleClick += BuildProfile.AllowsExternalConfiguration
-                ? ShowMainWindowMenuItem_Click
-                : ShowVersionInfoMenuItem_Click;
+            if (BuildProfile.AllowsExternalConfiguration)
+                _trayIcon.DoubleClick += ShowMainWindowMenuItem_Click;
+            else
+                _trayIcon.DoubleClick += ShowVersionInfoMenuItem_Click;
         }
 
         /// <summary>운영 트레이 버전정보 창. 중복 클릭 시 새 창을 만들지 않고 기존 창을 활성화한다.</summary>
