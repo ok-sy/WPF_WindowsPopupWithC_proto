@@ -5,6 +5,7 @@ using System.Drawing;
 using System.Threading;
 using System.Windows;
 using Popup.Services;
+using Popup.Views.Windows;
 using Forms = System.Windows.Forms;
 
 namespace Popup
@@ -15,7 +16,7 @@ namespace Popup
      * - out: 없음(단일 실행 잠금·(선택)트레이 아이콘·MainWindow 또는 DemoWindow 표시·최초 실행 자동 시작 등록)
      * - WPF 프로그램 전체의 시작과 종료를 관리한다.
      *   POL-15 : 배포·실행 환경 — 일반 실행은 트레이·관리 화면 없이 백그라운드에서 조회·결과 재전송만 한다(A-1 6번).
-     *   트레이는 --tray 또는 WPF_POPUP_TRAY_ENABLED=true일 때만 만든다(상태·진단용). Demo 모드는 개발 화면을 다시 열 수단이라 항상 만든다.
+     *   개발 트레이는 --tray 또는 WPF_POPUP_TRAY_ENABLED=true에서 생성(진단·종료). 운영 트레이는 항상 생성하며 버전정보만 노출한다.
      *   일반 사용자용 종료 명령(--exit)·트레이 외 종료 메뉴는 두지 않는다(2026-11-03 결정 C). Windows 종료·로그오프 처리는 유지한다.
      */
     public partial class App : Application
@@ -40,6 +41,7 @@ namespace Popup
         private DemoWindow? _demoWindow;
 
         private Forms.NotifyIcon? _trayIcon;
+        private VersionInfoDialog? _versionInfoDialog;
 
         private Forms.ToolStripMenuItem?
             _runOnWindowsStartupMenuItem;
@@ -141,7 +143,7 @@ namespace Popup
             _mainWindow.Closing +=
                 MainWindow_Closing;
 
-            // POL-15 : 배포·실행 환경 — 트레이는 선택 기능. Demo는 숨긴 개발 화면을 다시 여는 유일한 수단이라 항상 만든다.
+            // 운영은 필수 트레이(버전정보 전용), 개발은 선택·Demo는 항상 트레이(기존 진단 기능 유지).
             if (_mainWindow.IsDemoMode || _startupOptions.TrayEnabled)
             {
                 CreateTrayIcon();
@@ -224,58 +226,63 @@ namespace Popup
          */
         private void CreateTrayIcon()
         {
-            Forms.ContextMenuStrip trayMenu =
-                new Forms.ContextMenuStrip();
+            Forms.ContextMenuStrip trayMenu = new Forms.ContextMenuStrip();
 
-            trayMenu.Items.Add(
-                "관리 화면 열기",
-                null,
-                ShowMainWindowMenuItem_Click);
+            if (!BuildProfile.AllowsExternalConfiguration)
+            {
+                // 운영 빌드: 사용자용 메뉴는 버전정보 단일 항목. 앱 종료·강제 조회·관리 화면은 노출하지 않는다.
+                trayMenu.Items.Add("버전정보", null, ShowVersionInfoMenuItem_Click);
+            }
+            else
+            {
+                // 개발·Demo 빌드는 기존 트레이 진단 및 종료 기능을 유지한다.
+                trayMenu.Items.Add("관리 화면 열기", null, ShowMainWindowMenuItem_Click);
+                trayMenu.Items.Add("팝업 다시 조회", null, RefreshPopupsMenuItem_Click);
 
-            trayMenu.Items.Add(
-                "팝업 다시 조회",
-                null,
-                RefreshPopupsMenuItem_Click);
-
-            _runOnWindowsStartupMenuItem =
-                new Forms.ToolStripMenuItem(
-                    "Windows 시작 시 자동 실행")
+                _runOnWindowsStartupMenuItem = new Forms.ToolStripMenuItem("Windows 시작 시 자동 실행")
                 {
-                    Checked =
-                        _windowsStartupService.IsEnabled(),
-                    CheckOnClick =
-                        false
+                    Checked = _windowsStartupService.IsEnabled(),
+                    CheckOnClick = false
                 };
+                _runOnWindowsStartupMenuItem.Click += RunOnWindowsStartupMenuItem_Click;
+                trayMenu.Items.Add(_runOnWindowsStartupMenuItem);
+                trayMenu.Items.Add(new Forms.ToolStripSeparator());
+                trayMenu.Items.Add("종료", null, ExitMenuItem_Click);
+            }
 
-            _runOnWindowsStartupMenuItem.Click +=
-                RunOnWindowsStartupMenuItem_Click;
+            _trayIcon = new Forms.NotifyIcon
+            {
+                Icon = SystemIcons.Information,
+                Text = "Popup 알림",
+                ContextMenuStrip = trayMenu,
+                Visible = true
+            };
 
-            trayMenu.Items.Add(
-                _runOnWindowsStartupMenuItem);
+            // 운영 트레이 더블클릭도 관리 화면이 아닌 버전정보만 연다.
+            _trayIcon.DoubleClick += BuildProfile.AllowsExternalConfiguration
+                ? ShowMainWindowMenuItem_Click
+                : ShowVersionInfoMenuItem_Click;
+        }
 
-            trayMenu.Items.Add(
-                new Forms.ToolStripSeparator());
+        /// <summary>운영 트레이 버전정보 창. 중복 클릭 시 새 창을 만들지 않고 기존 창을 활성화한다.</summary>
+        private void ShowVersionInfoMenuItem_Click(object? sender, EventArgs e)
+        {
+            if (_isExiting) return;
+            if (_versionInfoDialog is { IsVisible: true })
+            {
+                _versionInfoDialog.Activate();
+                return;
+            }
 
-            trayMenu.Items.Add(
-                "종료",
-                null,
-                ExitMenuItem_Click);
-
-            _trayIcon =
-                new Forms.NotifyIcon
-                {
-                    Icon =
-                        SystemIcons.Information,
-                    Text =
-                        "Popup 알림",
-                    ContextMenuStrip =
-                        trayMenu,
-                    Visible =
-                        true
-                };
-
-            _trayIcon.DoubleClick +=
-                ShowMainWindowMenuItem_Click;
+            var dialog = new VersionInfoDialog();
+            _versionInfoDialog = dialog;
+            if (_mainWindow?.IsVisible == true)
+            {
+                dialog.Owner = _mainWindow;
+                dialog.WindowStartupLocation = WindowStartupLocation.CenterOwner;
+            }
+            dialog.Closed += (_, _) => { if (ReferenceEquals(_versionInfoDialog, dialog)) _versionInfoDialog = null; };
+            dialog.ShowDialog();
         }
 
         /*
@@ -459,6 +466,7 @@ namespace Popup
             if (_isExiting) return;
             BeginExit();
 
+            _versionInfoDialog?.Close();
             _mainWindow?.Close();
             _demoWindow?.Close();
             Shutdown();
