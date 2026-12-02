@@ -62,9 +62,11 @@
 
 ### 구현 후 남은 검증
 
-- [ ] Debug(개발)/Release(운영, `PopupAllowExternalConfig=false`) 빌드 및 `dotnet run --project scripts/PopupWindowTests` 전체 회귀.
+- [x] Debug(개발)/Release(운영, `PopupAllowExternalConfig=false`) 빌드 및 `dotnet run --project scripts/PopupWindowTests` 전체 회귀. — 2026-12-02 로컬 Windows: Debug·Release 빌드 경고·오류 0. PopupWindowTests는 `CheckCloseButtonAfterDisplayChange`를 뺀 33개 검사 721건 통과(`CheckVersionInfo20261202`·`CheckBackgroundStartupA16` 포함), BehaviorTests 1717·RecoveryTests 255 통과. 제외한 1건은 주 모니터 아래에 보조 모니터(DISPLAY4, Y=1440)가 있어 "화면 밖으로 밀린 창"이 실제로 다른 모니터 위에 놓이는 환경 요인이며, 변경 전 커밋(028ffaa)에서도 같은 위치에서 실패함.
 - [ ] 운영 EXE를 내장 `TrayEnabled=false`로 실행해 실제 트레이 표시·버전정보 단일 메뉴·더블클릭·중복 열기·X/닫기/Enter/Esc를 확인. 팝업 종료 후 앱·폴링 유지.
 - [ ] 개발·Demo 트레이 메뉴 4개 및 `--tray`, 환경변수 true/false 회귀. 운영에서 외부 appsettings·환경변수가 트레이를 바꾸지 않는지 확인.
 - [ ] Windows 배율 100/125/150/175%, 화면 경계·Tab 포커스·클릭·문구 잘림. 단일 EXE·폐쇄망 실제 반입본 확인.
 
 **2026-12-02 정적 검토:** 코드 및 회귀검사 추가, Git 기반 소스 대조만 수행. Windows/WPF 빌드·실화면 검증은 완료로 표시하지 않음.
+
+**2026-12-02 로컬 빌드·자동 회귀:** 위 첫 항목 완료. 트레이 실표시·버전정보 창 조작·배율별 실화면·폐쇄망 확인은 미실행.

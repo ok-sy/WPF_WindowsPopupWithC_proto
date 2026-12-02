@@ -20,8 +20,9 @@
   - TODO(20261028)·설계75·POL-15·ACTIVE_TASKS·WPF 사양 2종·WPF README·설정 주석을 정합성 갱신.
 - 주요 파일: `popup-frameWork/Popup/App.xaml.cs`, `Services/StartupOptions.cs`, `Views/Windows/VersionInfoDialog.xaml(.cs)`, `scripts/PopupWindowTests/Program.cs`.
 - 검증: Git 기준 소스 정적 검토 및 변경 파일·설정·문서 참조 대조. 실행 환경에 Windows .NET SDK가 없어 컴파일, PopupWindowTests 실행, 운영 EXE·단일 파일 빌드, Windows/폐쇄망 실화면은 미검증.
+- 검증 보완(로컬 Windows): `Popup.csproj` Debug·Release 빌드 경고·오류 0. PopupWindowTests는 `CheckCloseButtonAfterDisplayChange`를 뺀 33개 검사 721건 통과(`CheckVersionInfo20261202`·`CheckBackgroundStartupA16` 포함), BehaviorTests 1717·RecoveryTests 255 통과. 제외 1건은 주 모니터 아래 보조 모니터(DISPLAY4, Y=1440) 때문에 "화면 밖으로 밀린 창"이 다른 모니터 위에 놓이는 환경 요인으로, 변경 전 커밋 028ffaa 워크트리에서도 같은 위치에서 실패해 이번 변경과 무관함을 확인. 단일 EXE 게시·트레이 실표시·버전정보 창 실화면·폐쇄망은 미실행. TODO(20261028 후속)·ACTIVE_TASKS 검증 상태 갱신.
 - 남은 사항: **공식 배포 제품명 미확정**. 현재는 프로젝트 어셈블리 Product 값 사용; 확정 시 `Popup.csproj`의 `<Product>`를 승인된 값으로 지정. 실제 트레이 메뉴·X/하단 닫기·Esc·Enter·DPI·업무 폴링 연속성을 실기기에서 검증.
-- 상태: 구현 소스·테스트 정의·문서 Git 반영, 실행 검증 대기. 서버·Oracle·관리자 웹·API 계약 변경 없음.
+- 상태: 구현 소스·테스트 정의·문서 Git 반영, 빌드·자동 회귀 완료, 실화면·폐쇄망 검증 대기. 서버·Oracle·관리자 웹·API 계약 변경 없음. 검증 보완 커밋 원격 반영.
 
 ## 2026-12-01-04 — docs: 20261202 반입본 생성
 
