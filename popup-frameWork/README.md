@@ -135,7 +135,7 @@ API 모드면 MainWindow.Hide() 후 가운데 위치로 복원
 MainWindow를 잠깐 `Show()` 하는 이유는 화면을 보여주기 위해서가 아니라
 `MainWindow.Loaded` 이벤트를 발생시켜 자동 팝업 조회를 시작하기 위해서다. 일반 실행에서는 화면 밖에서 띄웠다 숨겨 깜빡이지 않는다.
 
-**기본 실행은 백그라운드 전용**이다(A-1 6번, 2026-11-03 구현). 트레이 아이콘·관리 화면 없이 조회·결과 재전송·업무 팝업 표시만 한다.
+**개발 빌드의 기본 실행은 백그라운드 전용**이다(A-1 6번). 트레이 아이콘 없이 조회·결과 재전송·업무 팝업을 표시한다. **운영 빌드(2026-12-02부터)는 트레이를 항상 표시**하되 메뉴는 `버전정보` 한 개이며, 관리 화면은 백그라운드로 숨긴다.
 
 ```text
 popupSample.exe 실행 중
@@ -145,7 +145,8 @@ MainWindow 숨김
 
 | 설정 | 명령행 | 환경변수 | appsettings | 기본값 |
 |---|---|---|---|---|
-| 트레이 표시 | `--tray`(아래 값의 false보다 우선) | `WPF_POPUP_TRAY_ENABLED` | `Startup.TrayEnabled` | false |
+| 트레이 표시(개발) | `--tray`(아래 값의 false보다 우선) | `WPF_POPUP_TRAY_ENABLED` | `Startup.TrayEnabled` | false |
+| 트레이 표시(운영) | 자동 활성 | 무시 | false여도 true | **true** |
 | 로그인 자동 시작 | 없음 | `WPF_POPUP_AUTOSTART_ENABLED` | `Startup.AutostartEnabled` | true |
 
 - 환경변수 열은 개발 빌드에서만 읽는다(운영 빌드는 명령행 > appsettings > 기본값, 설계 75).
@@ -1177,3 +1178,11 @@ Demo 관리 화면에서 텍스트·이미지·동영상·설문·퀴즈·동영
 ## IMAGE 계약 (설계 23)
 
 일반 모드는 ADAPTIVE(창 우선)와 FIT_TO_IMAGE(이미지 우선)이며 외부 크기는 content.width/height 한 쌍만 사용한다. FIT_TO_IMAGE는 keepAspectRatio 기본 true, 해제 시 지정 너비·높이로 왜곡을 허용한다. IMAGE 창 최대는 다른 유형과 같이 설정 최대(maximumWidth/Height)와 작업 영역 너비·높이 90% 중 작은 값이다(2026-11-25, 이전에는 고정 최대 미사용). 최소는 화면 상한 이하로 보정하며 최대 초과 이미지는 축소 없이 중앙에서 자른다. 설명은 하단 선택 표시와 세로 스크롤을 사용한다. 계약·예제는 docs/interfaces/WPF/POPUP_INTERFACE_SPEC.md v3.7, 기존 DB 전환은 db/oracle/11_IMAGE_CONTRACT_TRANSITION.md를 참조한다.
+
+### 운영 빌드 트레이·버전정보 (2026-12-02)
+
+- Release 기본(`PopupAllowExternalConfig=false`)은 `StartupOptions.Resolve()`에서 `TrayEnabled=true`를 고정한다. 앱 설정 파일의 `Startup.TrayEnabled=false`를 변경할 필요가 없다.
+- 운영 트레이 우클릭 메뉴에는 **버전정보**만 보이며 트레이 더블클릭도 같은 안내창을 연다. 관리 화면·수동 조회·자동 실행 변경·종료 메뉴는 **운영에서 노출하지 않는다**.
+- `VersionInfoDialog.xaml`: Window 기본 알림에 가까운 각진 창(검정 Header, 상단 X, 하단 닫기 32 DIP/좌우 24 DIP, 로고 없음). 본문은 제품명(`AssemblyProductAttribute`/어셈블리명)과 버전(`ClientVersion.Value`)만 표시한다.
+- 공식 배포 제품명은 아직 미확정. 레퍼런스 `i-oneNet` / `FTC`는 참고 자료이며 실행 제품명으로 사용하지 않는다. 실제 배포명 결정 시 `Popup.csproj`의 `<Product>` 메타데이터로 지정한다.
+- 개발·Demo의 기존 트레이 진단 메뉴는 변경하지 않는다. 창의 닫기 동작은 안내창만 종료하며 상주 Agent·로그인·조회 타이머는 유지한다.
