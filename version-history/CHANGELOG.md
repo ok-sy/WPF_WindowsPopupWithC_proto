@@ -5,7 +5,7 @@
 - 이유: 운영 EXE의 트레이를 기본 표시하고 사용자 메뉴를 버전정보로 제한하며, 클라이언트가 선호하는 Windows 기본 알림창에 가까운 직각형 버전정보 창 제공.
 - 변경:
   - `StartupOptions.Resolve`: 운영 빌드(`BuildProfile.AllowsExternalConfiguration=false`)는 내장 `Startup.TrayEnabled=false`에도 tray=true 고정. 개발/Debug는 명령행·환경변수·설정 우선순위 유지.
-  - `App.CreateTrayIcon`: 운영은 「버전정보」 한 항목만 노출, 트레이 더블클릭도 동일 창. 개발·Demo 트레이의 관리 화면·재조회·자동 실행 토글·종료는 유지. 창 중복 생성 방지·앱 종료 처리.
+  - `App.CreateTrayIcon`: 운영 일반 모드는 「버전정보」 한 항목만 노출, 트레이 더블클릭도 동일 창. 운영 `-Demo` 시연 메뉴는 기존 유지. 개발·Demo 트레이의 관리 화면·재조회·자동 실행 토글·종료는 유지. 창 중복 생성 방지·앱 종료 처리.
   - `VersionInfoDialog.xaml(.cs)`: 전용 Window, 검정 Header·상단 X·하단 닫기, Window·버튼 Radius 0, 하단 Height 32 DIP·MinWidth 88 DIP·좌우 Padding 24 DIP, 로고 없음. 제품명 AssemblyProduct 메타데이터(없으면 어셈블리 이름), 버전 ClientVersion.Value. 일반 팝업 및 PopupAlert 수정 없음.
   - `PopupWindowTests.CheckVersionInfo20261202`: 빌드별 TrayEnabled·안내창의 외곽·버튼·버전 표시 속성 검사 추가. 기존 CheckBackgroundStartupA16의 운영 프로필 기본 Tray 기대값 보완.
   - TODO(20261028)·설계75·POL-15·ACTIVE_TASKS·WPF 사양 2종·WPF README·설정 주석을 정합성 갱신.
