@@ -1,5 +1,16 @@
 # 변경 이력
 
+## 2026-12-02-03 — dev: 14_Git이력번들반입_삭제
+
+- 이유: 폐쇄망 반입에서 Git 이력 번들(9-git-history)을 더 이상 쓰지 않기로 결정. TODO14 후속(반입 소스 주석 간략화)에서 번들은 원본 주석·이력을 그대로 담아 간략화 사본과 충돌하고, 폐쇄망 웹·WPF 폴더도 TAR 소스로 갱신할 수 있어 번들 유지 비용(필터 규칙 고정·연속성 확인)이 필요 없어짐.
+- 변경:
+  - `scripts/export-offline-package.ps1`: `-GitHistoryDir` 인자와 9-git-history 묶음 생성·MANIFEST·README 행·반입 절차 7번 삭제. README-IMPORT에 "번들 폐기, 이전 번들로 연결한 폐쇄망 Git 폴더는 TAR 소스로 덮어씀" 안내 추가.
+  - `scripts/export-git-history-bundle.sh` 삭제(마지막 번들은 20261202, 이력은 Git에 남음).
+  - `OFFLINE_WPF_BUILD.md` 4절 번들 명령·설명을 폐기 안내로 교체, `popup-frameWork/.gitignore` Media 무시 사유 주석 정정.
+- 주요 파일: `scripts/export-offline-package.ps1`, `scripts/export-git-history-bundle.sh`(삭제), `OFFLINE_WPF_BUILD.md`, `popup-frameWork/.gitignore`.
+- 검증: 스크립트 PowerShell 구문 분석 오류 0. 반입본 시험 생성은 다음 항목(주석 간략화 포함본)에서 함께 실행.
+- 상태: 커밋·원격 반영. 폐쇄망에서 기존 subtree 연결(closed-enc 브랜치) 정리는 폐쇄망 측 작업으로 남음.
+
 ## 2026-12-02-02 — doc: 14_운영반입소스_주석간략화_TODO_추가
 
 - 이유: 로컬 개발 근거·상세 주석을 유지하되 폐쇄망 전달 소스의 일반 설명은 1~2줄 수준으로 간략화하기 위한 구현 전 검토사항 정의.
