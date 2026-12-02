@@ -16,7 +16,7 @@ namespace Popup
      * - out: 없음(단일 실행 잠금·(선택)트레이 아이콘·MainWindow 또는 DemoWindow 표시·최초 실행 자동 시작 등록)
      * - WPF 프로그램 전체의 시작과 종료를 관리한다.
      *   POL-15 : 배포·실행 환경 — 일반 실행은 트레이·관리 화면 없이 백그라운드에서 조회·결과 재전송만 한다(A-1 6번).
-     *   개발 트레이는 --tray 또는 WPF_POPUP_TRAY_ENABLED=true에서 생성(진단·종료). 운영 트레이는 항상 생성하며 버전정보만 노출한다.
+     *   개발 트레이는 --tray 또는 WPF_POPUP_TRAY_ENABLED=true에서 생성(진단·종료). 운영 일반 모드는 트레이 상시 표시/버전정보만 노출하며 운영 -Demo는 시연 메뉴를 유지한다.
      *   일반 사용자용 종료 명령(--exit)·트레이 외 종료 메뉴는 두지 않는다(2026-11-03 결정 C). Windows 종료·로그오프 처리는 유지한다.
      */
     public partial class App : Application
@@ -42,6 +42,8 @@ namespace Popup
 
         private Forms.NotifyIcon? _trayIcon;
         private VersionInfoDialog? _versionInfoDialog;
+        // -Demo는 운영 Release에서도 시연 도구이므로 기존 진단 메뉴를 사용한다.
+        private bool UseVersionInfoOnlyTray => !BuildProfile.AllowsExternalConfiguration && _mainWindow?.IsDemoMode != true;
 
         private Forms.ToolStripMenuItem?
             _runOnWindowsStartupMenuItem;
@@ -228,9 +230,9 @@ namespace Popup
         {
             Forms.ContextMenuStrip trayMenu = new Forms.ContextMenuStrip();
 
-            if (!BuildProfile.AllowsExternalConfiguration)
+            if (UseVersionInfoOnlyTray)
             {
-                // 운영 빌드: 사용자용 메뉴는 버전정보 단일 항목. 앱 종료·강제 조회·관리 화면은 노출하지 않는다.
+                // 운영 일반 모드: 사용자용 메뉴는 버전정보 단일 항목. 앱 종료·강제 조회·관리 화면은 노출하지 않는다.
                 trayMenu.Items.Add("버전정보", null, ShowVersionInfoMenuItem_Click);
             }
             else
@@ -259,7 +261,7 @@ namespace Popup
             };
 
             // 운영 트레이 더블클릭도 관리 화면이 아닌 버전정보만 연다.
-            if (BuildProfile.AllowsExternalConfiguration)
+            if (!UseVersionInfoOnlyTray)
                 _trayIcon.DoubleClick += ShowMainWindowMenuItem_Click;
             else
                 _trayIcon.DoubleClick += ShowVersionInfoMenuItem_Click;
