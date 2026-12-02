@@ -39,3 +39,10 @@
 - 테스트 중 Overlay·시청 기준·화면 출구 없는 팝업으로 빠져나갈 수 없는 경우를 위해 개발 빌드(`POPUP_EXTERNAL_CONFIG`)에만 전역 단축키 `Ctrl+Alt+Shift+Q`를 둔다. `Services/DevEscapeHotkey.cs`가 메시지 전용 창에 `RegisterHotKey`로 등록하고 `App.ExitAgent`(트레이 종료와 같은 정상 종료)를 호출한다. 운영 빌드는 `#if`로 등록 코드가 없다(`BuildProfile.AllowsDevEscapeHotkey=false`).
 - 일반 사용자용 종료 수단을 두지 않는 결정(2026-11-03 결정 C)은 운영 빌드 기준으로 유지된다.
 - 검증: Debug·Release 빌드 경고·오류 0. Debug `popupSample.exe -Demo` 실행 후 키 입력으로 종료(exit 0) 확인, Release는 같은 키 입력에 종료하지 않음을 확인. Overlay·영상 팝업이 열린 상태에서의 실화면 종료는 미확인.
+
+## 후속 — 운영 트레이 고정 (2026-12-02)
+
+- 운영 Release(외부 설정 차단)에서 `StartupOptions.Resolve()`가 트레이를 true로 고정한다. 공통 `appsettings.json`의 `Startup.TrayEnabled=false`와 관계없이 적용된다. 기존 외부 설정 차단은 그대로 유지한다.
+- 개발/외부 설정 허용 빌드는 기존 설정 우선순위·트레이 진단 메뉴를 유지한다. 운영 메뉴는 `App.CreateTrayIcon()`의 별도 분기에서 버전정보만 제공한다.
+- `--tray` 인자 자체는 계속 파싱한다. 기존 일반 종료 경로(로그오프·Windows 종료·426)와 앱 자동 시작은 변경하지 않는다.
+- 운영 EXE 실실행에서 내장 설정·환경변수·일반 실행·Demo 명령행 조합의 UX가 예상대로인지 추가 검증한다. 테스트는 아직 실행하지 않았다.
