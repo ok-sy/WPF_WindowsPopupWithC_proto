@@ -219,11 +219,12 @@ try {
     # 개발용 임시 SSO 서버(MockSso)와 그것을 포함한 솔루션(Popup.slnx)은 폐쇄망에 필요 없어 2026-11-03부터 제외한다.
     # 폐쇄망 빌드(build-wpf-offline.ps1)는 Popup.csproj를 직접 복원·게시한다.
     # 빌드 전 API 주소·경로 반영(set-wpf-api-target.ps1 + wpf-api-targets.json, OFFLINE_WPF_BUILD.md 3절)도 함께 넣는다(2026-12-01).
+    # 폐쇄망 글꼴 서체·취소선 값 확인(list-wpf-font-faces.ps1, TODO28·62-5)도 넣는다(2026-12-03, 20261203 이후 반입부터).
     $wpf = Export-TreeBundle -Name "3-popup-frameWork" -Roots @("popup-frameWork/Popup") `
         -ExcludeDirs @("bin", "obj", "publish", ".vs") `
         -ExcludeExtensions @(".exe", ".dll", ".pdb", ".deps.json", ".runtimeconfig.json", ".cache", ".user") `
         -ExcludePatterns @() `
-        -ExtraFiles @("global.json", "NuGet.config", "scripts/build-wpf-offline.ps1", "scripts/set-wpf-api-target.ps1", "scripts/wpf-api-targets.json")
+        -ExtraFiles @("global.json", "NuGet.config", "scripts/build-wpf-offline.ps1", "scripts/set-wpf-api-target.ps1", "scripts/wpf-api-targets.json", "scripts/list-wpf-font-faces.ps1")
     # 소스 주석 간략화(TODO14 후속): 묶음 사본만 고친다. 원본 사본·기준 파일·검증 빌드는 .offline-verify\comments-<날짜> 아래에 둔다.
     $commentReports = @()
     if (-not $KeepFullComments) {
