@@ -1,5 +1,13 @@
 # 변경 이력
 
+## 2026-12-03-03 — dev: 운영트레이_개발Demo버전정보메뉴_추가
+
+- 이유: 버전정보 창이 운영 빌드 일반 실행에서만 열려, 개발 빌드·`-Demo`에서는 확인할 수 없었음. 개발 중 같은 안내창(제품명·버전)을 확인할 필요.
+- 변경: `App.CreateTrayIcon()` 개발·Demo 분기 메뉴 맨 위에 「버전정보」(+구분선) 추가 — 운영과 같은 `ShowVersionInfoMenuItem_Click`(중복 열기 방지 동일). 기존 관리 화면·재조회·자동 실행·종료 메뉴와 더블클릭(관리 화면)은 그대로. 운영 일반 실행 메뉴(버전정보 단일)는 변경 없음. 문서: WPF README, ALL·AGENT 사양, POL-15-04, TODO(20261028 후속) 합의·검증 항목.
+- 주요 파일: `popup-frameWork/Popup/App.xaml.cs`, `popup-frameWork/README.md`, `docs/interfaces/WPF/WPF_POPUP_ALL_SPEC.md`, `docs/interfaces/WPF/WPF_AGENT_SPEC.md`, `docs/policies/POL-15.md`.
+- 검증: `Popup.csproj` Debug·Release 빌드 경고·오류 0, PopupWindowTests `CheckVersionInfo20261202`·`CheckBackgroundStartupA16` 25건, BehaviorTests 1,717건 통과. 트레이 메뉴를 띄우는 실화면 확인은 미실행(메뉴 구성은 자동 검사 대상 아님).
+- 상태: 커밋·원격 반영. 다음 반입본부터 포함(20261203에는 없음).
+
 ## 2026-12-03-02 — dev: 62-5_글꼴값확인스크립트반입_추가
 
 - 이유: 폐쇄망 Youandi 글꼴(YouandiNewKr Text·YouandiModern TextRegular)의 취소선 위치·두께를 확인할 때 쓰는 `scripts/list-wpf-font-faces.ps1`이 지금까지 어느 반입본에도 들어가지 않았음을 확인(TODO28·62 문서에는 폐쇄망 실행 명령만 안내). WPF 실제 팝업은 범위 밖 취소선 위치를 0.3em으로 보정하므로 급하지 않아 다음 반입부터 포함.

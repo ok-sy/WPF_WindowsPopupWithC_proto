@@ -44,7 +44,7 @@
 
 ## 후속 — 2026-12-02 운영 빌드 트레이·버전정보 안내창
 
-**합의:** 운영 빌드(BuildProfile.Prod)는 트레이를 항상 켠다. **운영 일반 실행**의 트레이 메뉴에는 **버전정보 한 항목만** 두며 트레이 더블클릭도 같은 창을 연다. 개발 빌드 및 `-Demo` 시연 모드는 기존 진단/종료 메뉴를 유지한다. 기존 업무 팝업·PopupAlert·자동 시작·API 폴링·업데이트 426 처리에는 영향이 없어야 한다.
+**합의:** 운영 빌드(BuildProfile.Prod)는 트레이를 항상 켠다. **운영 일반 실행**의 트레이 메뉴에는 **버전정보 한 항목만** 두며 트레이 더블클릭도 같은 창을 연다. 개발 빌드 및 `-Demo` 시연 모드는 기존 진단/종료 메뉴를 유지한다(2026-12-03 후속: 맨 위에 같은 「버전정보」 항목 추가, 개발 빌드에서도 안내창 확인 가능). 기존 업무 팝업·PopupAlert·자동 시작·API 폴링·업데이트 426 처리에는 영향이 없어야 한다.
 
 - [x] **운영 트레이 true 강제**: `StartupOptions.Resolve()`에서 운영 빌드이면 내장 설정 `Startup.TrayEnabled=false`에도 true. Debug 및 외부 설정 허용 개발 빌드는 기존 우선순위 유지. `appsettings.json` 공통 값을 변경하지 않는다.
 - [x] **운영 메뉴 한 항목**: `App.CreateTrayIcon()`에서 운영은 `버전정보`만 표시하며 관리 화면·재조회·자동 시작 토글·종료 및 구분선을 제거한다. 운영 더블클릭도 버전정보를 연다. 개발·Demo 메뉴는 현행 유지.
@@ -64,7 +64,7 @@
 
 - [x] Debug(개발)/Release(운영, `PopupAllowExternalConfig=false`) 빌드 및 `dotnet run --project scripts/PopupWindowTests` 전체 회귀. — 2026-12-02 로컬 Windows: Debug·Release 빌드 경고·오류 0. PopupWindowTests는 `CheckCloseButtonAfterDisplayChange`를 뺀 33개 검사 721건 통과(`CheckVersionInfo20261202`·`CheckBackgroundStartupA16` 포함), BehaviorTests 1717·RecoveryTests 255 통과. 제외한 1건은 주 모니터 아래에 보조 모니터(DISPLAY4, Y=1440)가 있어 "화면 밖으로 밀린 창"이 실제로 다른 모니터 위에 놓이는 환경 요인이며, 변경 전 커밋(028ffaa)에서도 같은 위치에서 실패함.
 - [ ] 운영 EXE를 내장 `TrayEnabled=false`로 실행해 실제 트레이 표시·버전정보 단일 메뉴·더블클릭·중복 열기·X/닫기/Enter/Esc를 확인. 팝업 종료 후 앱·폴링 유지.
-- [ ] 개발·Demo 트레이 메뉴 4개 및 `--tray`, 환경변수 true/false 회귀. 운영에서 외부 appsettings·환경변수가 트레이를 바꾸지 않는지 확인.
+- [ ] 개발·Demo 트레이 메뉴 5개(버전정보·관리 화면·재조회·자동 시작·종료) 및 `--tray`, 환경변수 true/false 회귀. 운영에서 외부 appsettings·환경변수가 트레이를 바꾸지 않는지 확인.
 - [ ] Windows 배율 100/125/150/175%, 화면 경계·Tab 포커스·클릭·문구 잘림. 단일 EXE·폐쇄망 실제 반입본 확인.
 
 **2026-12-02 정적 검토:** 코드 및 회귀검사 추가, Git 기반 소스 대조만 수행. Windows/WPF 빌드·실화면 검증은 완료로 표시하지 않음.

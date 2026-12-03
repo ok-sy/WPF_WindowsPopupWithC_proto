@@ -16,7 +16,7 @@ namespace Popup
      * - out: 없음(단일 실행 잠금·(선택)트레이 아이콘·MainWindow 또는 DemoWindow 표시·최초 실행 자동 시작 등록)
      * - WPF 프로그램 전체의 시작과 종료를 관리한다.
      *   POL-15 : 배포·실행 환경 — 일반 실행은 트레이·관리 화면 없이 백그라운드에서 조회·결과 재전송만 한다(A-1 6번).
-     *   개발 트레이는 --tray 또는 WPF_POPUP_TRAY_ENABLED=true에서 생성(진단·종료). 운영 일반 모드는 트레이 상시 표시/버전정보만 노출하며 운영 -Demo는 시연 메뉴를 유지한다.
+     *   개발 트레이는 --tray 또는 WPF_POPUP_TRAY_ENABLED=true에서 생성(버전정보·진단·종료). 운영 일반 모드는 트레이 상시 표시/버전정보만 노출하며 운영 -Demo는 시연 메뉴(버전정보 포함)를 유지한다.
      *   일반 사용자용 종료 명령(--exit)·트레이 외 종료 메뉴는 두지 않는다(2026-11-03 결정 C). Windows 종료·로그오프 처리는 유지한다.
      */
     public partial class App : Application
@@ -237,7 +237,9 @@ namespace Popup
             }
             else
             {
-                // 개발·Demo 빌드는 기존 트레이 진단 및 종료 기능을 유지한다.
+                // 개발·Demo 빌드는 기존 트레이 진단 및 종료 기능을 유지하고, 운영과 같은 버전정보 창을 맨 위에 둔다(2026-12-03).
+                trayMenu.Items.Add("버전정보", null, ShowVersionInfoMenuItem_Click);
+                trayMenu.Items.Add(new Forms.ToolStripSeparator());
                 trayMenu.Items.Add("관리 화면 열기", null, ShowMainWindowMenuItem_Click);
                 trayMenu.Items.Add("팝업 다시 조회", null, RefreshPopupsMenuItem_Click);
 
@@ -267,7 +269,7 @@ namespace Popup
                 _trayIcon.DoubleClick += ShowVersionInfoMenuItem_Click;
         }
 
-        /// <summary>운영 트레이 버전정보 창. 중복 클릭 시 새 창을 만들지 않고 기존 창을 활성화한다.</summary>
+        /// <summary>트레이 버전정보 창(운영·개발·Demo 공통). 중복 클릭 시 새 창을 만들지 않고 기존 창을 활성화한다.</summary>
         private void ShowVersionInfoMenuItem_Click(object? sender, EventArgs e)
         {
             if (_isExiting) return;
