@@ -2,6 +2,8 @@
 
 `ok-sy/WPF_WindowsPopupWithC_sample` (커밋 `db0cc4c`, 2026-09-16)을 **베이스라인**으로 두고, [docs/design](docs/design) 설계에 따라 개선 기능을 개발한다.
 
+**버전 1.0.0 정식 채택 (2026-12-04, Git 태그 `v1.0.0`)**: 프로토타입 단계를 마치고 현재 웹(관리자 팝업 공통 컴포넌트·미리보기)·WPF 팝업 클라이언트를 1.0.0 정식 버전으로 채택했다. 이 저장소는 1.0.0 제공(폐쇄망 반입본 `20261205`)까지를 맡고, 운영자·운영 단계는 폐쇄망 담당자가 폐쇄망에서 진행한다. 버전 번호는 WPF `Popup.csproj`(`Version`·`AssemblyVersion`·`FileVersion`, `X-Client-Version` 헤더·버전정보 창 표시값)와 웹 `zero-rule-web/main/package.json`이 같은 1.0.0이다. 저장소 이름의 `_proto`는 기존 원격 주소 유지를 위해 그대로 둔다.
+
 **서버 베이스라인 교체 (2026-09-20)**: sample의 `zero-rule-server-main`(PostgreSQL 전용 cloverframework `0.0.1-POSTGRE-SNAPSHOT`)은 업스트림 **`git.labcl.net/clover/zero-rule-server` @`56bb0c5` Oracle 버전**(Spring Boot 3.4.1 / Java 17 / cloverframework `3.0.3-SNAPSHOT`, 공통 매퍼 Oracle SQL)으로 교체했다(`zero-rule-server/`, 커밋 `0294d1e`가 업스트림 원본). 공통 프레임워크 대비 우리 변경은 `git diff 0294d1e..HEAD -- zero-rule-server` 로 확인한다.
 
 ## 개발 원칙
