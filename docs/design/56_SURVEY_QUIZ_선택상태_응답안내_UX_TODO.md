@@ -8,6 +8,7 @@
 ## 진행 기록 (2026-10-18)
 
 - 적용 위치: 문항 디자인 버전 **V2**에 직접 반영(`Views/Contents/SurveyDesigns/SurveyStyles.V2.xaml`). V1(무채색, 체크·굵게 강조)은 그대로 보존되어 `appsettings PopupApi.SurveyDesignVersion=V1`로 원복할 수 있다.
+  - **2026-12-04 V2 고정:** V2 디자인 확정으로 V1 파일·`SurveyDesignVersion` 설정·웹 `SURVEY_DESIGN_VERSION`을 삭제하고 V2를 `Views/Contents/SurveyStyles.xaml` 한 벌로 고정했다. 아래 V1 관련 서술(원복·키 없음 = 기존 동작)은 당시 기록이며 현재는 해당 없음. `SurveyReserveSelectedBold`·`SurveyShowChoiceHint` 키와 `StableChoiceText`도 삭제(안내는 항상 표시, 굵기 예약 없음).
 - 56-1 조사: 4개 스타일 키(SurveyRadioButtonStyle·SurveyCheckBoxRowStyle·SurveyChoiceChipStyle·SurveyCheckBoxChipStyle)가 SURVEY·QUIZ·VIDEO+QUIZ 공통 경로. 선택 개수 제한 필드는 계약·서버·WPF 어디에도 없음 → 안내는 단일/복수 구분만. VIDEO+QUIZ 잠금 중에는 푸터가 잠금 사유를 응답 안내보다 먼저 표시(기존 TODO43 경로)하고, QUIZ 통과 점수는 제출 조건이 아니므로 "제출 가능" 문구는 쓰지 않음.
 - 56-2 표시기: 원/점·사각형 표시기를 1차로 넣었다가 **라디오·체크박스 표시기 없이 가기로 결정**(2026-10-18). 미선택은 연한 테두리만, 선택하면 세로형은 오른쪽 #171717 체크가 나타난다(28 자리 예약 → 선택 전후 크기 불변). 가로형 Chip은 체크 자리를 비우면 왼쪽 여백이 어색하고 체크를 넣으면 폭이 바뀌어 옆 Chip이 밀리므로 체크 없이 2px 링만으로 선택을 표시하고 좌우 여백을 같게 둔다. 단일/복수 구분은 표시기 대신 56-5 안내 문구로 한다(표시 기준표의 원/사각형 행은 이 결정으로 대체). 컨트롤은 기존 RadioButton/CheckBox 그대로, 체크는 IsHitTestVisible=False.
 - 56-3 상태: 선택 = 체크 + #171717 2px 링(1px 테두리 위 별도 층, 크기 불변). 우선순위 호버 < 선택 < 누름 < 비활성, 포커스는 링 바깥 점선 외곽선(FocusVisualStyle)이라 선택과 동시에 보임. 비활성은 전체 0.45 투명도로 선택 표시 유지. 배경 채움·새 색 필드 없음.

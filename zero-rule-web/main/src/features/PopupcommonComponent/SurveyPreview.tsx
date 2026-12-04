@@ -5,98 +5,48 @@ import { useLayoutEffect, useRef } from 'react';
 import { POPUP_LAYOUT } from './popupLayout';
 import PopupRichBlocks, { richBlocksOrNull } from './PopupRichBlocks';
 
-/*
- * 문항 디자인 버전. WPF SurveyDesigns/SurveyStyles.Vn.xaml과 같은 값이다. WPF는 appsettings PopupApi.SurveyDesignVersion으로
- * 고르므로, 바꿀 때 SURVEY_DESIGN_VERSION도 같은 값으로 맞춘다.
- *   V1: 무채색 카드형(흰 콘텐츠, #F8F8F8 문항 카드, 회색 선택 배경·SemiBold, 세로형은 옅은 체크 상시 표시, 가로형 체크 없음)
- *   V2: 흰 본문, 문항 카드 없이 간격·구분선(마지막 문항 제외), 선택지 라운드 6, 라디오·체크박스 표시 없음,
- *       선택 = #171717 2px 테두리(크기 불변) + 세로형만 오른쪽 체크, 선택해도 굵기·글자색 불변, 포커스 점선,
- *       제목 끝 "하나 선택"/"여러 개 선택 가능" 안내, 기본 글자 #222222.
- */
-const commonSurveyColors = {
-  page: '#FFFFFF',
-  content: '#FFFFFF',
-  border: '#E5E5E5',
-  muted: '#737373',
-  placeholder: '#A3A3A3',
-  check: '#D4D4D4',
-  rowHover: '#F5F5F5',
-  chipHover: '#F1F1F1',
-  pressed: '#E2E2E2',
-  button: '#4A4A4F',
-  buttonHover: '#3D3D42',
-  buttonPressed: '#303035',
-};
-
 /**
  * POL-06-03 : 표현·수명
  * POL-08-02 : 미리보기 상태
- * ■ 설문 문항 디자인 목록
+ * ■ 설문 문항 디자인(V2 고정, 2026-12-04 V1·버전 선택 삭제)
  * - in : 없음
- * - out: { V1, V2 } 버전별 표시 규칙(flatQuestions·choiceRadius·selectedBold·selectedRing·rowCheckAlways·choiceHint)과 colors
- * - WPF SurveyStyles.Vn.xaml과 같은 문항 디자인 값을 버전별로 제공한다.
+ * - out: { choiceRadius, colors }
+ * - WPF Views/Contents/SurveyStyles.xaml과 같은 값이다. 흰 본문, 문항 카드 없이 간격·구분선(마지막 문항 제외), 선택지 라운드 6,
+ *   라디오·체크박스 표시 없음, 선택 = #171717 2px 테두리(크기 불변) + 세로형만 오른쪽 체크, 선택해도 굵기·글자색 불변,
+ *   포커스 점선, 제목 끝 "하나 선택"/"여러 개 선택 가능" 안내, 기본 글자 #222222.
  */
-export const surveyDesigns = {
-  V1: {
-    flatQuestions: false,
-    choiceRadius: 11,
-    selectedBold: true,
-    selectedRing: false,
-    rowCheckAlways: true,
-    choiceHint: false,
-    colors: {
-      ...commonSurveyColors,
-      card: '#F8F8F8',
-      text: '#18181B',
-      choice: '#27272A',
-      focus: '#737373',
-      hoverBorder: '#D4D4D4',
-      rowSelected: '#ECECEC',
-      chipSelected: '#EAEAEA',
-      selectedBorder: '#AFAFAF',
-      selectedCheck: '#18181B',
-    },
-  },
-  V2: {
-    flatQuestions: true,
-    choiceRadius: 6,
-    selectedBold: false,
-    selectedRing: true,
-    rowCheckAlways: false,
-    choiceHint: true,
-    colors: {
-      ...commonSurveyColors,
-      card: 'transparent',
-      text: '#222222',
-      choice: '#222222',
-      focus: '#171717',
-      hoverBorder: '#8C8C8C',
-      rowSelected: '#FFFFFF',
-      chipSelected: '#FFFFFF',
-      selectedBorder: '#171717',
-      selectedCheck: '#171717',
-    },
+export const surveyDesign = {
+  choiceRadius: 6,
+  colors: {
+    page: '#FFFFFF',
+    content: '#FFFFFF',
+    border: '#E5E5E5',
+    muted: '#737373',
+    placeholder: '#A3A3A3',
+    check: '#D4D4D4',
+    rowHover: '#F5F5F5',
+    chipHover: '#F1F1F1',
+    pressed: '#E2E2E2',
+    button: '#4A4A4F',
+    buttonHover: '#3D3D42',
+    buttonPressed: '#303035',
+    card: 'transparent',
+    text: '#222222',
+    choice: '#222222',
+    focus: '#171717',
+    hoverBorder: '#8C8C8C',
+    rowSelected: '#FFFFFF',
+    chipSelected: '#FFFFFF',
+    selectedBorder: '#171717',
+    selectedCheck: '#171717',
   },
 } as const;
-
-export type SurveyDesignVersion = keyof typeof surveyDesigns;
-/**
- * POL-06-03 : 표현·수명
- * POL-08-02 : 미리보기 상태
- * ■ 사용할 설문 디자인 버전 [옵션]
- * - in : 없음
- * - out: SurveyDesignVersion 현재 'V2'
- * - 미리보기에 적용할 문항 디자인 버전을 정한다. WPF appsettings PopupApi.SurveyDesignVersion과 같은 값으로 맞춘다.
- */
-export const SURVEY_DESIGN_VERSION: SurveyDesignVersion = 'V2';
-const surveyDesign = surveyDesigns[SURVEY_DESIGN_VERSION];
 /**
  * POL-06-03 : 표현·수명
  * POL-08-02 : 미리보기 상태
  * ■ 설문 색상
  * - in : 없음
- * - out: 현재 디자인 버전의 colors(본문·테두리·선택·포커스·버튼 색 등)
- * - SURVEY_DESIGN_VERSION에 해당하는 설문 색상표를 제공한다.
+ * - out: 설문 디자인 colors(본문·테두리·선택·포커스·버튼 색 등)
  */
 export const surveyColors = surveyDesign.colors;
 
@@ -288,9 +238,9 @@ function SurveyTextAnswer({ value, labelledBy, disabled, fontSize, onChange }: {
   );
 }
 
-// 세로형 오른쪽 체크(28px 열 예약). V1은 선택 전에도 옅게 보이고, V2는 선택했을 때만 보인다.
+// 세로형 오른쪽 체크(28px 열 예약). 선택했을 때만 보인다.
 function CheckMark({ selected, disabled }: { selected: boolean; disabled: boolean }) {
-  if (!surveyDesign.rowCheckAlways && !selected) return <Box aria-hidden="true" />;
+  if (!selected) return <Box aria-hidden="true" />;
   return (
     <Box
       component="svg"
@@ -320,7 +270,7 @@ function CheckMark({ selected, disabled }: { selected: boolean; disabled: boolea
  * ■ 설문·퀴즈 문항 미리보기
  * - in : questions(PopupQuestion[]) 문항 목록 · description(string) 콘텐츠 설명 · descriptionBlocks?(unknown) 설명 서식, 있으면 description 대신 표시 · answers(Record<number, PreviewAnswer>) 문항 ID별 현재 응답 · disabled(boolean) 전체 입력 잠금 · namePrefix(string) 입력 요소 name·id 접두사 · quiz?(boolean) QUIZ면 복수 선택을 정답 수까지만 허용, 기본 false
  * - out: onAnswer(id: number, answer: PreviewAnswer) 선택·입력이 바뀔 때마다 해당 문항의 새 응답 · 화면: 설명, 제목(자동 번호 없음)·필수 표시·선택 안내, 단일/복수 선택지 또는 주관식 입력란
- * - 문항과 응답 상태를 받아 현재 디자인 버전(SURVEY_DESIGN_VERSION)으로 문항을 그리고, 응답 변경을 부모에게 알린다.
+ * - 문항과 응답 상태를 받아 설문 디자인(surveyDesign)으로 문항을 그리고, 응답 변경을 부모에게 알린다.
  *   응답 상태는 부모가 가진다. 문항이 없으면 안내 문구를 보여준다.
  */
 export default function SurveyPreview({
@@ -340,7 +290,7 @@ export default function SurveyPreview({
   const optionFontSize = surveyOptionFontSize(bodyFontSize);
   const optionLineHeight = surveyOptionLineHeight(optionFontSize);
   return (
-    <Stack spacing={surveyDesign.flatQuestions ? 0 : 1.75} sx={{ maxWidth: 760, mx: 'auto', color: surveyColors.text }}>
+    <Stack spacing={0} sx={{ maxWidth: 760, mx: 'auto', color: surveyColors.text }}>
       {/* WPF 머리말: 설명(14·줄 22)은 비어도 한 줄 자리를 차지하고, 아래 여백 10 + 문항 목록 위 4 = 14 뒤에 첫 문항이 온다(2026-11-17). */}
       {(description || richDescription || reserveDescription) && (
         <Typography component="div" sx={{ color: surveyColors.muted, fontSize: 14, lineHeight: '22px', minHeight: 22, mb: '14px', whiteSpace: 'pre-line' }}>
@@ -361,7 +311,7 @@ export default function SurveyPreview({
         const titleId = `${namePrefix}-question-${question.questionId}`;
         const maxSelections = maxSelectionsOf(question, quiz);
         const full = maxSelections != null && answer.optionIds.length >= maxSelections;
-        const hint = !surveyDesign.choiceHint || question.questionType === 'TEXT'
+        const hint = question.questionType === 'TEXT'
           ? null
           : multiple ? multipleChoiceHint(minSelectionsOf(question, quiz), maxSelections) : '하나 선택';
         const last = index === questions.length - 1;
@@ -393,10 +343,8 @@ export default function SurveyPreview({
               m: 0,
               border: 0,
               bgcolor: surveyColors.card,
-              // V2: 카드 표면 없이 간격과 문항 사이 구분선(마지막 문항 제외). V1: 둥근 회색 카드.
-              ...(surveyDesign.flatQuestions
-                ? { p: '20px 0 22px', borderRadius: 0, borderBottom: last ? 0 : `1px solid ${surveyColors.border}` }
-                : { p: '20px 20px 18px', borderRadius: '11px' }),
+              // 카드 표면 없이 간격과 문항 사이 구분선(마지막 문항 제외).
+              p: '20px 0 22px', borderRadius: 0, borderBottom: last ? 0 : `1px solid ${surveyColors.border}`,
             }}
           >
             {/* 문항 번호(01·02)는 자동으로 붙이지 않는다. 번호가 필요하면 제목에 직접 입력한다(2026-11-18, 20261110 후속 8). */}
@@ -461,10 +409,8 @@ export default function SurveyPreview({
                         width: horizontal ? 'auto' : '100%',
                         flex: ox ? '1 1 0' : undefined,
                         cursor: optionDisabled ? 'default' : 'pointer',
-                        // V2 포커스는 선택 테두리를 덮지 않고 바깥 점선으로만 표시한다.
-                        '& input:focus-visible + .survey-option': surveyDesign.selectedRing
-                          ? { outline: `1.5px dashed ${surveyColors.focus}`, outlineOffset: 4 }
-                          : { borderColor: surveyColors.focus, outline: `1px dashed ${surveyColors.focus}`, outlineOffset: 3 },
+                        // 포커스는 선택 테두리를 덮지 않고 바깥 점선으로만 표시한다.
+                        '& input:focus-visible + .survey-option': { outline: `1.5px dashed ${surveyColors.focus}`, outlineOffset: 4 },
                         '&:hover .survey-option': !optionDisabled
                           ? {
                               bgcolor: selected
@@ -515,17 +461,15 @@ export default function SurveyPreview({
                           // 선택지 글꼴은 창의 미리보기 기본 글꼴(POPUP_DEFAULTS.font.family)을 이어받는다(TODO61-24, 2026-11-25 테마 글꼴 고정 삭제).
                           border: '1px solid',
                           borderRadius: `${surveyDesign.choiceRadius}px`,
-                          // V2 선택: 1px 테두리 안쪽에 1px를 더 그려 2px로 보이게 한다(크기 불변).
-                          boxShadow: selected && surveyDesign.selectedRing
-                            ? `inset 0 0 0 1px ${surveyColors.selectedBorder}`
-                            : 'none',
+                          // 선택: 1px 테두리 안쪽에 1px를 더 그려 2px로 보이게 한다(크기 불변).
+                          boxShadow: selected ? `inset 0 0 0 1px ${surveyColors.selectedBorder}` : 'none',
                           bgcolor: selected
                             ? horizontal
                               ? surveyColors.chipSelected
                               : surveyColors.rowSelected
                             : surveyColors.page,
                           borderColor: selected ? surveyColors.selectedBorder : surveyColors.border,
-                          color: selected && surveyDesign.selectedBold ? surveyColors.text : surveyColors.choice,
+                          color: surveyColors.choice,
                           opacity: optionDisabled ? 0.45 : 1,
                         }}
                       >
@@ -539,19 +483,9 @@ export default function SurveyPreview({
                             ...(ox ? { textAlign: 'center' } : {}),
                           }}
                         >
-                          {surveyDesign.selectedBold && (
-                            // V1: 선택 시 굵게 바뀌어도 줄바꿈 높이가 변하지 않도록 굵은 글자 높이를 미리 확보한다.
-                            <Box
-                              component="span"
-                              aria-hidden="true"
-                              sx={{ gridArea: '1 / 1', fontWeight: ox ? 700 : 600, visibility: 'hidden' }}
-                            >
-                              {optionLabel}
-                            </Box>
-                          )}
                           <Box
                             component="span"
-                            sx={{ gridArea: '1 / 1', fontWeight: ox ? 700 : selected && surveyDesign.selectedBold ? 600 : 400 }}
+                            sx={{ gridArea: '1 / 1', fontWeight: ox ? 700 : 400 }}
                           >
                             {optionLabel}
                           </Box>

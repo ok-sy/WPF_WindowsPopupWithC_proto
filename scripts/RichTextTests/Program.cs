@@ -313,26 +313,11 @@ internal static class Program
             "[55-6] italic overhang is recalculated for the inherited body font size");
         colored.ApplyTemplate();
         colored.IsChecked = true;
-        // POL-06-03 : 표현·수명 — V2는 선택해도 굵기·글자색을 바꾸지 않는다: 지정 없는 구간은 기본 굵기·#222222, Run 지정 굵게·색은 유지.
+        // POL-06-03 : 표현·수명 — 설문 디자인(V2 고정)은 선택해도 굵기·글자색을 바꾸지 않는다: 지정 없는 구간은 기본 굵기·#222222, Run 지정 굵게·색은 유지.
         Check(coloredRuns[1].FontWeight == FontWeights.Normal && coloredRuns[2].FontWeight == FontWeights.Bold
               && ((SolidColorBrush)coloredRuns[1].Foreground).Color == Color.FromRgb(0x22, 0x22, 0x22)
               && ((SolidColorBrush)coloredRuns[0].Foreground).Color == Color.FromRgb(0xB4, 0x23, 0x18),
             "[56-4] selecting a formatted option keeps run formatting and does not bold or recolor it");
-        // 선택 시 굵게 바뀌는 V1에서는 지정 없는 구간이 선택 강조를 상속한다(설문·퀴즈 서식 상속 경로 유지).
-        SurveyDesign.Current = "V1";
-        try
-        {
-            SurveyPopupView v1 = ViewOf(inherit.Deserialize<PopupResponseDto>(jsonOptions)!);
-            var v1Controls = (System.Collections.IDictionary)typeof(SurveyPopupView).GetField("_answerControls", flags)!.GetValue(v1)!;
-            RadioButton v1Colored = ((Panel)v1Controls[1001L]!).Children.OfType<RadioButton>().First();
-            List<Run> v1Runs = ((TextBlock)((StackPanel)v1Colored.Content).Children[0]).Inlines.OfType<Run>().ToList();
-            v1Colored.ApplyTemplate();
-            v1Colored.IsChecked = true;
-            Check(v1Runs[1].FontWeight == FontWeights.SemiBold && v1Runs[2].FontWeight == FontWeights.Bold
-                  && v1Runs[1].Foreground == v1Colored.Foreground && ((SolidColorBrush)v1Runs[0].Foreground).Color == Color.FromRgb(0xB4, 0x23, 0x18),
-                "[55-6] (V1) selected formatted option inherits the selection weight/color and keeps run-specified formatting");
-        }
-        finally { SurveyDesign.Current = SurveyDesign.Latest; }
         StackPanel sizedTitle = Logical(sized).OfType<StackPanel>()
             .Single(p => System.Windows.Automation.AutomationProperties.GetName(p) == "화면 구성이 이해하기 쉬웠나요?");
         Check(((TextBlock)sizedTitle.Children[0]).FontSize == 44, "[55-5] formatted question title still follows bodyFontSize + 4");

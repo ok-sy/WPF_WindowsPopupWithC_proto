@@ -43,7 +43,7 @@ node scripts/verify-popup-parity.cjs
 | 푸터 글자 | 버튼·체크박스 14(`footerFontSize` 우선), 설문 응답 진행 문구 12 고정 | `PopupFooter` `fontSize` | `ApplyFontSizes`, `FooterResponseProgressText` |
 | TEXT 본문 | 15 / 400 (`bodyFontSize` 우선) | `POPUP_DEFAULT_FONT_SIZES.textBody` | `BodyTextStyle` |
 
-웹 수치·색 원본은 `zero-rule-web/main/src/features/PopupcommonComponent/popupLayout.ts`, 푸터는 `PopupFooter.tsx`다. WPF 푸터 버튼 스타일은 `popup-frameWork/Popup/Views/Windows/PopupStyles.xaml`, 설문 제출은 `Views/Contents/SurveyDesigns/SurveyStyles.V1·V2.xaml`에 있다. 결과 안내창 버튼(`ActionButtonStyle`, 높이 44)은 푸터 버튼과 별개다([완료·안내 팝업](#완료안내-팝업-popupalert-wpf)).
+웹 수치·색 원본은 `zero-rule-web/main/src/features/PopupcommonComponent/popupLayout.ts`, 푸터는 `PopupFooter.tsx`다. WPF 푸터 버튼 스타일은 `popup-frameWork/Popup/Views/Windows/PopupStyles.xaml`, 설문 제출은 `Views/Contents/SurveyStyles.xaml`에 있다(2026-12-04 V2 고정·V1 삭제). 결과 안내창 버튼(`ActionButtonStyle`, 높이 44)은 푸터 버튼과 별개다([완료·안내 팝업](#완료안내-팝업-popupalert-wpf)).
 
 ## 최소·최대 크기 — 전체 레이아웃 (2026-11-23 정적 코드 확인)
 

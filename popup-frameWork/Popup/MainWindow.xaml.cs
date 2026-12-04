@@ -167,14 +167,12 @@ namespace Popup
          *     "BaseUrl": "http://localhost:8080/zero-rule-server",
          *     "AutoLoadOnStartup": true,
          *     "PollingIntervalSeconds": 1800,
-         *     "SurveyDesignVersion": "V2",
          *     "Auth": { "Mode": "None", "StaticHeader": "",
          *               "SsoUrl": "https://SSO_URL/encriptloginprocess.aspx", "LoginPath": "/p/api/wpf/auth/login", "PeriodicLoginMinutes": 60 },
          *     "DevUserId": ""
          *   }
          * }
          * Auth.SsoUrl·LoginPath·PeriodicLoginMinutes 는 Mode=SsoPrototype에서만 쓴다.
-         * SurveyDesignVersion 은 SURVEY·QUIZ 문항 디자인 버전(SurveyDesign). 없거나 모르는 값이면 최신 버전.
          * 최상위 "Startup": { "TrayEnabled": false, "AutostartEnabled": true } 는 선택(없으면 환경변수·기본값).
          * 최상위 "Logging": { "CrashLogEnabled": true, "DisplayDiagnosticsEnabled": true } 는 선택(없으면 둘 다 true).
          * 파일 안의 // 한 줄 주석·블록 주석과 끝 쉼표를 허용한다(항목 설명은 appsettings.json 주석 참고).
@@ -230,14 +228,6 @@ namespace Popup
                 QueryPath = GetString(api, "QueryPath", PopupApiService.DefaultQueryPath).Trim(),
                 ResultPath = GetString(api, "ResultPath", PopupApiService.DefaultResultPath).Trim()
             };
-
-            string configuredDesign = GetString(api, "SurveyDesignVersion");
-            settings.SurveyDesignVersion = SurveyDesign.Normalize(configuredDesign) ?? SurveyDesign.Latest;
-            if (configuredDesign.Length > 0 && SurveyDesign.Normalize(configuredDesign) == null)
-            {
-                System.Diagnostics.Debug.WriteLine($"[설정] SurveyDesignVersion '{configuredDesign}'을 알 수 없어 {SurveyDesign.Latest}로 표시합니다.");
-            }
-            SurveyDesign.Current = settings.SurveyDesignVersion;
 
             if (api.TryGetProperty("Auth", out JsonElement auth) && auth.ValueKind == JsonValueKind.Object)
             {

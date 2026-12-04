@@ -1,5 +1,17 @@
 # 변경 이력
 
+## 2026-12-04-02 — dev: 56_설문디자인V1_삭제
+
+- 이유: SURVEY·QUIZ 문항 디자인을 V2로 확정. 원복용으로 보존하던 V1과 버전 선택 구조를 폐기하고 V2를 고정 사용(이후 팝업 스크롤바 공통화에서 V1 스크롤 스타일까지 맞출 필요가 없어짐).
+- 변경:
+  - WPF: `SurveyDesigns/SurveyStyles.V1.xaml` 삭제, `SurveyStyles.V2.xaml` → `Views/Contents/SurveyStyles.xaml` 이동(내용 동일, V1 비교 주석만 정리). `SurveyDesign.cs`는 `CreateResources()`만 남김(`Versions`·`Latest`·`Current`·`Normalize` 삭제). V1 전용 분기 삭제: 디자인 키 `SurveyReserveSelectedBold`·`SurveyShowChoiceHint`, 굵은 글자 높이 예약 `StableChoiceText`(선택 안내는 항상 표시, 선택지는 일반 TextBlock). appsettings `PopupApi.SurveyDesignVersion`·`PopupClientSettings.SurveyDesignVersion`·`MainWindow` 읽기 삭제(옛 설정 파일에 키가 남아 있어도 무시되어 오류 없음).
+  - 웹: `SurveyPreview.tsx`의 `surveyDesigns{V1,V2}`·`SURVEY_DESIGN_VERSION`·`SurveyDesignVersion` 타입을 V2 값의 `surveyDesign`(choiceRadius·colors) 하나로 정리하고 `flatQuestions`·`selectedBold`·`selectedRing`·`rowCheckAlways`·`choiceHint` 분기를 V2 동작으로 고정. 화면 결과는 기존 V2와 같음.
+  - 테스트·검사: PopupWindowTests V1 회귀 검사를 "버전 선택·V1 리소스 없음" 검사로 교체, RichTextTests V1 서식 상속 검사 삭제, `verify-popup-guide-registry.cjs` 주관식 높이 검사를 단일 `SurveyStyles.xaml` 기준으로 변경.
+  - 문서: `popup-frameWork/README.md`(설정 예시·표·설문 디자인 절), TODO56 진행 기록(V2 고정 메모, 당시 V1 서술은 이력으로 유지), `61_POPUP_LAYOUT_GUIDE.md` 경로. WPF ALL·AGENT 사양·인터페이스 계약은 디자인 버전·설정 키 기술이 없어 변경 없음(검토만). API·DB·저장 JSON 변경 없음.
+- 주요 파일: `popup-frameWork/Popup/Views/Contents/SurveyDesign.cs`·`SurveyStyles.xaml`·`SurveyPopupView.xaml(.cs)`, `popup-frameWork/Popup/MainWindow.xaml.cs`·`Models/PopupClientSettings.cs`·`appsettings.json`, `zero-rule-web/main/src/features/PopupcommonComponent/SurveyPreview.tsx`, `scripts/PopupWindowTests/Program.cs`, `scripts/RichTextTests/Program.cs`, `scripts/verify-popup-guide-registry.cjs`, `popup-frameWork/README.md`, `docs/design/56_SURVEY_QUIZ_선택상태_응답안내_UX_TODO.md`, `docs/design/61_POPUP_LAYOUT_GUIDE.md`.
+- 검증: PopupWindowTests·RichTextTests Debug 빌드 경고·오류 0. RichTextTests 141건 통과. PopupWindowTests 전체 실행은 `CheckCloseButtonAfterDisplayChange`에서 기존 환경 문제(주 모니터 아래 보조 모니터)로 중단 → 나머지 33개 검사 이름 지정 실행 717건 통과(설문 색·OX·선택 한도·안내 문구·디자인 고정 포함). 웹 `tsc --noEmit`·`eslint SurveyPreview.tsx` 오류 0, `verify-popup-guide-registry` 674·`verify-survey-rich-text-55` 81·`verify-completion-ux-43` 86·`verify-popup-preview-61` 486건 통과. 실화면 확인·Release 빌드는 미실행.
+- 상태: 커밋 대상. 폐쇄망 반입 시 WPF 재빌드 필요(appsettings `SurveyDesignVersion` 키는 남아 있어도 무시됨).
+
 ## 2026-12-04-01 — doc: 61-23_폐쇄망웹기준_팝업스크롤바_공통화_TODO
 
 - 이유: 폐쇄망 관리자 TEXT 미리보기와 WPF 스크롤바 외형 차이 확인. 외형 통일을 필수 요구사항으로 변경하고 실제 적용 WEB CSS를 기준으로 WPF를 맞출 필요.

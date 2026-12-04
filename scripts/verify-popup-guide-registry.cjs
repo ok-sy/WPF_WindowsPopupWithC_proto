@@ -159,10 +159,10 @@ const wpfText = [constOf(surveyView, /const double TextAnswerMinHeight = (\d+)/)
 check(webText.length === 2 && webText[0] > 0 && webText[1] > webText[0], `Web POPUP_LAYOUT.textAnswer readable (${webText})`);
 check(JSON.stringify(webText) === JSON.stringify(wpfText), `Subjective answer height web ${webText} equals WPF TextAnswerMin/MaxHeight ${wpfText}`);
 check(/MinHeight = TextAnswerMinHeight,/.test(surveyView) && /MaxHeight = TextAnswerMaxHeight,/.test(surveyView), 'WPF subjective TextBox uses the TextAnswer constants');
-for (const v of ['V1', 'V2']) {
-  const style = readRepo(`popup-frameWork/Popup/Views/Contents/SurveyDesigns/SurveyStyles.${v}.xaml`);
+{
+  const style = readRepo('popup-frameWork/Popup/Views/Contents/SurveyStyles.xaml');
   const textBoxStyle = (style.split('x:Key="SurveyTextBoxStyle"')[1] || '').split('</Style>')[0];
-  check(textBoxStyle.length > 0 && !/Property="(Min|Max)?Height"/.test(textBoxStyle), `SurveyStyles.${v} SurveyTextBoxStyle does not set its own height (single source in SurveyPopupView)`);
+  check(textBoxStyle.length > 0 && !/Property="(Min|Max)?Height"/.test(textBoxStyle), 'SurveyStyles SurveyTextBoxStyle does not set its own height (single source in SurveyPopupView)');
 }
 const surveyPreview = read('SurveyPreview.tsx');
 check(!/resize: 'vertical'/.test(surveyPreview) && /TEXT_ANSWER = POPUP_LAYOUT\.textAnswer/.test(surveyPreview) && !/(min|max)Height: (96|180)\b/.test(surveyPreview),

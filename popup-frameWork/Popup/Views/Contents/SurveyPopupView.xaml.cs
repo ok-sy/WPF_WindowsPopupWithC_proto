@@ -87,7 +87,7 @@ namespace Popup.Views.Contents
          * POL-06-03 : 표현·수명
          * 선택지 기본 크기(2026-11-17) — 관리자 미리보기 SurveyPreview와 같은 값이다.
          *   글자 = 본문 - 2(본문 기본 14 → 12), 줄 높이 = 글자 × 1.5(기본 18),
-         *   한 줄 최소 높이 32 = 테두리 1 + 위아래 여백 6 + 18 + 6 + 1(SurveyStyles.Vn.xaml, OX도 같음).
+         *   한 줄 최소 높이 32 = 테두리 1 + 위아래 여백 6 + 18 + 6 + 1(SurveyStyles.xaml, OX도 같음).
          */
         internal const double OptionMinHeight = 32;
 
@@ -173,7 +173,7 @@ namespace Popup.Views.Contents
          * - in : title·description(string) · questions(List<SurveyQuestion>, null이면 빈 목록) · isQuizMode(bool)
          *        · passingScore(double?) · titleBlocks/descriptionBlocks(서식 머리말, 선택) · requiresPassing(bool?, 선택)
          * - out: 없음 · 문항 카드를 만들고 필수 응답 진행을 계산한다.
-         * - 실제 설문 데이터를 받아 화면을 만드는 생성자. 디자인 버전 리소스를 InitializeComponent 전에 넣는다.
+         * - 실제 설문 데이터를 받아 화면을 만드는 생성자. 설문 디자인 리소스를 InitializeComponent 전에 넣는다.
          */
         public SurveyPopupView(
         string title,
@@ -185,7 +185,7 @@ namespace Popup.Views.Contents
         IReadOnlyList<PopupTextBlockDto>? descriptionBlocks = null,
         bool? requiresPassing = null)
         {
-            // 문항 디자인 버전(SurveyDesign.Current)의 스타일을 XAML의 StaticResource보다 먼저 넣는다.
+            // 설문 디자인 스타일을 XAML의 StaticResource보다 먼저 넣는다.
             Resources = SurveyDesign.CreateResources();
             InitializeComponent();
 
@@ -379,7 +379,7 @@ namespace Popup.Views.Contents
                 foreach (FrameworkElement child in panel.Children)
                 {
                     child.MaxWidth = Math.Max(0, panel.ActualWidth - child.Margin.Left - child.Margin.Right);
-                    // POL-06-01 : 문항·서식 — 서식 선택지(문단 패널)도 일반 문구와 같은 폭 제한으로 줄바꿈한다. 체크 표시 폭: 세로형 오른쪽 28, 가로형은 디자인 버전 값.
+                    // POL-06-01 : 문항·서식 — 서식 선택지(문단 패널)도 일반 문구와 같은 폭 제한으로 줄바꿈한다. 체크 표시 폭: 세로형 오른쪽 28, 가로형은 SurveyChipCheckWidth.
                     if (child is ContentControl control && control.Content is FrameworkElement label)
                         label.MaxWidth = Math.Max(0, child.MaxWidth - control.Padding.Left - control.Padding.Right
                             - control.BorderThickness.Left - control.BorderThickness.Right
@@ -387,43 +387,6 @@ namespace Popup.Views.Contents
                 }
             };
             return panel;
-        }
-
-        // Reserve the semibold text size before selection so wrapping cannot move subsequent rows.
-        private sealed class StableChoiceText : TextBlock
-        {
-            private readonly TextBlock _selectedMeasure = new TextBlock();
-
-            static StableChoiceText()
-            {
-                foreach (DependencyProperty property in new[] { TextProperty, MaxWidthProperty, FontFamilyProperty,
-                    FontSizeProperty, FontStyleProperty, FontStretchProperty, FlowDirectionProperty,
-                    LanguageProperty, TextWrappingProperty, LineHeightProperty, LineStackingStrategyProperty })
-                    property.OverrideMetadata(typeof(StableChoiceText), new FrameworkPropertyMetadata(
-                        (d, _) => ((StableChoiceText)d).ReserveHeight()));
-            }
-
-            private void ReserveHeight()
-            {
-                if (_selectedMeasure == null) return;
-                _selectedMeasure.Text = Text;
-                _selectedMeasure.FontFamily = FontFamily;
-                _selectedMeasure.FontSize = FontSize;
-                _selectedMeasure.FontStyle = FontStyle;
-                _selectedMeasure.FontStretch = FontStretch;
-                _selectedMeasure.FlowDirection = FlowDirection;
-                _selectedMeasure.Language = Language;
-                _selectedMeasure.TextWrapping = TextWrapping;
-                _selectedMeasure.LineHeight = LineHeight;
-                _selectedMeasure.LineStackingStrategy = LineStackingStrategy;
-                Size constraint = new Size(MaxWidth, double.PositiveInfinity);
-                _selectedMeasure.FontWeight = FontWeights.Normal;
-                _selectedMeasure.Measure(constraint);
-                double normalHeight = _selectedMeasure.DesiredSize.Height;
-                _selectedMeasure.FontWeight = FontWeights.SemiBold;
-                _selectedMeasure.Measure(constraint);
-                MinHeight = Math.Max(normalHeight, _selectedMeasure.DesiredSize.Height);
-            }
         }
 
         /*
@@ -477,7 +440,6 @@ namespace Popup.Views.Contents
          * POL-06-02 : 선택·제출
          * POL-06-03 : 표현·수명
          * 선택 방식 안내. 주관식은 안내하지 않는다. 정답 수로 선택 수가 제한된 복수 선택은 최대 개수를 안내한다.
-         * 디자인 버전에 SurveyShowChoiceHint=true가 있을 때만 표시한다(V1은 키가 없어 표시하지 않음).
          */
         /*
          * POL-06-02 : 선택·제출
@@ -494,7 +456,6 @@ namespace Popup.Views.Contents
 
         private string? ChoiceHintOf(SurveyQuestion question)
         {
-            if (TryFindResource("SurveyShowChoiceHint") is not true) return null;
             return question.QuestionType switch
             {
                 SurveyQuestionType.SingleChoice => "하나 선택",
@@ -531,10 +492,8 @@ namespace Popup.Views.Contents
 
         private TextBlock CreateOptionText(string text, bool horizontal)
         {
-            // 선택 시 굵게 바뀌는 디자인(V1)만 굵은 글자 높이를 미리 확보한다. V2는 선택해도 굵기가 그대로다.
-            bool reserveSelectedBold = TryFindResource("SurveyReserveSelectedBold") is not false;
-            TextBlock label = horizontal || !reserveSelectedBold ? new TextBlock() : new StableChoiceText();
-            label.Text = text;
+            // 선택해도 굵기가 바뀌지 않으므로 선택 전후 높이를 따로 확보하지 않는다.
+            var label = new TextBlock { Text = text };
             label.LineHeight = OptionLineHeightOf(OptionFontSizeOf(FontSize));
             label.TextWrapping = TextWrapping.Wrap;
             _optionTexts.Add(label);

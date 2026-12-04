@@ -242,7 +242,6 @@ Popup/appsettings.json
     "BaseUrl": "http://localhost:8080/zero-rule-server",
     "AutoLoadOnStartup": true,
     "PollingIntervalSeconds": 1800,
-    "SurveyDesignVersion": "V2",
     "Auth": {
       "Mode": "SsoPrototype",
       "StaticHeader": "",
@@ -278,7 +277,6 @@ Popup/appsettings.json
 | `QueryPath`·`ResultPath` | `BaseUrl` 뒤에 붙는 단건 조회·결과 저장 경로(기본 `/p/api/wpf/popups`·`/p/api/wpf/popups/results`, 빈 값이면 기본값). 폐쇄망처럼 경로가 다른 환경은 이 두 값만 바꾼다(코드 수정 불필요). 실제 호출과 Demo 화면(API Demo 로그 구분·단계 표시·장애 주입 헤더, 장애 샘플 창)이 함께 따른다 |
 | `AutoLoadOnStartup` | 프로그램 시작 시 자동 팝업 조회 |
 | `PollingIntervalSeconds` | 기본 팝업 재조회 간격 |
-| `SurveyDesignVersion` | SURVEY·QUIZ(VIDEO+QUIZ 포함) 문항 디자인 버전. `V1` 무채색, `V2` 색 규칙(기본·최신). 없거나 모르는 값이면 최신. 다시 빌드하지 않고 바꾸려면 EXE 옆 `appsettings.json`에 지정 |
 | `Auth.Mode` | None / Static / SsoPrototype |
 | `Auth.SsoUrl` | SSO 사용자 정보 조회 주소 |
 | `Auth.LoginPath` | 로그인 API. 로컬 프로토타입 `/p/api/wpf/auth/login`, 폐쇄망 `/p/api/auth/sso/login` |
@@ -975,7 +973,7 @@ Timer Tick
 
 WPF 화면 동작 및 복구/HTTP/인증/큐 검증 프로젝트는 2026-10-03부터 로컬 전용으로 관리하며 Git·소스 반입 대상에서 제외한다. 저장소의 일반 빌드에는 필요하지 않다. 실행한 검증 결과는 `version-history/CHANGELOG.md`와 설계 19에 기록한다.
 
-문항 디자인은 버전별 완결 사본(`Views/Contents/SurveyDesigns/SurveyStyles.V1.xaml`·`V2.xaml`)으로 관리하고 `SurveyDesignVersion`으로 고른다(`SurveyDesign.cs`). 지난 버전 파일은 고치지 않고 새 버전을 추가하며, 관리자 웹 미리보기는 `SurveyPreview.tsx`의 `SURVEY_DESIGN_VERSION`을 같은 값으로 맞춘다. 아래는 V2 기준이며 V1은 흰 콘텐츠·#F8F8F8 문항 카드·#ECECEC 선택 배경·#AFAFAF 선택 테두리·SemiBold 선택·체크 없는 가로형 Chip이다. V2에는 TODO56 화면 정리가 들어 있다: 흰 본문, 문항 카드 없이 간격과 문항 사이 얇은 구분선, 선택지 라운드 6, 제목 끝의 작은 선택 방식 안내.
+문항 디자인은 `Views/Contents/SurveyStyles.xaml` 한 벌이다(`SurveyDesign.CreateResources`가 `PopupStyles.xaml`과 합쳐 넣는다). 2026-12-04 V2 디자인으로 고정하면서 V1 파일과 appsettings `SurveyDesignVersion` 선택을 삭제했다(옛 설정 파일에 키가 남아 있어도 무시). 관리자 웹 미리보기는 `SurveyPreview.tsx`의 `surveyDesign`이 같은 값이다. TODO56 화면 정리가 들어 있다: 흰 본문, 문항 카드 없이 간격과 문항 사이 얇은 구분선, 선택지 라운드 6, 제목 끝의 작은 선택 방식 안내.
 선택 UX: 라디오·체크박스 표시기 없음, 선택 전에는 체크 없음(자리만 예약), 선택 = 2px 링(크기 불변) + 세로형만 오른쪽 #171717 체크(가로형 Chip은 좌우 여백을 같게 두고 링만), 선택해도 굵기·글자색 불변, 키보드 포커스는 링 바깥 점선, 문항 제목 끝에 작은 "하나 선택"/"여러 개 선택 가능" 안내(QUIZ 복수 선택은 정답 수만큼만 선택 가능하며 "최대 N개 선택" 안내, TODO52-5). SURVEY·QUIZ(VIDEO+QUIZ 포함)는 흰 본문에 문항 카드 없이 문항 아래 얇은 구분선(#E5E5E5, 마지막 문항 제외)을 두고 세로 선택 Row와 가로 Choice Chip을 배치한다. 기본 글자색은 #222222다. RadioButton·CheckBox 기능은 유지하고 선택지는 흰 배경·연한 회색 테두리(#E5E5E5)·라운드 6으로 표시하고, 선택하면 흰 배경 그대로 팝업 공통 강조색 #171717 링(세로형은 오른쪽 체크 추가)으로 강조한다(글자 굵기·색 불변). 배경 없는 01 번호·제목 25·줄바꿈·포커스 outline을 적용하며 세로형 MinHeight는 48이다. 선택 상태는 별도 링 층으로 그려 선택 시 크기·줄바꿈 높이가 변하지 않는다. 주관식은 radius 10·placeholder·약한 테두리·focus 강조를 사용하고 96~180 높이에서 입력을 스크롤한다. 필수 응답 상태와 #4A4A4F Submit은 하단에 고정하고 VIDEO+QUIZ의 내부 제출 영역도 공통 푸터를 끈 상태에서 고정한다. 스크롤바 폭은 8이며 본문과 10 간격을 둔다. 상세 구현·검증 범위는 `docs/design/20_SURVEY_QUIZ_UI_개선_TODO.md`에 기록한다. Demo SURVEY 6문항·QUIZ/VIDEO+QUIZ 5문항과 정답·배점은 설계 20 §6, 웹 미리보기 정합성은 설계 22를 참조한다.
 
 ## 19. 프로그램 종료
