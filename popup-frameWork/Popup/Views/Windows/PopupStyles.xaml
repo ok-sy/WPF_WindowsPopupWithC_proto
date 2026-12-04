@@ -2,6 +2,11 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:windows="clr-namespace:Popup.Views.Windows">
 
+    <!-- 공통 스크롤바(앱 전체와 같은 사전). 키(PopupScrollBarStyle 등)는 그대로 이 사전에서 쓸 수 있다. -->
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="/popupSample;component/Views/Windows/PopupScrollBarStyles.xaml"/>
+    </ResourceDictionary.MergedDictionaries>
+
     <!--
         모든 팝업이 공유하는 시각 규칙.
         각 Content View가 임의의 색/테두리/버튼을 다시 만들지 않고
@@ -236,105 +241,4 @@
         <Setter Property="Padding" Value="22,0"/>
     </Style>
 
-    <!--
-        POL-02-01 : 창 구조 — 팝업 공통 스크롤바(TODO61-23 후속, 2026-12-04).
-        폐쇄망 웹 전역 CSS 스크롤바와 같은 모양: 폭(가로는 높이) 15, Thumb #C4C4C4 채색 7(사방 4 투명, 둥근 끝),
-        위아래 화살표·트랙 색·hover/active 변화 없음, Thumb 최소 길이 17. 수치는 PopupScrollBar.cs, 웹은 popupScrollbar.ts.
-        이 사전을 쓰는 팝업 창·안내창·콘텐츠 뷰 안의 모든 ScrollBar(ScrollViewer·TextBox 기본 템플릿 포함)에 암시적으로 적용된다.
-        관리 화면(MainWindow) 등 팝업 밖 UI는 이 사전을 쓰지 않아 영향이 없다.
-        트랙 빈 곳 클릭(PageUp/PageDown)·Thumb 끌기·휠·키보드 스크롤은 기본 ScrollBar 명령 그대로다(투명 클릭 영역 유지).
-    -->
-    <SolidColorBrush x:Key="PopupScrollThumbBrush" Color="#C4C4C4"/>
-    <windows:PopupScrollViewportConverter x:Key="PopupScrollViewportConverter"/>
-    <Style x:Key="PopupScrollPageButtonStyle" TargetType="RepeatButton">
-        <Setter Property="OverridesDefaultStyle" Value="True"/>
-        <Setter Property="Focusable" Value="False"/>
-        <Setter Property="IsTabStop" Value="False"/>
-        <Setter Property="Template">
-            <Setter.Value>
-                <ControlTemplate TargetType="RepeatButton">
-                    <Border Background="Transparent"/>
-                </ControlTemplate>
-            </Setter.Value>
-        </Setter>
-    </Style>
-    <Style x:Key="PopupScrollThumbStyle" TargetType="Thumb">
-        <Setter Property="OverridesDefaultStyle" Value="True"/>
-        <Setter Property="Focusable" Value="False"/>
-        <Setter Property="IsTabStop" Value="False"/>
-        <Setter Property="Template">
-            <Setter.Value>
-                <!-- 클릭·끌기 영역은 15 전체(투명), 채색은 안쪽 7. CSS radius 8 - border 4 = 안쪽 반경 4가 폭 7에서 반원(3.5)으로 줄어든다. -->
-                <ControlTemplate TargetType="Thumb">
-                    <Border Background="Transparent">
-                        <Border Margin="4" CornerRadius="3.5" Background="{StaticResource PopupScrollThumbBrush}"/>
-                    </Border>
-                </ControlTemplate>
-            </Setter.Value>
-        </Setter>
-    </Style>
-    <ControlTemplate x:Key="PopupVerticalScrollBarTemplate" TargetType="ScrollBar">
-        <Grid x:Name="Root" Background="Transparent">
-            <Track x:Name="PART_Track" IsDirectionReversed="True">
-                <Track.ViewportSize>
-                    <MultiBinding Converter="{StaticResource PopupScrollViewportConverter}">
-                        <Binding Path="ViewportSize" RelativeSource="{RelativeSource TemplatedParent}"/>
-                        <Binding Path="Maximum" RelativeSource="{RelativeSource TemplatedParent}"/>
-                        <Binding Path="ActualHeight" ElementName="Root"/>
-                    </MultiBinding>
-                </Track.ViewportSize>
-                <Track.DecreaseRepeatButton>
-                    <RepeatButton Style="{StaticResource PopupScrollPageButtonStyle}" Command="ScrollBar.PageUpCommand"/>
-                </Track.DecreaseRepeatButton>
-                <Track.Thumb>
-                    <Thumb Style="{StaticResource PopupScrollThumbStyle}"/>
-                </Track.Thumb>
-                <Track.IncreaseRepeatButton>
-                    <RepeatButton Style="{StaticResource PopupScrollPageButtonStyle}" Command="ScrollBar.PageDownCommand"/>
-                </Track.IncreaseRepeatButton>
-            </Track>
-        </Grid>
-    </ControlTemplate>
-    <ControlTemplate x:Key="PopupHorizontalScrollBarTemplate" TargetType="ScrollBar">
-        <Grid x:Name="Root" Background="Transparent">
-            <Track x:Name="PART_Track" IsDirectionReversed="False">
-                <Track.ViewportSize>
-                    <MultiBinding Converter="{StaticResource PopupScrollViewportConverter}">
-                        <Binding Path="ViewportSize" RelativeSource="{RelativeSource TemplatedParent}"/>
-                        <Binding Path="Maximum" RelativeSource="{RelativeSource TemplatedParent}"/>
-                        <Binding Path="ActualWidth" ElementName="Root"/>
-                    </MultiBinding>
-                </Track.ViewportSize>
-                <Track.DecreaseRepeatButton>
-                    <RepeatButton Style="{StaticResource PopupScrollPageButtonStyle}" Command="ScrollBar.PageLeftCommand"/>
-                </Track.DecreaseRepeatButton>
-                <Track.Thumb>
-                    <Thumb Style="{StaticResource PopupScrollThumbStyle}"/>
-                </Track.Thumb>
-                <Track.IncreaseRepeatButton>
-                    <RepeatButton Style="{StaticResource PopupScrollPageButtonStyle}" Command="ScrollBar.PageRightCommand"/>
-                </Track.IncreaseRepeatButton>
-            </Track>
-        </Grid>
-    </ControlTemplate>
-    <Style x:Key="PopupScrollBarStyle" TargetType="ScrollBar">
-        <Setter Property="OverridesDefaultStyle" Value="True"/>
-        <Setter Property="SnapsToDevicePixels" Value="True"/>
-        <Setter Property="Focusable" Value="False"/>
-        <Setter Property="Stylus.IsFlicksEnabled" Value="False"/>
-        <Setter Property="Width" Value="15"/>
-        <Setter Property="MinWidth" Value="15"/>
-        <Setter Property="Height" Value="Auto"/>
-        <Setter Property="Template" Value="{StaticResource PopupVerticalScrollBarTemplate}"/>
-        <Style.Triggers>
-            <Trigger Property="Orientation" Value="Horizontal">
-                <Setter Property="Width" Value="Auto"/>
-                <Setter Property="MinWidth" Value="0"/>
-                <Setter Property="Height" Value="15"/>
-                <Setter Property="MinHeight" Value="15"/>
-                <Setter Property="Template" Value="{StaticResource PopupHorizontalScrollBarTemplate}"/>
-            </Trigger>
-        </Style.Triggers>
-    </Style>
-    <Style TargetType="ScrollBar" BasedOn="{StaticResource PopupScrollBarStyle}"/>
 </ResourceDictionary>

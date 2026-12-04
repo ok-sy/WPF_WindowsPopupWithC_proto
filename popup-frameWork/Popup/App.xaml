@@ -4,6 +4,11 @@
              xmlns:local="clr-namespace:Popup"
              ShutdownMode="OnExplicitShutdown">
     <Application.Resources>
-         
+        <!-- POL-02-01 : 창 구조 — 앱의 모든 창(팝업·Demo·옵션 설정·JSON 검증기·관리 화면) 스크롤바를 팝업 공통 스크롤바로 통일(2026-12-04). -->
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/popupSample;component/Views/Windows/PopupScrollBarStyles.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
     </Application.Resources>
 </Application>

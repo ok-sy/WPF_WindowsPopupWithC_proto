@@ -1,5 +1,16 @@
 # 변경 이력
 
+## 2026-12-04-05 — dev: 61-23_앱전체스크롤바_공통화_수정
+
+- 이유: 팝업 범위로 적용한 공통 스크롤바(2026-12-04-03)를 Demo 창 등 앱의 다른 창에도 같게 맞춰 앱 안 스크롤 모양을 하나로 통일.
+- 변경:
+  - WPF: 스크롤바 리소스(Thumb 브러시·뷰포트 변환기·페이지 버튼·Thumb·세로/가로 템플릿·`PopupScrollBarStyle`·암시적 ScrollBar 스타일)를 `PopupStyles.xaml`에서 `Views/Windows/PopupScrollBarStyles.xaml`로 분리. `App.xaml` 리소스가 이 사전을 합쳐 Demo·옵션 설정·JSON 검증기·관리 화면 등 모든 창의 ScrollBar(ScrollViewer·TextBox·ListBox·ComboBox 기본 템플릿 포함)에 적용. `PopupStyles.xaml`도 같은 사전을 합쳐 App 리소스가 없는 테스트·외부 호스트에서도 팝업 모양 유지(키 이름 변화 없음).
+  - 테스트: ApiDemoTests `CheckAppScrollBars61_23` 추가(App 리소스를 올린 뒤 인메모리 Demo 창·옵션 설정 창의 모든 ScrollBar가 공통 템플릿·폭 15인지 확인).
+  - 문서: TODO61-23 결과(결정 2 범위 확대), ACTIVE_TASKS, WPF ALL 사양 3.3·AGENT 사양 5.1.
+- 주요 파일: `popup-frameWork/Popup/App.xaml`, `popup-frameWork/Popup/Views/Windows/PopupScrollBarStyles.xaml`·`PopupStyles.xaml`, `scripts/ApiDemoTests/Program.cs`, 문서.
+- 검증: Popup Debug 빌드 경고·오류 0. ApiDemoTests 207건, PopupWindowTests 801건(`CheckCloseButtonAfterDisplayChange` 보조 모니터 환경 문제로 제외), RichTextTests 141건 통과. 인메모리 Demo 실행 후 창 캡처로 왼쪽 패널 스크롤바 모양 확인. 배율 125% 이상·폐쇄망 반입은 미실행.
+- 상태: 커밋·원격 반영. 폐쇄망 반입 시 WPF 재빌드 필요.
+
 ## 2026-12-04-04 — dev: 61-23_TEXT본문하단여백_수정
 
 - 이유: 스크롤 영역 공통화(2026-12-04-03) 후 남은 TEXT 본문 치수 차이 정리. WPF 본문 아래 Margin 16 때문에 본문 끝 아래 빈 공간이 웹 24·WPF 40으로 달랐고, 하단 설명 간격(웹 16·WPF 32)과 상자 안쪽 여백·테두리도 달랐음. 본문이 거의 꽉 찰 때 WPF에만 스크롤바가 생겨 줄바꿈까지 달라질 수 있어 웹 값을 기준으로 통일. 스크롤바 공통화로 웹 캡처가 바뀐 가이드 PPT·그림도 함께 갱신.

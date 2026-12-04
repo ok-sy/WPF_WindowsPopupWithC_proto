@@ -94,7 +94,34 @@ internal static class Program
         // 경로를 바꿔 돌렸으면 끝까지 그 경로였는지 확인한다(중간에 설정 읽기 등으로 기본값으로 덮이면 검증이 무의미해진다).
         if (!string.IsNullOrWhiteSpace(testQueryPath))
             Check(PopupApiService.QueryPath == testQueryPath.Trim().TrimEnd('/'), "[paths] the test path stayed in effect for the whole run: " + PopupApiService.QueryPath);
+        CheckAppScrollBars61_23();
         Console.WriteLine($"PASS: {_checks} API demo checks (design 51, TODO54)");
+    }
+
+    /*
+     * TODO61-23 후속(2026-12-04): App.xaml이 공통 스크롤바 사전을 합쳐 Demo 등 앱의 모든 창 스크롤바가 팝업과 같은 모양이다.
+     * 다른 검사는 Application 없이 돌므로 맨 끝에서 App 리소스를 올리고 Demo 창 안 모든 ScrollBar를 확인한다.
+     */
+    private static void CheckAppScrollBars61_23()
+    {
+        var app = new App(); app.InitializeComponent();
+        foreach (Window window in new Window[] { new DemoWindow(), new DemoOptionsWindow(DemoPopupDataService.CreatePopups().First(p => p.PopupId == "DEMO-QUIZ-001")) })
+        {
+            window.Show(); window.UpdateLayout();
+            Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
+            var bars = new List<System.Windows.Controls.Primitives.ScrollBar>();
+            void Walk(DependencyObject node)
+            {
+                if (node is System.Windows.Controls.Primitives.ScrollBar bar) bars.Add(bar);
+                for (int i = 0; i < System.Windows.Media.VisualTreeHelper.GetChildrenCount(node); i++) Walk(System.Windows.Media.VisualTreeHelper.GetChild(node, i));
+            }
+            Walk(window);
+            var vertical = app.Resources["PopupVerticalScrollBarTemplate"]; var horizontal = app.Resources["PopupHorizontalScrollBarTemplate"];
+            Check(bars.Count > 0 && bars.All(b => b.Template == (b.Orientation == Orientation.Vertical ? vertical : horizontal)
+                                                  && (b.Orientation == Orientation.Vertical ? b.Width : b.Height) == 15),
+                $"[61-23 app] {window.GetType().Name}: all {bars.Count} scroll bars use the common popup scroll bar (15, no arrows)");
+            window.Close();
+        }
     }
 
     private static void CheckLaunchArguments()
