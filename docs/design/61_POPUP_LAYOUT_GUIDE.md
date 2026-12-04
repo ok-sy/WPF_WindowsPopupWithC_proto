@@ -75,7 +75,7 @@ node scripts/verify-popup-parity.cjs
 | **QUIZ** | 공통 규칙 | SURVEY와 동일: **MaxWidth 760**, 선택지 **최소 32**, 주관식 **96~180**(웹·WPF 같음) |
 | **VIDEO+QUIZ** | 공통 규칙(퀴즈가 포함된 팝업) | QUIZ 콘텐츠 **MaxWidth 760** 및 선택지/주관식 제한. 영상 재생 행 **최소 180**, 높이 상한 **`max(180, 부모 세로 스크롤 가용 높이×70%)`**. 전체 콘텐츠 높이 상한은 아님(부모 세로 스크롤) |
 
-- **760의 의미:** WPF `SurveyPopupView.xaml` `MaxWidth="760"`, WEB `SurveyPreview.tsx` `maxWidth:760`. 창 너비와 별개다. 카드 패딩·창 여백·스크롤바 때문에 실제 문항 가용 폭은 더 작으며 제목은 `TextWrapping.Wrap`이다. XAML `d:DesignWidth="700"`은 디자이너용 수치.
+- **760의 의미:** WPF `SurveyPopupView.xaml` 머리말·문항 목록·제출 영역 각각 `MaxWidth="760"`(2026-12-04 스크롤 영역을 본문 끝까지 넓히며 UserControl에서 옮김), WEB `SurveyPreview.tsx` `maxWidth:760`. 창 너비와 별개다. 카드 패딩·창 여백·스크롤바 때문에 실제 문항 가용 폭은 더 작으며 제목은 `TextWrapping.Wrap`이다. XAML `d:DesignWidth="700"`은 디자이너용 수치.
 - **VIDEO+QUIZ 영상 높이:** `(영상 가용 폭−테두리 좌우)×원본 세로/가로+테두리 상하`를 계산한 뒤 180 하한·가용 높이 70% 상한을 적용한다. 상한이 180보다 작으면 180을 우선한다. WPF `VideoPopupView.CalculateAspectHeight()`와 WEB `aspectVideoHeight()` 기준.
 - **공통 영역:** 푸터 최소 높이 **64**(문구에 따라 증가), 일반 버튼 최소 너비 **118**·높이 **34**, 제출 버튼 최소 너비 **132**·높이 **34**. 별도 버튼 최대 너비·푸터 최대 높이는 지정하지 않는다.
 

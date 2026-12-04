@@ -1,5 +1,18 @@
 # 변경 이력
 
+## 2026-12-04-03 — dev: 61-23_팝업스크롤바_공통화_수정
+
+- 이유: 스크롤바 디자인 일치를 필수 요건으로 확정(2026-12-04-01). 폐쇄망 웹 전역 CSS 스크롤바를 기준으로 관리자 미리보기와 WPF 팝업 안 스크롤바를 같게 맞추고, 스크롤 영역 위치·여백은 UI/UX 기준으로 웹 구조(스크롤바가 본문 오른쪽 끝, 여백이 내용과 함께 스크롤)에 WPF를 맞춤.
+- 변경:
+  - 실측(Edge, 100%, 오버레이 스크롤바 끔): 폭·가로 높이 15, Thumb 채색 7(사방 4 투명)·#C4C4C4·반원 끝, 화살표·트랙 색·hover/active 변화 없음, 최소 Thumb 17.
+  - 웹: `popupScrollbar.ts` 신규(`POPUP_SCROLLBAR`·`popupScrollbarSx`), `PopupPreview` 창 루트에 적용해 본문·이미지 설명·주관식 입력 등 팝업 안 모든 스크롤에 같은 규칙. 설문 전용 `scrollbarWidth: thin`·8px 규칙 삭제(표준 속성은 Chromium에서 webkit 규칙을 무시시키므로 쓰지 않음). 로컬 폐쇄망 재현 `styles/globalStyle.ts`에 확인된 스크롤바 규칙 추가(반입 제외 파일). 포팅 가이드에 파일 추가.
+  - WPF: `PopupStyles.xaml` `PopupScrollBarStyle`(팝업 리소스 범위 암시적 ScrollBar 스타일, 세로·가로 템플릿, 투명 페이지 버튼·Thumb 15 클릭 영역 유지), `PopupScrollBar.cs`(치수, Thumb 최소 17 뷰포트 보정 `PopupScrollViewportConverter`, 스크롤 영역 확장 `BleedToBody`). SurveyStyles 설문 전용 8 폭 스크롤바·10 간격·관련 브러시 삭제. 스크롤 영역을 창 본문 끝까지 넓히고 28/24 여백을 내용 안쪽으로: TEXT(하단 설명도 스크롤 안으로 이동), SURVEY/QUIZ(제목·설명 머리말을 스크롤 안으로 이동, 760 최대 너비는 머리말·문항·제출 영역에 각각), VIDEO+QUIZ(공용 스크롤, 영상 높이 상한은 기존 가용 높이 유지), IMAGE 설명(여백 16을 글자 Margin으로). 본문 제출 영역(공통 푸터를 끈 경우)만 고정. 관리 화면 등 팝업 밖 UI는 영향 없음.
+  - 테스트·하네스: `scripts/verify-popup-scrollbar-61.cjs`(+entry) 신규, PopupWindowTests `CheckPopupScrollBar61_23` 신규, `CheckVideoQuizAspect60` 가용 높이 기준을 확장 전 높이로 보정. 로컬 전용 BehaviorTests의 V1 전용 디자인 검사 실행 제외(V1 삭제 후속).
+  - 문서: TODO61-23 결정·구현 결과, ACTIVE_TASKS, WPF ALL 사양 3.3·AGENT 사양 5.1, popup-frameWork README 설문 절, 레이아웃 가이드 760 설명.
+- 주요 파일: `zero-rule-web/main/src/features/PopupcommonComponent/popupScrollbar.ts`·`PopupPreview.tsx`, `zero-rule-web/main/styles/globalStyle.ts`, `popup-frameWork/Popup/Views/Windows/PopupStyles.xaml`·`PopupScrollBar.cs`, `popup-frameWork/Popup/Views/Contents/TextPopupView.xaml(.cs)`·`SurveyPopupView.xaml(.cs)`·`SurveyStyles.xaml`·`VideoQuizPopupView.cs`·`ImagePopupView.xaml(.cs)`, `scripts/verify-popup-scrollbar-61*.`, `scripts/PopupWindowTests/Program.cs`, 문서.
+- 검증: Popup Debug 빌드 경고·오류 0. 웹 `tsc --noEmit`·eslint 오류 0. `verify-popup-scrollbar-61` 46건(TEXT·아주 긴 TEXT·SURVEY·IMAGE 설명 × 전역 CSS 유무: 폭 15, 채색 x 4~10, 화살표 없음, Thumb = max(17, 비율), 본문 끝·머리글 아래·푸터 위, 글자 28/24 시작). PopupWindowTests 34개 검사 738건 통과(신규 21건: 같은 관계 + 트랙 페이지 이동·Thumb 끌기·최소 Thumb 끝 위치; `CheckCloseButtonAfterDisplayChange`는 기존 보조 모니터 환경 문제로 제외). RichTextTests 141, BehaviorTests 1,452(V1 전용 제외), `verify-popup-parity` 149, `verify-popup-preview-61` 486, `verify-popup-guide-registry` 676, `verify-image-preview` 49, `verify-survey-rich-text-55` 81, `verify-completion-ux-43` 86, `verify-strike-62` 343 통과. `measure-text-wrap-61` 168문단 줄 수 차이 0·줄바꿈 위치 차이 4·높이 2px 초과 16(기존 16과 같음). WPF 캡처(PopupParityCapture)로 TEXT·SURVEY 스크롤바 위치 육안 확인. 실화면 확인·배율 125% 이상·Release 빌드·폐쇄망 반입은 미실행.
+- 상태: 커밋·원격 반영. 폐쇄망 반입 시 WPF 재빌드 필요. 폐쇄망 웹은 전역 규칙과 팝업 루트 규칙이 같은 값이라 중복 적용되어도 모양 동일.
+
 ## 2026-12-04-02 — dev: 56_설문디자인V1_삭제
 
 - 이유: SURVEY·QUIZ 문항 디자인을 V2로 확정. 원복용으로 보존하던 V1과 버전 선택 구조를 폐기하고 V2를 고정 사용(이후 팝업 스크롤바 공통화에서 V1 스크롤 스타일까지 맞출 필요가 없어짐).
@@ -10,7 +23,7 @@
   - 문서: `popup-frameWork/README.md`(설정 예시·표·설문 디자인 절), TODO56 진행 기록(V2 고정 메모, 당시 V1 서술은 이력으로 유지), `61_POPUP_LAYOUT_GUIDE.md` 경로. WPF ALL·AGENT 사양·인터페이스 계약은 디자인 버전·설정 키 기술이 없어 변경 없음(검토만). API·DB·저장 JSON 변경 없음.
 - 주요 파일: `popup-frameWork/Popup/Views/Contents/SurveyDesign.cs`·`SurveyStyles.xaml`·`SurveyPopupView.xaml(.cs)`, `popup-frameWork/Popup/MainWindow.xaml.cs`·`Models/PopupClientSettings.cs`·`appsettings.json`, `zero-rule-web/main/src/features/PopupcommonComponent/SurveyPreview.tsx`, `scripts/PopupWindowTests/Program.cs`, `scripts/RichTextTests/Program.cs`, `scripts/verify-popup-guide-registry.cjs`, `popup-frameWork/README.md`, `docs/design/56_SURVEY_QUIZ_선택상태_응답안내_UX_TODO.md`, `docs/design/61_POPUP_LAYOUT_GUIDE.md`.
 - 검증: PopupWindowTests·RichTextTests Debug 빌드 경고·오류 0. RichTextTests 141건 통과. PopupWindowTests 전체 실행은 `CheckCloseButtonAfterDisplayChange`에서 기존 환경 문제(주 모니터 아래 보조 모니터)로 중단 → 나머지 33개 검사 이름 지정 실행 717건 통과(설문 색·OX·선택 한도·안내 문구·디자인 고정 포함). 웹 `tsc --noEmit`·`eslint SurveyPreview.tsx` 오류 0, `verify-popup-guide-registry` 674·`verify-survey-rich-text-55` 81·`verify-completion-ux-43` 86·`verify-popup-preview-61` 486건 통과. 실화면 확인·Release 빌드는 미실행.
-- 상태: 커밋 대상. 폐쇄망 반입 시 WPF 재빌드 필요(appsettings `SurveyDesignVersion` 키는 남아 있어도 무시됨).
+- 상태: 커밋(ce1fe4f)·원격 반영. 폐쇄망 반입 시 WPF 재빌드 필요(appsettings `SurveyDesignVersion` 키는 남아 있어도 무시됨). 로컬 전용 BehaviorTests의 V1 참조 정리는 2026-12-04-03에서 수행.
 
 ## 2026-12-04-01 — doc: 61-23_폐쇄망웹기준_팝업스크롤바_공통화_TODO
 
@@ -18,7 +31,7 @@
 - 변경: TODO61-23 SCR-04 및 외형 통일 결정표 갱신, 12-04 후속에 폐쇄망 `globalStyle.ts` 79~80행 CSS(15px/#C4C4C4/투명 4px/radius 8px/padding-box), WEB·WPF 스크롤 구조 대조, 공통 스타일 적용 범위 및 구현·결정·회귀 검증 항목 기록. 기존 줄 높이 보정 유지, Track/hover/active 등 미확인 값과 영역 위치/여백은 실측 후 결정. ACTIVE_TASKS 기존 SCR 진행 항목에 구현 대기 명시.
 - 주요 파일: `docs/design/61_관리자_미리보기_컴포넌트화_TODO.md`, `docs/policies/ACTIVE_TASKS.md`.
 - 검증: 제공 폐쇄망 CSS 소스·DevTools 사진과 Git main c8a38a5 코드/기존 TODO 정적 대조. Astra 자문 미실행(도구 미제공). 구현·빌드·실행·폐쇄망 반입 미실행.
-- 상태: TODO 문서 반영, 구현 대기. 코드·API·DB 변경 없음.
+- 상태: TODO 문서 반영(b52826d)·원격 반영. 구현은 2026-12-04-03. 코드·API·DB 변경 없음.
 
 ## 2026-12-03-03 — dev: 운영트레이_개발Demo버전정보메뉴_추가
 

@@ -15,6 +15,7 @@
  *   docs/design/20261125_폐쇄망_전역CSS_Youandi글꼴_확인.md(원래 GitHub 이슈 #1).
  *   `// NewFont 설정` 줄은 원본에 있는 그대로 둔다(CSS 템플릿 문자열 안의 `//`는 CSS 주석이 아니다).
  * - body 배경: docs/design/20261030_폐쇄망_FRONT_반입_당일_이슈_정리.md 3절.
+ * - 스크롤바(::-webkit-scrollbar): 폐쇄망 globalStyle.ts 79~80행 소스·DevTools 캡처(2026-12-04, TODO61-23 후속).
  * - 재현하지 않은 규칙: 일부 입력·조회 UI의 맑은 고딕 지정, 팝업 등록·상세·문항·답변·게시 대상·트리·스위치 규칙.
  *   선택자 원문을 확인하지 못했다. CKEditor 규칙의 선택자(`.ck-content`)도 캡처 요약 기준이라 원문과 다를 수 있다.
  */
@@ -94,6 +95,14 @@ export const globalStyle = `
 
   .ck-content strong {
     font-weight: 700;
+  }
+
+  ::-webkit-scrollbar { width: 15px; }
+  ::-webkit-scrollbar-thumb {
+    background-color: #c4c4c4;
+    border: 4px solid transparent;
+    border-radius: 8px;
+    background-clip: padding-box;
   }
 `;
 

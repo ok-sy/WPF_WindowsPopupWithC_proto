@@ -5,6 +5,7 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
+using Popup.Views.Windows;
 
 namespace Popup.Views.Contents
 {
@@ -135,6 +136,8 @@ namespace Popup.Views.Contents
                     !showBottomDescription || string.IsNullOrWhiteSpace(bottomDescription)
                         ? Visibility.Collapsed
                         : Visibility.Visible;
+                // 본문·하단 설명이 한 스크롤 안에 있어 위아래 모두 본문 끝까지 넓힌다.
+                PopupScrollBar.BleedToBody(BodyScrollViewer, BodyContentPanel, top: true, bottom: true);
 
             }
         }

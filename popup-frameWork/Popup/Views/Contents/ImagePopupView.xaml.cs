@@ -183,11 +183,10 @@ namespace Popup.Views.Contents
             double measurementWidth = Math.Min(_maximumContentWidth, RequestedWindowWidth ?? targetWidth);
             ImageTitleText.Measure(new Size(measurementWidth, double.PositiveInfinity));
             double targetTitle = ImageTitleText.Visibility == Visibility.Visible ? ImageTitleText.DesiredSize.Height : 0;
-            ImageDescriptionText.Measure(new Size(Math.Max(1, measurementWidth - DescriptionContainer.Padding.Left
-                - DescriptionContainer.Padding.Right - 2), double.PositiveInfinity));
+            // 설명 여백 16은 글자 Margin(스크롤 안쪽)이라 Measure·DesiredSize에 함께 들어간다. 2 = 상자 테두리 1 × 2.
+            ImageDescriptionText.Measure(new Size(Math.Max(1, measurementWidth - 2), double.PositiveInfinity));
             double description = DescriptionContainer.Visibility == Visibility.Visible
-                ? Math.Min(ImageDescriptionText.DesiredSize.Height + DescriptionContainer.Padding.Top
-                    + DescriptionContainer.Padding.Bottom + 2, Math.Min(display.Height, _maximumContentHeight) * 0.3) + DescriptionContainer.Margin.Top : 0;
+                ? Math.Min(ImageDescriptionText.DesiredSize.Height + 2, Math.Min(display.Height, _maximumContentHeight) * 0.3) + DescriptionContainer.Margin.Top : 0;
             var recommended = new Size(targetWidth, display.Height + 2 + targetTitle + description);
             if (Math.Abs(recommended.Width - _lastRecommendation.Width) < 0.5
                 && Math.Abs(recommended.Height - _lastRecommendation.Height) < 0.5) return;

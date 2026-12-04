@@ -8,6 +8,7 @@ import AspectVideoArea, { FillVideoArea } from './AspectVideoArea';
 import normalizePopupLink from './normalizePopupLink';
 import PopupFooter, { PopupFooterButton } from './PopupFooter';
 import { POPUP_COLORS, POPUP_LAYOUT } from './popupLayout';
+import { popupScrollbarSx } from './popupScrollbar';
 import { readTextBlocks } from './popupRichText';
 import PopupRichBlocks, { richBlocksOrNull } from './PopupRichBlocks';
 import { POPUP_DEFAULT_FONT_SIZES, popupFontSize, popupWindowBounds, textBodyLineHeight } from './popupCommon';
@@ -617,6 +618,8 @@ export default function PopupPreview({
           // 테마 typography.fontFamily·폐쇄망 '&.MuiTypography-body1' 재정의(0,2,0)보다 높게 '&&'(0,3,0). 굵기·크기·줄 높이는 건드리지 않고,
           // 서식 구간(PopupRichBlocks Run)은 MUI 요소가 아닌 span이라 대상이 아니므로 고른 글꼴(richFontCss)이 그대로 우선한다.
           fontFamily: POPUP_DEFAULTS.font.family,
+          // 팝업 안 모든 스크롤 영역의 스크롤바(TODO61-23 후속, WPF PopupScrollBarStyle과 같음).
+          ...popupScrollbarSx,
           '&& .MuiTypography-root, && .MuiButton-root, && .MuiFormControlLabel-label, && .MuiInputBase-root': { fontFamily: 'inherit' },
         }}
       >
@@ -675,18 +678,7 @@ export default function PopupPreview({
             overflowWrap: 'anywhere',
             // WPF PopupContent Margin="28,24,28,24"는 유형 공통이다(TODO61-17).
             px: `${POPUP_LAYOUT.contentPaddingX}px`, py: `${POPUP_LAYOUT.contentPaddingY}px`,
-            ...(isSurvey
-              ? {
-                  scrollbarWidth: 'thin',
-                  scrollbarColor: `${surveyColors.check} transparent`,
-                  '&::-webkit-scrollbar': { width: 8 },
-                  '&::-webkit-scrollbar-thumb': {
-                    bgcolor: surveyColors.check,
-                    borderRadius: '4px',
-                    '&:hover': { bgcolor: surveyColors.placeholder },
-                  },
-                }
-              : {}),
+            // 스크롤바 모양은 창 루트 popupScrollbarSx(폐쇄망 웹 기준 15·#C4C4C4)로 유형 공통이다(2026-12-04 설문 전용 8px 삭제).
           }}
         >
           {showContentTitle && (

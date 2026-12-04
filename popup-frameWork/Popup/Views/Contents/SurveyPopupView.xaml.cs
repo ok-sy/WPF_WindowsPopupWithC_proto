@@ -9,6 +9,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Automation.Peers;
 using System.Windows.Media;
+using Popup.Views.Windows;
 
 
 namespace Popup.Views.Contents
@@ -33,9 +34,11 @@ namespace Popup.Views.Contents
             // 내부 ScrollViewer를 실제 계층에서 빼야 휠 이벤트도 부모에 전달된다.
             QuestionScrollViewer.Content = null;
             host.Children.Remove(QuestionScrollViewer);
-            Grid.SetRow(QuestionListPanel, 1);
+            // 머리말·문항 목록 묶음을 그대로 옮긴다. 넓히기(ApplyScrollBleed)로 더한 여백은 부모 스크롤이 맡으므로 지운다.
+            ScrollContentPanel.Margin = new Thickness(0);
+            Grid.SetRow(ScrollContentPanel, 1);
             host.RowDefinitions[1].Height = GridLength.Auto;
-            host.Children.Add(QuestionListPanel);
+            host.Children.Add(ScrollContentPanel);
         }
 
         /// <summary>
@@ -158,6 +161,7 @@ namespace Popup.Views.Contents
         {
             Resources = SurveyDesign.CreateResources();
             InitializeComponent();
+            ApplyScrollBleed();
 
             /*
              * Visual Studio 미리보기 또는
@@ -188,6 +192,7 @@ namespace Popup.Views.Contents
             // 설문 디자인 스타일을 XAML의 StaticResource보다 먼저 넣는다.
             Resources = SurveyDesign.CreateResources();
             InitializeComponent();
+            ApplyScrollBleed();
 
             SurveyTitleText.Text = title;
             SurveyDescriptionText.Text = description;
@@ -971,6 +976,19 @@ namespace Popup.Views.Contents
         {
             SubmitButton.Visibility = Visibility.Collapsed;
             SubmissionArea.Visibility = Visibility.Collapsed;
+            ApplyScrollBleed();
+        }
+
+        /*
+         * POL-02-01 : 창 구조 — 문항 스크롤 영역을 창 본문 좌우 끝까지 넓힌다(스크롤바가 본문 오른쪽 끝, 2026-12-04).
+         * 위는 머리말이 스크롤 안에 있어 항상 넓히고, 아래는 본문 제출 영역(고정)이 숨겨졌을 때(공통 푸터가 제출)만 본문 끝까지 넓힌다.
+         * 결합 화면(UseParentScrolling)에서는 문항 스크롤이 없으므로 하지 않는다.
+         */
+        private void ApplyScrollBleed()
+        {
+            if (QuestionScrollViewer.Parent == null) return;
+            PopupScrollBar.BleedToBody(QuestionScrollViewer, ScrollContentPanel, top: true,
+                bottom: SubmissionArea.Visibility != Visibility.Visible);
         }
 
         private void AnswerSelectionChanged(object sender, RoutedEventArgs e) => UpdateResponseProgress();

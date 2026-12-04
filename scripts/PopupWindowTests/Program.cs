@@ -130,6 +130,7 @@ internal static class Program
         CheckQuizSelectionLimit();
         CheckSameTextOptionIds56();
         CheckTextLayoutDemos61_23();
+        CheckPopupScrollBar61_23();
         Console.WriteLine($"PASS: {_checks} popup window checks (design 50 A1·B, 43, 44, 52-2, 52-4, 52-5, 53-16, 57, 58, 59, 60, 65·70, 68, 76)");
     }
 
@@ -913,7 +914,9 @@ internal static class Program
         var scroll = ((Grid)view.Content).Children.OfType<ScrollViewer>().Single();
         var update = typeof(VideoPopupView).GetMethod("UpdateNaturalVideoSize", Flags)!;
         void Natural(double w, double h) { update.Invoke(video, new object[] { w, h }); opened.Window.UpdateLayout(); }
-        double Expected(Size? natural) => Calc(root.ActualWidth, natural, scroll.ActualHeight);
+        // 2026-12-04: 공용 스크롤은 본문 위 여백(24)까지 넓어졌고, 영상 높이 상한은 그 여백을 뺀 기존 가용 높이로 계산한다.
+        double available = 0;
+        double Expected(Size? natural) { available = scroll.ActualHeight - Popup.Views.Windows.PopupScrollBar.BodyPaddingY; return Calc(root.ActualWidth, natural, available); }
         opened.Window.UpdateLayout();
         Check(root.ActualWidth > 0 && row.Height.IsAbsolute && Math.Abs(row.Height.Value - Expected(null)) < 0.6,
             $"[TODO60] before metadata the video row uses 16:9 of the real width ({row.Height}, width {root.ActualWidth})");
@@ -932,8 +935,8 @@ internal static class Program
         Check(ReferenceEquals(before, video.LatestProgress) && !view.IsUnlocked && video.LatestProgress!.WatchedSeconds == 30,
             "[TODO60] a size update does not change the watched progress or unlock the quiz");
         Natural(1080, 1920);
-        Check(Math.Abs(row.Height.Value - Expected(new Size(1080, 1920))) < 0.6 && row.Height.Value <= Math.Max(180, scroll.ActualHeight * 0.7) + 0.6,
-            $"[TODO60] a tall video is capped by the available height ({row.Height}, viewport {scroll.ActualHeight})");
+        Check(Math.Abs(row.Height.Value - Expected(new Size(1080, 1920))) < 0.6 && row.Height.Value <= Math.Max(180, available * 0.7) + 0.6,
+            $"[TODO60] a tall video is capped by the available height ({row.Height}, viewport {available})");
         double capped = row.Height.Value;
         Natural(0, 1080);
         Natural(double.NaN, 720);
@@ -2607,6 +2610,149 @@ internal static class Program
                 $"[20261110 후속 8] QUIZ question cards render no automatic number: {string.Join(",", numbered.Select(t => t.Text))}");
         }
         finally { owner.Close(); }
+    }
+
+    /*
+     * POL-02-01 : 창 구조 — 팝업 공통 스크롤바(TODO61-23 후속, 2026-12-04).
+     * 폐쇄망 웹 CSS 기준 모양(폭 15, #C4C4C4 채색 7·사방 4 투명·반원 끝, 화살표 없음, 최소 Thumb 17)과
+     * 웹과 같은 구조(스크롤 영역이 본문 끝까지 넓어져 스크롤바가 본문 오른쪽 끝에 붙고, 여백 28/24는 내용과 함께 스크롤)를 확인한다.
+     */
+    private static void CheckPopupScrollBar61_23()
+    {
+        // 최소 Thumb 길이 보정(뷰포트 확대) 계산: 트랙 300·뷰포트 300·거리 299,700이면 Thumb = 17.
+        double inflated = PopupScrollViewportConverter.Inflate(300, 299700, 300);
+        Check(Math.Abs(300 * inflated / (299700 + inflated) - 17) < 0.01 && PopupScrollViewportConverter.Inflate(300, 300, 300) == 300,
+            "[61-23 scroll] min thumb 17 only inflates the viewport when the thumb would be shorter");
+
+        void Configure(Popup.Dtos.PopupResponseDto dto, int width, int height, bool footer)
+        {
+            dto.SizeMode = "FIXED"; dto.Width = width; dto.Height = height; dto.ShowFooter = footer; dto.PopupPosition = "CENTER";
+            dto.MinimumWidth = 300; dto.MinimumHeight = 300; dto.MaximumWidth = 1200; dto.MaximumHeight = 900;
+        }
+        Rect R(FrameworkElement e, Window w) => new(e.TranslatePoint(new Point(0, 0), w), new Size(e.ActualWidth, e.ActualHeight));
+        System.Windows.Controls.Primitives.ScrollBar Bar(DependencyObject root) => VisualTree(root).OfType<System.Windows.Controls.Primitives.ScrollBar>()
+            .Single(b => b.Orientation == Orientation.Vertical && b.IsVisible);
+        void CheckShape(System.Windows.Controls.Primitives.ScrollBar bar, ScrollViewer viewer, string label)
+        {
+            var thumb = bar.Track.Thumb;
+            var paint = VisualTree(thumb).OfType<Border>().Single(b => b.Margin == new Thickness(4));
+            double expected = Math.Max(17, bar.ActualHeight * viewer.ViewportHeight / viewer.ExtentHeight);
+            Check(Math.Abs(bar.ActualWidth - 15) < 0.01 && Math.Abs(thumb.ActualWidth - 15) < 0.01
+                  && ((System.Windows.Media.SolidColorBrush)paint.Background).Color.ToString() == "#FFC4C4C4" && paint.CornerRadius.TopLeft == 3.5
+                  && Math.Abs(paint.ActualWidth - 7) < 0.01 && Math.Abs(thumb.ActualHeight - expected) < 0.6
+                  && VisualTree(bar).OfType<System.Windows.Controls.Primitives.RepeatButton>().All(r => r == bar.Track.DecreaseRepeatButton || r == bar.Track.IncreaseRepeatButton),
+                $"[61-23 scroll] {label}: width 15, #C4C4C4 paint 7 with round ends, no arrows, thumb {thumb.ActualHeight:0.#} = max(17, {expected:0.#})");
+        }
+
+        // TEXT: 스크롤바가 본문 오른쪽·위·아래 끝에 붙고, 글자 시작 위치(28·24)는 그대로이며 여백이 내용과 함께 스크롤된다.
+        string longText = string.Join("\n", Enumerable.Range(1, 60).Select(i => $"{i}번째 줄 스크롤 확인용 본문입니다."));
+        foreach (bool bottomDescription in new[] { false, true })
+        {
+            var text = OpenPopup("TEXT", dto => Configure(dto, 600, 420, true), transform: dto => WithContent(dto, c =>
+            {
+                c["showPlainText"] = true; c["plainText"] = longText; c["textBlocks"] = null;
+                c["showBottomDescription"] = bottomDescription; c["bottomDescription"] = "하단 설명"; c["bottomDescriptionUrl"] = null;
+            }));
+            text.Window.UpdateLayout();
+            var view = (FrameworkElement)text.Options.Content!;
+            Rect content = R(text.Find<FrameworkElement>("PopupContent"), text.Window);
+            var bar = Bar(view);
+            var viewer = (ScrollViewer)view.FindName("BodyScrollViewer");
+            Rect b = R(bar, text.Window);
+            var plain = (FrameworkElement)view.FindName("PlainTextBlock");
+            Rect p = R(plain, text.Window);
+            // 하단 설명도 같은 스크롤 안(웹과 같음): 설명은 스크롤 내용의 마지막 요소다.
+            var bottom = (FrameworkElement)view.FindName("BottomDescriptionText");
+            Check(System.Windows.Media.VisualTreeHelper.GetParent(bottom) == view.FindName("BodyContentPanel") && bottom.IsVisible == bottomDescription,
+                $"[61-23 scroll] TEXT bottom description scrolls with the body (visible {bottomDescription})");
+            Check(Math.Abs(b.Right - (content.Right + 28)) < 0.6 && Math.Abs(b.Top - (content.Top - 24)) < 0.6 && Math.Abs(b.Bottom - (content.Bottom + 24)) < 0.6
+                  && Math.Abs(p.Left - content.Left) < 0.6 && Math.Abs(p.Top - content.Top) < 0.6
+                  && Math.Abs(p.Width - (content.Width - 15)) < 0.6,
+                $"[61-23 scroll] TEXT (bottom description {bottomDescription}): bar at the body edge {b}, text starts at the content origin {p} (width = content - 15)");
+            CheckShape(bar, viewer, $"TEXT bottomDescription={bottomDescription}");
+            viewer.ScrollToVerticalOffset(10); text.Window.UpdateLayout();
+            Check(Math.Abs(R(plain, text.Window).Top - (content.Top - 10)) < 0.6, "[61-23 scroll] TEXT top padding scrolls with the text (no clip line 24 below the header)");
+            viewer.ScrollToTop(); text.Window.UpdateLayout();
+            System.Windows.Controls.Primitives.ScrollBar.PageDownCommand.Execute(null, bar); text.Window.UpdateLayout();
+            double afterPage = viewer.VerticalOffset;
+            bar.Track.Thumb.RaiseEvent(new System.Windows.Controls.Primitives.DragDeltaEventArgs(0, 20)); text.Window.UpdateLayout();
+            Check(afterPage > 0 && viewer.VerticalOffset > afterPage, $"[61-23 scroll] TEXT track page-down ({afterPage:0.#}) and thumb drag ({viewer.VerticalOffset:0.#}) still scroll");
+            ShutdownClose(text.Window);
+        }
+
+        // 아주 긴 본문은 Thumb 최소 길이 17을 지킨다(위치·끌기도 같은 길이 기준).
+        var veryLong = OpenPopup("TEXT", dto => Configure(dto, 600, 420, true), transform: dto => WithContent(dto, c =>
+        {
+            c["showPlainText"] = true; c["plainText"] = string.Join("\n", Enumerable.Range(1, 1500).Select(i => $"{i}")); c["textBlocks"] = null;
+            c["showBottomDescription"] = false;
+        }));
+        veryLong.Window.UpdateLayout();
+        var longView = (FrameworkElement)veryLong.Options.Content!;
+        var longBar = Bar(longView);
+        var longViewer = (ScrollViewer)longView.FindName("BodyScrollViewer");
+        CheckShape(longBar, longViewer, "TEXT very long");
+        longViewer.ScrollToEnd(); veryLong.Window.UpdateLayout();
+        Check(Math.Abs(R(longBar.Track.Thumb, veryLong.Window).Bottom - R(longBar, veryLong.Window).Bottom) < 0.6,
+            "[61-23 scroll] min-length thumb reaches the track end at the last offset");
+        ShutdownClose(veryLong.Window);
+
+        // SURVEY: 머리말(제목·설명)도 스크롤 안이라 위는 머리글 바로 아래부터. 공통 푸터가 제출하면 아래까지, 본문 제출 영역이 있으면 그 위에서 끝난다.
+        foreach (bool footer in new[] { true, false })
+        {
+            var survey = OpenPopup("SURVEY", dto => Configure(dto, 640, 460, footer));
+            survey.Window.UpdateLayout();
+            var view = (SurveyPopupView)survey.Options.Content!;
+            Rect content = R(survey.Find<FrameworkElement>("PopupContent"), survey.Window);
+            var viewer = (ScrollViewer)view.FindName("QuestionScrollViewer");
+            var bar = Bar(viewer);
+            Rect b = R(bar, survey.Window);
+            Rect list = R((FrameworkElement)view.FindName("QuestionListPanel"), survey.Window);
+            Rect scroll = R(viewer, survey.Window);
+            double bottomLimit = footer ? content.Bottom + 24 : R((FrameworkElement)view.FindName("SubmissionArea"), survey.Window).Top;
+            Rect title = R((FrameworkElement)view.FindName("SurveyTitleText"), survey.Window);
+            Check(Math.Abs(b.Right - (content.Right + 28)) < 0.6 && Math.Abs(scroll.Left - (content.Left - 28)) < 0.6 && Math.Abs(b.Top - (content.Top - 24)) < 0.6
+                  && Math.Abs(b.Bottom - bottomLimit) < 0.6 && Math.Abs(list.Left - content.Left) < 0.6 && Math.Abs(list.Width - (content.Width - 15)) < 0.6
+                  && Math.Abs(title.Left - content.Left) < 0.6 && Math.Abs(title.Top - (content.Top + 4)) < 0.6,
+                $"[61-23 scroll] SURVEY footer={footer}: bar at the body edge {b}, questions keep the content origin {list}");
+            CheckShape(bar, viewer, $"SURVEY footer={footer}");
+            ShutdownClose(survey.Window);
+        }
+
+        // VIDEO+QUIZ: 영상·퀴즈 공용 스크롤도 본문 오른쪽·위 끝까지.
+        var videoQuiz = OpenPopup("VIDEO_QUIZ", dto => { Configure(dto, 640, 520, true); dto.CompletionRatio = 0.8; });
+        videoQuiz.Window.UpdateLayout();
+        {
+            var view = (VideoQuizPopupView)videoQuiz.Options.Content!;
+            var viewer = ((Grid)view.Content).Children.OfType<ScrollViewer>().Single();
+            Rect content = R(videoQuiz.Find<FrameworkElement>("PopupContent"), videoQuiz.Window);
+            var bar = Bar(viewer);
+            Rect b = R(bar, videoQuiz.Window);
+            Rect video = R(view.Video, videoQuiz.Window);
+            Check(Math.Abs(b.Right - (content.Right + 28)) < 0.6 && Math.Abs(b.Top - (content.Top - 24)) < 0.6
+                  && Math.Abs(video.Left - content.Left) < 0.6 && Math.Abs(video.Top - content.Top) < 0.6,
+                $"[61-23 scroll] VIDEO+QUIZ: bar at the body edge {b}, video keeps the content origin {video}");
+            CheckShape(bar, viewer, "VIDEO+QUIZ");
+        }
+        ShutdownClose(videoQuiz.Window);
+
+        // IMAGE 설명: 스크롤바는 설명 상자 안쪽 오른쪽 끝(테두리 1 안), 글자는 여백 16 안쪽.
+        var image = OpenPopup("IMAGE", dto => Configure(dto, 640, 560, true), transform: dto => WithContent(dto, c =>
+        {
+            c["showDescription"] = true; c["description"] = string.Join(" ", Enumerable.Range(1, 200).Select(i => $"설명{i}"));
+        }));
+        image.Window.UpdateLayout();
+        {
+            var view = (FrameworkElement)image.Options.Content!;
+            var box = (FrameworkElement)view.FindName("DescriptionContainer");
+            var bar = Bar(box);
+            Rect b = R(bar, image.Window), outer = R(box, image.Window);
+            Rect textBox = R((FrameworkElement)view.FindName("ImageDescriptionText"), image.Window);
+            Check(Math.Abs(b.Right - (outer.Right - 1)) < 0.6 && Math.Abs(b.Top - (outer.Top + 1)) < 0.6
+                  && Math.Abs(textBox.Left - (outer.Left + 1 + 16)) < 0.6 && Math.Abs(textBox.Top - (outer.Top + 1 + 16)) < 0.6,
+                $"[61-23 scroll] IMAGE description: bar at the inner box edge {b}, text inside padding 16 {textBox}");
+            CheckShape(bar, VisualTree(box).OfType<ScrollViewer>().Single(), "IMAGE description");
+        }
+        ShutdownClose(image.Window);
     }
 
     private static IEnumerable<DependencyObject> VisualTree(DependencyObject node)

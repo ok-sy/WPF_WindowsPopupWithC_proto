@@ -3,6 +3,7 @@ using Popup.Services;
 using System;
 using System.Windows;
 using System.Windows.Controls;
+using Popup.Views.Windows;
 
 namespace Popup.Views.Contents
 {
@@ -60,7 +61,10 @@ namespace Popup.Views.Contents
                 HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
                 Style = (Style)Quiz.FindResource("SurveyScrollViewerStyle") };
             host.Children.Add(scroll);
-            Video.EnableAspectSizing(() => scroll.ActualHeight);
+            // POL-02-01 : 창 구조 — 영상·퀴즈 공용 스크롤을 창 본문 위·좌우 끝까지 넓히고 여백은 안쪽에서 함께 스크롤한다(2026-12-04).
+            // 아래는 제출 영역(고정)이 있어 넓히지 않는다. 영상 높이 상한은 넓히기 전과 같은 가용 높이(위 여백 제외)로 계산한다.
+            PopupScrollBar.BleedToBody(scroll, grid, top: true, bottom: false);
+            Video.EnableAspectSizing(() => Math.Max(0, scroll.ActualHeight - PopupScrollBar.BodyPaddingY));
             scroll.SizeChanged += (_, args) => { if (args.HeightChanged) Video.RefreshAspectHeight(); };
             // Keep submission fixed even when the popup's common footer is disabled.
             var submission = Quiz.DetachSubmissionArea();

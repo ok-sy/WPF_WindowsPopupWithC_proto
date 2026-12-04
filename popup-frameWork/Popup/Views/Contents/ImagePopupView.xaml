@@ -38,9 +38,11 @@
                 <Image x:Name="PopupImage" Stretch="Uniform" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"/>
             </Border>
             <Border x:Name="DescriptionContainer" Grid.Row="1" Background="#FAFAFB"
-                    BorderBrush="#EEF0F3" BorderThickness="1" CornerRadius="8" Padding="16" Margin="0,14,0,0">
+                    BorderBrush="#EEF0F3" BorderThickness="1" CornerRadius="8" Margin="0,14,0,0">
+                <!-- POL-02-01 : 창 구조 — 여백 16은 스크롤 안쪽(설명 글자 Margin)에 둔다. 스크롤바가 설명 상자 오른쪽 끝에 붙고
+                     여백이 글자와 함께 스크롤된다(웹 설명 상자 padding 16 + overflow auto와 같은 구조, 2026-12-04). -->
                 <ScrollViewer Focusable="True" IsTabStop="True" AutomationProperties.Name="이미지 설명" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                    <TextBlock x:Name="ImageDescriptionText" Style="{StaticResource ImageDescriptionTextStyle}"/>
+                    <TextBlock x:Name="ImageDescriptionText" Margin="16" Style="{StaticResource ImageDescriptionTextStyle}"/>
                 </ScrollViewer>
             </Border>
         </Grid>

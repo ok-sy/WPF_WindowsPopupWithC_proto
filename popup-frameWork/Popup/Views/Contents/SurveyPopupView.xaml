@@ -5,7 +5,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              mc:Ignorable="d"
              d:DesignHeight="650"
-             d:DesignWidth="700" FontSize="14" MaxWidth="760">
+             d:DesignWidth="700" FontSize="14">
 
     <!-- 리소스(PopupStyles + SurveyStyles.xaml)는 생성자에서 InitializeComponent 전에 넣는다(SurveyDesign.CreateResources). -->
     <Grid Background="{StaticResource SurveyContentBackground}">
@@ -22,7 +22,15 @@
         </Grid.RowDefinitions>
 
         <!-- 설문 상단 영역 -->
-        <Border Grid.Row="0"
+        <!-- POL-02-01 : 창 구조 — 머리말(제목·설명)과 문항 목록은 한 스크롤 안에 있다. 스크롤 영역은 창 본문 끝까지 넓어져
+             스크롤바가 본문 오른쪽 끝·머리글 바로 아래부터 붙는다(웹 본문 상자와 같은 구조, 2026-12-04 머리말 고정 행에서 이동).
+             설문 콘텐츠 최대 너비 760은 머리말·문항 목록·제출 영역에 각각 둔다. 0행은 비워 둔다. -->
+        <ScrollViewer x:Name="QuestionScrollViewer" Grid.Row="1"
+                      Style="{StaticResource SurveyScrollViewerStyle}"
+                      VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Disabled">
+        <StackPanel x:Name="ScrollContentPanel">
+        <Border x:Name="SurveyHeaderArea" MaxWidth="760"
             Padding="0,4,0,10">
 
             <StackPanel>
@@ -48,10 +56,6 @@
         </Border>
 
         <!-- 질문 목록 영역 -->
-        <ScrollViewer x:Name="QuestionScrollViewer" Grid.Row="1"
-                      Style="{StaticResource SurveyScrollViewerStyle}"
-                      VerticalScrollBarVisibility="Auto"
-                      HorizontalScrollBarVisibility="Disabled">
 
             <!--
                 코드에서 질문 UI를 만들어 이 StackPanel에 추가한다.
@@ -60,13 +64,14 @@
                 MultipleChoice→ CheckBox
                 Text          → TextBox
             -->
-            <StackPanel x:Name="QuestionListPanel"
+            <StackPanel x:Name="QuestionListPanel" MaxWidth="760"
                 Margin="0,4,0,20"/>
 
+        </StackPanel>
         </ScrollViewer>
 
         <!-- 설문 하단 영역 -->
-        <Border x:Name="SubmissionArea" Grid.Row="2"
+        <Border x:Name="SubmissionArea" Grid.Row="2" MaxWidth="760"
             Padding="0,14,0,0"
             BorderBrush="{StaticResource SurveyCardBorder}"
             BorderThickness="0,1,0,0">
