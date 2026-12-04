@@ -1,5 +1,16 @@
 # 변경 이력
 
+## 2026-12-04-07 — docs: 20261205 반입본(1.0.0) 생성
+
+- 이유: 반입 준비. 1.0.0 정식 버전(태그 `v1.0.0`, a1dce30)을 폐쇄망에 제공. 20261203(5ceab00)은 폐쇄망 적용 결과를 받지 못해, 적용이 확인된 20261126(53d4d41)을 직전 기준으로 20261203 내용까지 모두 포함해 대체.
+- 변경:
+  - 변경 요약 `.offline-cache/notes-20261205.md`: `notes-20261203.md`를 바탕으로 "1.0.0 — 2026-12-03 이후 변경" 절 추가(1.0.0 채택, 스크롤바 공통화 웹·WPF 앱 전체, WPF 스크롤 영역 구조 변경, TEXT 본문 아래 여백·하단 설명 상자, 설문 디자인 V1 삭제와 `SurveyDesigns` 폴더 삭제 안내, 개발·Demo 트레이 버전정보, `list-wpf-font-faces.ps1` 포함, PPT·Word·PDF 갱신, 1.0.0 기준 미실행 항목).
+  - 옵션 `-Date 20261205 -PreviousExport 20261126 -PreviousCommit 53d4d41 -NotesFile -VerifyBuild`(서버·DB 제외, 53d4d41 이후 서버·DB 변경 없음). CI 이미지는 506e3ec 블록을 작업 트리 스크립트에만 넣어 생성하고 원복.
+  - 구성: 웹 A 61·M 22·D 3, WPF 소스 109, 문서 227 + CI 이미지 2. 주석 간략화 웹 55개 파일·805줄, WPF 84개 파일·1,689줄. npm 변경 없음.
+- 검증: 주석 간략화 검증 불일치 0, WPF 원본·간략화본 Release·Debug DLL 해시 동일. 폴더형 publish·단일 EXE(91,916,622 Byte) 빌드(`-VerifyBuild`). TAR 3개 검증, TGZ SHA256 `e2a9d73c9cda7081536b76bafb7076d37860f81fae630cae172b680bd94006ec`(18,320,975 Byte). 누락 점검: `popupScrollbar.ts`·`PopupScrollBarStyles.xaml`·`PopupScrollBar.cs`·`SurveyStyles.xaml`·`list-wpf-font-faces.ps1`·PPT 2종·Word·PDF·CI 이미지 포함, DELETE 목록에 `SurveyDesigns/SurveyStyles.V1·V2.xaml`, `globalStyle.ts`·RgstPop 없음, 반입 appsettings에 `SurveyDesignVersion` 없음, 반입 PDF가 작업 트리와 같음.
+- 미완료: 폐쇄망 반입·적용(로컬 수정본 기준 diff 반영), Closed 프리셋 값 입력 후 Release 빌드, 폐쇄망 확인 요청(스크롤바 모양·배율, 취소선, 기본 글꼴, 실제 크기 보기 전체 화면, 운영 트레이 버전정보).
+- 상태: 반입본 생성·검증 완료(`offline-export/20261205`). 이 기록은 커밋에 포함, 원격 반영. 이 기록 자체는 반입본의 CHANGELOG에 없음.
+
 ## 2026-12-04-06 — docs: 1.0.0_정식버전_채택
 
 - 이유: 웹 미리보기·WPF 팝업의 요구 기능과 웹·WPF 화면 정합(스크롤바·본문 간격 포함)이 로컬 검증 기준으로 갖춰져 프로토타입 단계를 마치고 1.0.0을 정식 버전으로 채택. 이 저장소는 1.0.0 제공(폐쇄망 반입본)까지 맡고, 운영자·운영 단계는 폐쇄망 담당자가 폐쇄망에서 진행.
