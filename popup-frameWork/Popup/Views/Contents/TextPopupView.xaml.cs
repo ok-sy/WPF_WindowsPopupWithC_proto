@@ -132,7 +132,7 @@ namespace Popup.Views.Contents
                     BottomDescriptionText.Inlines.Add(link);
                 }
                 else BottomDescriptionText.Inlines.Add(new Run(bottomDescription));
-                BottomDescriptionText.Visibility =
+                BottomDescriptionBox.Visibility =
                     !showBottomDescription || string.IsNullOrWhiteSpace(bottomDescription)
                         ? Visibility.Collapsed
                         : Visibility.Visible;

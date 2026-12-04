@@ -2662,9 +2662,19 @@ internal static class Program
             var plain = (FrameworkElement)view.FindName("PlainTextBlock");
             Rect p = R(plain, text.Window);
             // 하단 설명도 같은 스크롤 안(웹과 같음): 설명은 스크롤 내용의 마지막 요소다.
-            var bottom = (FrameworkElement)view.FindName("BottomDescriptionText");
+            var bottom = (Border)view.FindName("BottomDescriptionBox");
             Check(System.Windows.Media.VisualTreeHelper.GetParent(bottom) == view.FindName("BodyContentPanel") && bottom.IsVisible == bottomDescription,
                 $"[61-23 scroll] TEXT bottom description scrolls with the body (visible {bottomDescription})");
+            // 웹과 같은 간격: 본문 끝 아래 여백은 공통 24뿐(본문 자체 아래 여백 0), 하단 설명은 본문과 16 간격·안쪽 16·테두리 1.
+            var panel = (FrameworkElement)view.FindName("BodyContentPanel");
+            double last = bottomDescription ? R(bottom, text.Window).Bottom : p.Bottom;
+            // 공통 여백 24는 BleedToBody가 내용 패널 Margin으로 넣는다: 마지막 요소 = 패널 끝, 그 아래 스크롤 끝까지 24.
+            double below = viewer.ExtentHeight - (R(panel, text.Window).Top - R(viewer, text.Window).Top + viewer.VerticalOffset) - (last - R(panel, text.Window).Top);
+            Check(Math.Abs(R(panel, text.Window).Bottom - last) < 0.6 && Math.Abs(below - 24) < 0.6,
+                $"[61-23 spacing] TEXT (bottom description {bottomDescription}): only the common 24 below the last element ({below:0.#})");
+            if (bottomDescription)
+                Check(Math.Abs(R(bottom, text.Window).Top - p.Bottom - 16) < 0.6 && bottom.Padding == new Thickness(16) && bottom.BorderThickness == new Thickness(1) && bottom.CornerRadius == new CornerRadius(4),
+                    $"[61-23 spacing] TEXT bottom description: gap 16 ({R(bottom, text.Window).Top - p.Bottom:0.#}), padding 16, border 1, radius 4 (web outlined Paper p:2)");
             Check(Math.Abs(b.Right - (content.Right + 28)) < 0.6 && Math.Abs(b.Top - (content.Top - 24)) < 0.6 && Math.Abs(b.Bottom - (content.Bottom + 24)) < 0.6
                   && Math.Abs(p.Left - content.Left) < 0.6 && Math.Abs(p.Top - content.Top) < 0.6
                   && Math.Abs(p.Width - (content.Width - 15)) < 0.6,

@@ -1,5 +1,18 @@
 # 변경 이력
 
+## 2026-12-04-04 — dev: 61-23_TEXT본문하단여백_수정
+
+- 이유: 스크롤 영역 공통화(2026-12-04-03) 후 남은 TEXT 본문 치수 차이 정리. WPF 본문 아래 Margin 16 때문에 본문 끝 아래 빈 공간이 웹 24·WPF 40으로 달랐고, 하단 설명 간격(웹 16·WPF 32)과 상자 안쪽 여백·테두리도 달랐음. 본문이 거의 꽉 찰 때 WPF에만 스크롤바가 생겨 줄바꿈까지 달라질 수 있어 웹 값을 기준으로 통일. 스크롤바 공통화로 웹 캡처가 바뀐 가이드 PPT·그림도 함께 갱신.
+- 변경:
+  - WPF `TextPopupView.xaml`: `PlainTextBlock`·`RichTextPanel` 아래 Margin 16 삭제. 하단 설명을 `BottomDescriptionBox`(Border, 위 간격 16·Padding 16·테두리 1 #1F000000·모서리 4·배경 #F8F9FC — 웹 MUI outlined Paper `p:2`와 같음) 안 `BottomDescriptionText`로 변경(기존 TextBlock Padding 14·테두리 없음·#FAFAFB). 표시 여부는 상자에 적용.
+  - 테스트: `CheckPopupScrollBar61_23`에 간격 검사 추가(본문·하단 설명 끝 아래 공통 24만, 하단 설명 간격 16·안쪽 16·테두리 1·모서리 4).
+  - 가이드 PPT: 「공통 팝업 UI 가이드 · WEB과 WPF (화면 기본값).pptx」를 새 캡처로 `build-ui-guide-default-deck.py` 재생성(스크롤바 15로 문항 너비 446 → 441, 스크롤바 모양 갱신). 예시판 「공통 팝업 UI 가이드 · WEB과 WPF.pptx」는 1~3장 그림의 헤더 아래 본문만 새 캡처로 교체(헤더 제목·치수선·참고 글 유지, 치수 값 변화 없음 — TEXT 줄 높이·좁은 창 스크롤바 모양만 바뀜). PPT는 웹 미리보기 캡처라 WPF 간격 변경 자체로 바뀌는 그림은 없음.
+  - 레이아웃 가이드 그림: `PARITY-TEXT-560x750`·`PARITY-TEXT-NARROW-LONG`의 guide/side, `PARITY-VIDEO`·`PARITY-VIDEO-QUIZ` side를 새 실측 캡처로 교체(수치 표는 변화 없음).
+  - 문서: TODO61-23 결과, ACTIVE_TASKS, WPF ALL 사양 3.3·AGENT 사양 5.1, 레이아웃 가이드 TEXT 행.
+- 주요 파일: `popup-frameWork/Popup/Views/Contents/TextPopupView.xaml(.cs)`, `scripts/PopupWindowTests/Program.cs`, `docs/design/61_popup_layout_guide/*.pptx`·`*.png`, 문서.
+- 검증: Popup Debug 빌드 오류 0. PopupWindowTests 801건 통과(`CheckCloseButtonAfterDisplayChange`는 보조 모니터 환경 문제로 제외), RichTextTests 141, `verify-popup-parity` 149 통과. PPT 캡처(`PARITY_DECK=1`·`default`) 재실행 후 이전 실측과 비교: 예시판 치수 변화 없음, 기본값 판 문항·선택지·영상 너비 446 → 441. LibreOffice로 두 PPT 렌더링해 1·3·6장 겹침·넘침 없음 확인. 실화면·배율 125% 이상·폐쇄망 반입은 미실행.
+- 상태: 커밋·원격 반영. 폐쇄망 반입 시 WPF 재빌드 필요.
+
 ## 2026-12-04-03 — dev: 61-23_팝업스크롤바_공통화_수정
 
 - 이유: 스크롤바 디자인 일치를 필수 요건으로 확정(2026-12-04-01). 폐쇄망 웹 전역 CSS 스크롤바를 기준으로 관리자 미리보기와 WPF 팝업 안 스크롤바를 같게 맞추고, 스크롤 영역 위치·여백은 UI/UX 기준으로 웹 구조(스크롤바가 본문 오른쪽 끝, 여백이 내용과 함께 스크롤)에 WPF를 맞춤.
