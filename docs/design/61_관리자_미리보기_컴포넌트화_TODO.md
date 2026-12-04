@@ -426,7 +426,7 @@
 - [ ] SCR-01: 동일 TEXT JSON·창 크기·상단 scroll=0으로 시작 위치, Header/Footer 고정, 스크롤 발생 여부 확인.
 - [ ] SCR-02: 본문 scroll 50%/100%에서 마지막 줄·버튼 접근성·클리핑 및 잘림을 확인.
 - [ ] SCR-03: 웹 본문 scrollHeight/clientHeight/scrollTop, WPF ScrollViewer의 ExtentHeight/ViewportHeight/VerticalOffset 및 화면 좌표를 동일 DIP/CSS px 기준으로 기록. 외곽 가상 화면 스크롤과 본문 스크롤은 별도 필드로 보관.
-- [ ] SCR-04: 브라우저 기본 스크롤바와 WPF 기본 ScrollViewer의 트랙·Thumb·화살표·폭·위치·휠/드래그를 확인. **플랫폼 기본 외형 차이는 단독으로 기능 실패 처리하지 않는다.** 외형을 맞추는 정책 변경은 실측 후 별도 승인.
+- [ ] SCR-04: 브라우저 기본 스크롤바와 WPF 기본 ScrollViewer의 트랙·Thumb·화살표·폭·위치·휠/드래그를 확인. **2026-12-04 변경: 폐쇄망 웹 스크롤바 디자인을 기준으로 WPF와 웹 미리보기의 외형 통일을 필수 완료 조건으로 한다.** 아래 후속 요건을 적용하며, 플랫폼 기본 외형 차이 허용 결정은 대체한다.
 - [ ] SCR-05: 가상 화면과 팝업 본문 양쪽에 스크롤이 있는 경우 휠·키보드·포커스·Esc·종료·푸터 접근성 확인.
 - [ ] SCR-06: 1366×768 / 1920×1080, Windows 배율 100/125/150/175%, 장문 및 큰 글자 32, 경계 높이에서 스크롤 출현/소멸·줄바꿈·선 위치·본문 높이 회귀.
 - [ ] ALL-01: TEXT 수정 후 IMAGE·VIDEO·SURVEY·QUIZ·VIDEO+QUIZ 대표 1건씩을 같은 환경에서 확인. ALL-02: 모달 재열기, WPF 재기동, 브라우저 확대·작업 표시줄·다중 모니터 조건 재현.
@@ -437,7 +437,7 @@
 |---|---|---|
 | 표시 모드 전환 UI | A. 토글/Segmented B. 별도 Dialog | **A 추천.** 한 모달에서 비교하고 프리셋 상태 유지; 구체적 위치/용어는 화면 테스트로 확정 |
 | 비표준 1320×1080 지원 | A. 합성 하네스 케이스만 B. 사용자 지정 해상도 입력 추가 | **A 추천.** 기존 13종 프리셋 유지, UI 복잡도 증가 없이 위험 상황 회귀 검증 |
-| 스크롤 외형 통일 | A. WPF 실제 외형에 맞춤 B. 플랫폼 고유 외형 유지 | **먼저 기능·치수 차이 실측 후 결정.** 수정 시 TEXT 전용인지 전 유형 공통인지 영향 구분 |
+| 스크롤 외형 통일 | 기존 A. WPF 기준 B. 플랫폼 고유 외형 유지 | **2026-12-04 확정: 폐쇄망 WEB 기준으로 WPF를 맞춤(필수).** 상세 템플릿·미측정 상태값은 아래 후속에서 결정. |
 
 ### 반복 수행 절차 및 완료 기준
 
@@ -479,6 +479,58 @@
 - 시나리오 전용 판정을 `DemoPopupDataService.ScenarioFilters`·`MatchesFilter`로 모아 게이트웨이·테스트 중복 제거. PopupWindowTests `CheckTextLayoutDemos61_23`(6건).
 
 **2026-11-27 검증 기록:** Git main 88e2f11의 UI·스크롤·서식 코드 정적 대조 및 제공 사진 관찰만 수행. 해상도 표시 모드 구현, 신규 회귀 테스트 코드, 웹 빌드·WPF 실행·폐쇄망 실측은 미실행. Astra 도구는 현재 환경에서 사용할 수 없어 표시 모드와 브라우저 줌 혼합(devicePixelRatio) 및 Windows 고DPI 정합성은 구현 전 별도 재검토 필요.
+
+### 2026-12-04 후속 — 폐쇄망 웹 기준 팝업 스크롤바 공통화 (구현 대기)
+
+**확정 요구사항:** 스크롤바 디자인 일치는 필수이며 플랫폼 기본 외형 차이 허용(기존 SCR-04 및 2026-11-28 보류 결정)을 대체한다. 폐쇄망 WEB의 실제 적용 스타일을 기준으로 WPF Agent를 맞춘다. 인라인 미리보기는 부모 영역 크기가 달라 보이는 줄 수·Thumb 길이가 실제 팝업과 다를 수 있으므로, 정밀 비교는 동일 JSON·창 크기·해상도·배율의 '실제 크기로 보기 → 레이아웃 확인'과 WPF를 사용한다. 스크롤 외형과 본문 영역·줄 높이 정합성은 별도 측정한다.
+
+**폐쇄망 관찰 근거(2026-12-04):** 제공된 DevTools Elements/Styles 캡처에서 TEXT 미리보기의 스크롤 컨테이너(MuiBox)에 적용되는 pseudo-element 규칙과 폐쇄망 `main/styles/globalStyle.ts` 79~80행 소스 캡처가 일치한다. CKEditor CSS 변수는 상속된 값이며 해당 미리보기 스크롤바의 적용 규칙은 전역 CSS이다. 제공 사진의 경로/행 번호는 폐쇄망 기준으로 Git 경로와 동일하다고 가정하지 않는다. 사진에서 확인된 원문:
+
+```css
+::-webkit-scrollbar { width: 15px; }
+::-webkit-scrollbar-thumb {
+  background-color: #c4c4c4;
+  border: 4px solid transparent;
+  border-radius: 8px;
+  background-clip: padding-box;
+}
+```
+
+| 항목 | 기준 |
+|---|---|
+| 세로 스크롤바 전체 폭 | 15 CSS px / WPF 15 DIP |
+| Thumb 표시 색상 | #C4C4C4 |
+| Thumb 투명 테두리 | 사방 4 CSS px / DIP (클릭·드래그 영역은 15 폭 유지) |
+| Thumb 실제 채색 폭 | 15 - 4 × 2 = 7 (CSS 기하 기준; WPF 실측) |
+| 모서리 | CSS 외곽 radius 8, padding-box clip; 실제 채색 모서리는 안쪽 반경/폭으로 보정하고 캡처로 비교 |
+| 상하 화살표 | 제공 웹 화면에서 보이지 않음; WPF 화살표 없이 재현 |
+| Track·hover·active·최소 Thumb 길이 | 별도 선언은 제공 범위에서 확인되지 않음; 실제 브라우저 계산/동작 실측 후 확정 |
+| 표시·동작 | 기존 유형별 Auto/Hidden/Disabled 등 정책 유지. Thumb 길이/위치는 실제 viewport·extent·offset 비율에 따라 계산. 가로 스크롤 높이는 제공 CSS에 없음 |
+
+**현재 구현 대조(Git main c8a38a5):**
+- WEB `zero-rule-web/main/src/features/PopupcommonComponent/PopupPreview.tsx` 666~690행: TEXT 포함 본문 스크롤 Box에 padding 28/24와 overflowY:auto를 함께 적용(IMAGE는 hidden). SURVEY·QUIZ에만 thin, 8px, surveyColors 스크롤바 재정의가 있어 폐쇄망 공통 스타일과 충돌 가능. IMAGE 설명의 별도 overflowY:auto(234~244행), `SurveyPreview.tsx` 주관식 및 중첩 스크롤, `InlinePopupPreview.tsx` 50~52행과 `PopupPreviewDialog.tsx` 255~258행 공통 렌더러 호출을 확인.
+- WPF `popup-frameWork/Popup/Views/Windows/PopupWindow.xaml` 208~216행: PopupContent 외부 Margin=28,24,28,24. `Views/Contents/TextPopupView.xaml` 72~93행: 안쪽 ScrollViewer(Auto/Disabled), RichTextPanel/PlainTextBlock 하단 Margin 16. WEB은 padding이 스크롤 컨테이너 내부여서 트랙 위치·길이/스크롤 범위가 다를 수 있고 단독 서식 본문에 동일한 16 여백이 명시되지 않는다. 이를 외형 변경과 분리해 SCR-03으로 측정한다.
+- 11-30 기존 줄 높이 보정(`popupCommon.ts:textBodyLineHeight`, `PopupPreview.tsx` 296/338/706행, `PopupRichBlocks.tsx` 56/64행, `TextPopupView.ApplyBodyFontSize`, `PopupRichText.CreateParagraphs`)은 유지한다. Youandi 폐쇄망 실측은 미완료. 12-04 제공 화면에서 글꼴 이슈 해소는 실환경 관찰이며, 전체 글꼴 회귀 완료를 뜻하지 않는다.
+
+#### 구현 시 확인할 사항
+- [ ] WEB: 공통 팝업 전용 스크롤 스타일 정의(`popupLayout.ts` 또는 같은 폴더의 전용 스타일 모듈 검토). 폐쇄망 15px/4px/#C4C4C4/8px/clip 규칙을 로컬에서 동일하게 재현하고 실제 적용 우선순위를 확인한다. `PopupPreview.tsx`, `SurveyPreview.tsx` 등 기존 8px/색/hover 재정의를 대조해 팝업 내부만 통합한다. 전역 globalStyle.ts·관리자 페이지·CKEditor·가상 데스크톱 외부 스크롤을 변경하지 않는다. 인라인/모달이 같은 공통 스타일을 사용한다.
+- [ ] WPF: `Views/Windows/PopupStyles.xaml`의 팝업 범위 공통 ScrollBar 스타일/ControlTemplate 검토. 세로 Track/Thumb, PART_Track·방향·Minimum/Maximum/Value/ViewportSize, 드래그/페이지 이동 명령 및 투명 클릭 영역 보존; 상하 화살표만 제거. ScrollViewer 전체 기능을 새로 구현하지 않는다. 리소스 적용 범위와 SurveyStyles.V1/V2.xaml의 SurveyScrollViewerStyle, 템플릿 내부 ScrollBar 우선순위를 대조한다. 실제 채색 폭 7 DIP와 radius를 캡처로 맞추고 고DPI·최소 Thumb·포커스·고대비/가독성 확인.
+- [ ] 적용 범위는 팝업 내부 TEXT 본문, IMAGE 설명, VIDEO 설명/본문(실제 스크롤이 있는 경우), SURVEY·QUIZ 문항, VIDEO+QUIZ 부모 문항 스크롤, 주관식 입력 내부 스크롤. `TextPopupView.xaml`, `ImagePopupView.xaml`, `VideoPopupView.xaml(.cs)`, `SurveyPopupView.xaml(.cs)`, `VideoQuizPopupView.cs` 및 SurveyStyles의 실제 스크롤 경로를 확인하고 스크롤이 없는 영역에 새로 만들지 않는다. `SurveyPopupView.UseParentScrolling`의 이중 스크롤 방지, 이미지 클리핑, 영상 크기/재생, 주관식 최소·최대 높이 및 키보드 접근성을 보존한다. WPF 관리/Demo 목록 등 팝업 밖 UI는 변경 제외.
+- [ ] SCR-01~06: 동일 TEXT JSON(12/16/28/32 및 YouandiNewKr/YouandiModern/Noto Sans/Noto Serif, 기본 글꼴, 빈 문단·장문·혼합 서식), 같은 옵션(showLater/헤더/푸터 포함)·창 크기·DPI에서 비교. WEB scrollHeight/clientHeight/scrollTop, WPF ExtentHeight/ViewportHeight/VerticalOffset, 스크롤바 시작/끝 좌표·폭·Thumb 폭/높이·색을 기록. 인라인은 외형·동작 확인, 레이아웃 확인 모드는 WPF와 치수 비교. 0/50/100% 위치에서 마지막 줄/푸터 접근 및 줄바꿈·여백/스크롤 범위 확인. 스크롤이 없을 때 빈 공간 발생 여부와 임계 높이/내용 변경/리사이즈를 검사.
+- [ ] 스크롤 위치/여백 구조: WEB 스크롤 Box의 내부 padding과 WPF 외부 Margin 차이, TEXT 하단 16, 하단 설명의 고정/스크롤 위치 차이를 분리 실측한다. 필요하면 최소 범위에서 수정하되 WPF의 기존 창 크기/본문 줄 높이/글꼴을 임의 변경하지 않는다. 스크롤바 외형이 동일해도 본문 잘림 또는 이동 범위 불일치가 남으면 SCR 미완료 유지.
+- [ ] 검증: `scripts/verify-popup-preview-61.cjs`, `scripts/verify-popup-parity.cjs`, `scripts/measure-text-wrap-61.cjs`, `scripts/PopupParityCapture`, WPF PopupWindowTests 등 실제 검사 경로를 확장한다. 변경 전후 캡처·실측, 전 유형 장문/짧은 본문·중첩 스크롤, 100/125/150/175% 배율·브라우저 확대, 휠/Thumb 드래그/트랙 클릭/Tab/방향키/PageUp/PageDown/자동 표시, 입력·영상·제출·닫기 회귀. 웹 tsc/eslint 및 빌드, WPF Debug/Release·관련 테스트, 로컬 실화면과 폐쇄망 실제 반입본 확인을 분리 기록한다. 구현 후 WPF ALL/AGENT 사양과 WEB 미리보기 인터페이스·레이아웃 가이드의 실제 반영 내용을 갱신한다.
+- [ ] 완료 기준: 공통 팝업 내부 스크롤바 디자인은 WEB 기준 치수·색·모서리·화살표 없음과 일치하고 스크롤 기능 유지, 동일 레이아웃에서 본문/스크롤 차이를 측정·해결 또는 별도 승인된 허용 오차로 기록한다. 플랫폼 기본 외형 차이를 이유로 완료 처리하지 않는다. 기존 DB·API·저장 JSON 변경 없음, 구버전과 데이터 호환 유지. 구현/실환경 검증 전 완료 표시 금지.
+
+#### 구현 전에 결정할 사항(미확정)
+| 결정 항목 | 이유 및 선택지 | 추천안·영향 |
+|---|---|---|
+| Track/hover/active·최소 Thumb 길이 | 사진에는 별도 선언 없음. A. 브라우저 실측값/동작 재현 B. 새로운 상태별 디자인 정의 | A 추천: 확인된 WEB 디자인 유지, 필요 시 추가 캡처/Computed로 확정. B는 신규 디자인 승인 필요. |
+| 공통 WPF 리소스 적용 방식 | A. 팝업 범위 공통 ScrollBar 스타일/기존 ScrollViewer 기능 유지 B. 각 ScrollViewer별 템플릿 | A 추천: 중복과 회귀 범위 감소. 단 Survey V1/V2 및 TextBox 내부 템플릿 상속 확인 후 필요한 명시적 적용만 추가. |
+| 스크롤 영역 위치 및 여백 | A. WEB padding을 WPF 외부 Margin 구조에 맞춤 B. WPF 스크롤 영역을 WEB 구조에 맞춤 C. 외형만 우선 통일하고 위치는 기능상 허용 | 외형은 WEB 기준 확정. A/B/C는 동일 치수 실측 후 결정; A는 WEB 본문/설명 레이아웃, B는 WPF 기존 표시와 창 크기, C는 위치/Thumb 길이 차이 잔존 영향. |
+| 수치 허용 오차·특수 접근성 모드 | A. 96 DPI 논리 치수 일치, 픽셀 반올림 및 고대비 예외는 실측 후 승인 B. 물리 픽셀 완전 일치 | A 추천: DPI·브라우저 안티앨리어싱 차이를 기능/디자인 실패와 분리. 디자인 불일치 자체는 필수 해결 유지. |
+| 가로 스크롤 스타일 | 원문은 width만 지정. A. 기존 가로 스크롤 정책 유지 B. 높이까지 신규 공통화 | A 추천: 이번 세로 디자인 범위 밖 변경 방지. B는 적용 범위와 수치 별도 승인. |
+
+**상태:** 요구사항/폐쇄망 CSS 증거 정리 완료, 구현 대기. Astra 자문 도구 미제공으로 교차 모듈 설계 자문은 미실행; 구현 전 템플릿 리소스 범위·중첩 스크롤·레이아웃 변경 영향 별도 검토. 코드·빌드·테스트·폐쇄망 변경 및 반입은 이번 문서 작업에 포함하지 않는다.
 
 ## 61-24 우측·실제 크기 미리보기 기본 글꼴 공통화 (2026-11-30, 구현 완료 — 로컬 하네스 검증, 폐쇄망 재검증 대기)
 
