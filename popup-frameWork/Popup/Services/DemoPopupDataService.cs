@@ -760,7 +760,7 @@ namespace Popup.Services
             /*
              * JSON에 주소를 하드코딩하지 않고 DemoMediaPathService가 정한 주소를 넣는다.
              * appsettings PopupApi.DemoMedia.ImageUrl·VideoUrl(외부 URL)이 있으면 그 값을, 비어 있으면
-             * EXE 옆 Media 파일 → 내장 리소스(사용자 캐시 추출) 순으로 로컬 경로를 쓴다. 모두 없으면 화면이 미디어 오류를 표시한다.
+             * EXE 옆 Media 파일(Debug 빌드만 복사됨) 경로를 쓴다. 모두 없으면 화면이 미디어 오류를 표시한다.
              */
             foreach (JsonNode? popupNode
                      in demoPopups)

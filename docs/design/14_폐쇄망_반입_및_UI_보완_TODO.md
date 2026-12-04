@@ -825,6 +825,13 @@ VSIX
 
 **2026-12-02 시험 생성(HEAD 71cc241, 임시 출력 폴더):** 웹 대상 63개 중 54개 파일·덩어리 211개·801줄, WPF 대상 94개 중 83개 파일·덩어리 363개·1,675줄 삭제. 검증 불일치 0, WPF Release·Debug DLL 해시 원본과 동일, TAR·TGZ 검사 통과. 실제 `offline-export` 반입본은 생성하지 않음.
 
+## 후속 — 2026-12-04 데모 샘플 미디어 EXE 제외 (TODO14)
+
+- **배경:** 1.0.0 반입 후 배포 용량 점검. 단일 EXE 91.9MB 중 데모 샘플 미디어(내장 `demo-video.mp4` 9.4MB·`demo-image.jpg` 0.12MB)가 약 9.9MB, 데모 코드는 압축 후 약 0.08MB(압축 전 IL 83KB·문자열 약 75KB·Demo 창 BAML 15KB), 나머지 약 82MB는 self-contained .NET·WPF 런타임. 런타임 설치형(framework-dependent)은 모든 사용자 PC에 .NET 설치·패치 관리가 필요해 채택하지 않고 런타임 포함 배포를 유지.
+- **결정:** 데모 기능(인메모리 Demo·JSON 검증기 등)은 유지하고 샘플 미디어만 EXE·반입 소스에서 뺀다.
+- **구현:** `Popup/Media/*`를 `scripts/fixtures/media/`로 이동(반입 제외), `Popup.csproj` EmbeddedResource 삭제 → Debug 빌드만 출력 폴더 `Media\`로 복사. `DemoMediaPathService`의 내장 리소스 추출(사용자 캐시) 단계 삭제(설정 URL → EXE 옆 Media → 오류 표시). 하네스 미디어 경로 변경.
+- **결과:** Release 단일 EXE 91,915,598 → 82,009,948 Byte(−9.9MB), 반입본 WPF 묶음 약 9.5MB 감소. 폐쇄망 Demo IMAGE·VIDEO는 `DemoMedia` URL 또는 EXE 옆 Media 파일이 있어야 재생(없으면 미디어 오류 화면, 예외 없음).
+
 ---
 
 ## 9. 현재 상태

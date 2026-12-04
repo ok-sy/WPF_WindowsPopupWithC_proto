@@ -1,5 +1,19 @@
 # 변경 이력
 
+## 2026-12-04-08 — dev: 14_데모미디어EXE내장_삭제
+
+- 이유: 1.0.0 배포 용량 점검. 단일 EXE 91.9MB 중 데모 샘플 미디어(내장 `demo-video.mp4` 9.4MB·`demo-image.jpg` 0.12MB)가 약 9.9MB를 차지하고, 데모 코드는 압축 후 약 0.08MB, 나머지 약 82MB는 self-contained .NET·WPF 런타임. 모든 사용자 PC에 .NET 런타임을 설치·관리하는 방식보다 런타임 포함 배포 유지가 비용이 적어, 데모 기능은 유지하고 샘플 미디어만 배포물에서 제외.
+- 변경:
+  - `popup-frameWork/Popup/Media/demo-image.jpg`·`demo-video.mp4`를 `scripts/fixtures/media/`로 이동(개발 저장소 전용·반입 제외), `Media/.gitkeep` 삭제.
+  - `Popup.csproj`: 데모 미디어 EmbeddedResource 삭제. Debug 빌드만 `scripts/fixtures/media/*`를 출력 폴더 `Media\`로 복사(폴더가 없으면 생략 — 반입 소스 빌드 영향 없음).
+  - `DemoMediaPathService`: 내장 리소스를 사용자 캐시(`%LOCALAPPDATA%/Popup/DemoMedia`)에 추출하던 단계 삭제. 순서는 설정 URL → EXE 옆 Media 파일 → 없으면 미디어 오류 화면(예외 없음).
+  - 하네스 미디어 경로: `verify-popup-parity.cjs`·`verify-completion-ux-43.cjs` → `scripts/fixtures/media`.
+  - 주석·문서: appsettings·`PopupClientSettings`·`DemoPopupDataService` 주석, WPF README 「폐쇄망 Demo 미디어」, `OFFLINE_WPF_BUILD.md`, WPF ALL·AGENT 사양, TODO14 후속 절(용량 측정·결정·결과).
+- 측정(임시 사본 Release publish, 반입본과 같은 옵션): 단일 EXE 91,915,598 → 82,009,948 Byte(−9.9MB), 폴더형 publish 215.6MB → 206.1MB, `popupSample.dll` 10.16MB → 0.64MB. 데모 코드는 DLL 메타데이터 기준 추정(IL 83KB·문자열 약 75KB·Demo 창 BAML 15KB, 압축 후 약 0.08MB)이며 삭제하지 않음. WebView2(약 0.9MB)는 VIDEO 재생용이라 대상 아님.
+- 주요 파일: `popup-frameWork/Popup/Popup.csproj`, `popup-frameWork/Popup/Services/DemoMediaPathService.cs`, `scripts/fixtures/media/*`, `scripts/verify-popup-parity.cjs`·`verify-completion-ux-43.cjs`, 문서.
+- 검증: Popup Debug 빌드 경고·오류 0, Debug 출력 `Media\`에 두 파일 복사 확인. PopupWindowTests 801(`CheckCloseButtonAfterDisplayChange` 보조 모니터 환경 문제로 제외), ApiDemoTests 207, RichTextTests 141, BehaviorTests 1,452, `verify-popup-parity` 149, `verify-completion-ux-43` 86 통과. `build-wpf-offline.ps1 -SingleFile`(PROD) 결과 `popupSample.exe` 82,009,948 Byte, 출력에 Media 폴더 없음. 폐쇄망 Demo 미디어 표시(URL 설정 시)는 미실행.
+- 상태: 커밋·원격 반영. 1.0.0 반입본 20261205에는 미반영(미디어 포함 상태) — 다음 반입본부터 적용.
+
 ## 2026-12-04-07 — docs: 20261205 반입본(1.0.0) 생성
 
 - 이유: 반입 준비. 1.0.0 정식 버전(태그 `v1.0.0`, a1dce30)을 폐쇄망에 제공. 20261203(5ceab00)은 폐쇄망 적용 결과를 받지 못해, 적용이 확인된 20261126(53d4d41)을 직전 기준으로 20261203 내용까지 모두 포함해 대체.

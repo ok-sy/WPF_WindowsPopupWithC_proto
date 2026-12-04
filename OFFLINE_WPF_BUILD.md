@@ -85,8 +85,8 @@ popup-frameWork\publish\win-x64-single\popupSample.exe
 ```text
 appsettings.json           DemoMode가 true인지 확인
 appsettings.json           PopupApi.DemoMedia.ImageUrl·VideoUrl — 값이 있으면 Demo IMAGE·VIDEO가 그 외부 URL을 쓴다(아래 Media 파일보다 우선)
-Media\demo-image.jpg       선택(URL이 빈 값일 때 사용. EmbeddedResource로 exe에 내장. EXE 옆 Media 폴더에 같은 이름 파일이 있으면 그 파일을, 없으면 내장본을 사용자 폴더에 풀어 사용)
-Media\demo-video.mp4       선택(위와 같음). 파일이 없어도 빌드는 된다 — URL도 파일도 없으면 Demo 팝업의 미디어 영역에 오류 표시
+Media\demo-image.jpg       선택. EXE에 내장하지 않는다(2026-12-04). URL이 빈 값이면 EXE 옆 Media 폴더의 같은 이름 파일을 쓴다
+Media\demo-video.mp4       선택(위와 같음). 반입 소스에는 데모 미디어가 없다 — URL도 파일도 없으면 Demo 팝업의 미디어 영역에 오류 표시
 ```
 
 ## 4. 반입 묶음 만들기

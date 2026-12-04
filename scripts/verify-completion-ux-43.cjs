@@ -20,7 +20,7 @@ const check = (ok, message) => { if (!ok) throw Error(message); checks++; };
     module: {rules: [{test: /\.tsx?$/, use: path.join(__dirname, 'verify-ts-loader.cjs'), exclude: /node_modules/}]},
   }, (error, stats) => error || stats.hasErrors() ? reject(error || Error(stats.toString({all: false, errors: true}))) : resolve()));
   // POL-05-03 : 결합 화면 — 실제 영상 메타데이터(videoWidth/Height) 확인용으로 WPF Demo 영상을 Range 요청과 함께 제공한다.
-  const demoVideo = path.join(root, 'popup-frameWork/Popup/Media/demo-video.mp4');
+  const demoVideo = path.join(root, 'scripts/fixtures/media/demo-video.mp4');
   server = http.createServer((req, res) => {
     if (req.url === '/demo-video.mp4') {
       const size = fs.statSync(demoVideo).size, range = /bytes=(\d*)-(\d*)/.exec(req.headers.range || '');

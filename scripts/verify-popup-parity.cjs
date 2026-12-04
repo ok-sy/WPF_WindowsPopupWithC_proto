@@ -47,7 +47,7 @@ const fixtures = [
     content: {showPlainText: true, plainText: '본문 12 크기입니다.', headerFontSize: 22, bodyFontSize: 12, footerFontSize: 16,
       textBlocks: [{alignment: 'LEFT', runs: [{text: '본문 12 크기입니다.'}]}]}},
 ];
-// TODO61-20 추가 세트. 미디어는 WPF Demo 파일을 웹에는 HTTP(/media/…)로, WPF에는 로컬 경로로 넘긴다.
+// TODO61-20 추가 세트. 미디어는 테스트용 파일(scripts/fixtures/media)을 웹에는 HTTP(/media/…)로, WPF에는 로컬 경로로 넘긴다.
 const LONG = '긴 문구 줄바꿈 확인용 본문입니다. 좁은 창에서 여러 줄로 나뉘어도 글자 크기와 여백은 기본값을 유지해야 합니다. '.repeat(3).trim();
 fixtures.push(
   {...base, popupId: 'PARITY-TEXT-560x750', popupType: 'TEXT', title: 'TEXT 560×750', width: 560, height: 750, questions: [],
@@ -74,7 +74,7 @@ fixtures.push(
   {...base, popupId: 'PARITY-BTN-VIDEO-LOCKED', popupType: 'VIDEO', title: '버튼 — 시청 전 확인', width: 640, height: 520, questions: [], completionRatio: 0.9,
     content: {videoUrl: '/media/demo-video.mp4', videoTitle: '시청 기준 90%', showDescription: false, showControls: true}},
 );
-const MEDIA = path.join(root, 'popup-frameWork/Popup/Media');
+const MEDIA = path.join(root, 'scripts/fixtures/media');
 const FONT_KEYS = ['headerFontSize', 'bodyFontSize', 'footerFontSize'];
 const toWpf = p => {
   const content = Object.fromEntries(Object.entries(p.content).filter(([k]) => !FONT_KEYS.includes(k))

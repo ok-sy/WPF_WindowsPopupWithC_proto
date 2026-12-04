@@ -52,15 +52,15 @@
 
 	<ItemGroup>
 		<!--
-		데모 미디어(선택)를 어셈블리에 포함해 단일 EXE로 전달한다.
-		실행 시 DemoMediaPathService가 사용자 캐시에 추출한다. appsettings PopupApi.DemoMedia URL이 있으면 그 URL이 우선한다.
-		Media 폴더나 파일이 없어도 빌드 오류가 나지 않는다(포함할 리소스 없음 → 실행 시 URL 또는 미디어 오류 화면).
+		데모 샘플 미디어는 EXE에 넣지 않는다(2026-12-04, 단일 EXE 약 9.9MB 감소). 운영·Release 배포물에는 미디어가 없다.
+		Debug 빌드만 테스트용 미디어(scripts/fixtures/media, 개발 저장소 전용·반입 제외)를 출력 폴더 Media\에 복사해
+		로컬 인메모리 Demo·검증 하네스가 그대로 재생한다. 폴더가 없으면(반입본 등) 아무것도 복사하지 않는다.
 		-->
-		<EmbeddedResource Condition="Exists('Media')"
-				 Include="Media\**\*.*"
-				 Exclude="Media\.gitkeep">
-			<LogicalName>Popup.DemoMedia.%(Filename)%(Extension)</LogicalName>
-		</EmbeddedResource>
+		<None Condition="'$(Configuration)' == 'Debug' And Exists('..\..\scripts\fixtures\media')"
+			  Include="..\..\scripts\fixtures\media\*.*"
+			  Link="Media\%(Filename)%(Extension)"
+			  CopyToOutputDirectory="PreserveNewest"
+			  Visible="false"/>
 	</ItemGroup>
 
 	<ItemGroup>
