@@ -50,6 +50,13 @@ sqlplus popup/popup@//localhost:1521/XEPDB1  @03_grant_zero_rule_oracle.sql ZERO
 
 01은 신규 스키마용이다. 다시 적용하려면 `DROP USER POPUP CASCADE` 후 0부터 실행한다.
 
+### 로컬 XE 재구성 (2026-12-05)
+
+로컬 DB를 새로 만들 때는 `00 → 01 → 02 → 21(POPUP.) → 10(ZERO_RULE) → 03(ZERO_RULE) → 04 → 20 → 22 → 27(ZERO_RULE)` 순서로 실행한다. 01에 이관 스크립트(06~26) 반영분이 모두 들어 있어 이관 스크립트는 실행하지 않는다.
+
+- 설치: Oracle 21c XE `OracleXE213_Win64.zip`, `INSTALLDIR=E:\Server\Oracle\`, 리스너 1521, EM Express 5550, `AL32UTF8`. 무인 설치는 관리자 권한 필요(`setup.exe /s /v"RSP_FILE=<rsp>" /v"/qn"`).
+- 주의: 응답 파일의 `DB_DOMAIN=`을 빈 값으로 두면 한국어 Windows에서 `-gdbName XE.<깨진 문자>`로 넘어가 dbca가 실패한다(`DBT-10325`, `Invalid char (Unicode: 0x10)`). 이때 바이너리·리스너만 설치되고 `OracleServiceXE`가 없다. 재설치 없이 관리자 권한으로 `dbhomeXE\bin\dbca.bat -silent -createDatabase -gdbName XE -templateName XE_Database.dbc -characterSet AL32UTF8 -createAsContainerDatabase true -numberOfPDBs 1 -pdbName XEPDB1 -sid XE ...`(설치 로그 `setup.log`의 원래 인자에서 도메인만 뺌, 비밀번호는 `-sysPassword`·`-systemPassword`·`-pdbAdminPassword`)를 실행하면 된다. 이후 `ALTER PLUGGABLE DATABASE XEPDB1 SAVE STATE`.
+
 ### 04 — 관리자 웹 메뉴 데이터 (2026-09-20)
 
 zero-rule-web 사이드바는 `lib/side-menu-list.tsx`가 아니라 DB 메뉴를 쓴다: 로그인 사용자 `CLOVER_USER.nav_id` → `CLOVER_NAV`(웹 "Nav 관리"의 폴더) → `CLOVER_NAV_ITEM` → `CLOVER_PAGE_SECTION`(메뉴 편집의 "새 그룹 추가") → `CLOVER_PAGE`(url = scene-router 경로). 팝업 등록 화면(`/rgst-pop`)은 라우터에는 있으나 DB 메뉴에 없어 사이드바에 보이지 않았다. 04는 공통 테이블에 **데이터만** 넣는다(ID는 공통 `CLOVERFRAMEWORK_SEQ`).

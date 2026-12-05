@@ -1,5 +1,16 @@
 # 변경 이력
 
+## 2026-12-05-01 — chore: 로컬 XE 재설치·스키마 복원
+
+- 이유: 로컬 개발 DB(Oracle 21c XE) 유실. 설치본·서비스·데이터 파일이 모두 없고 덤프 백업도 없어, Oracle XE를 다시 설치하고 저장소 스크립트로 로컬 스키마·샘플·개발 데이터를 재구성. 유실 전 로컬에서 직접 만든 테스트 데이터는 복원 대상이 아님.
+- 변경(로컬 환경, 저장소 밖):
+  - Oracle 21c XE(`OracleXE213_Win64.zip`, Oracle 서명 확인)를 `E:\Server\Oracle\`에 무인 설치(리스너 1521, EM Express 5550, AL32UTF8). 응답 파일의 빈 `DB_DOMAIN`이 깨진 문자로 넘어가 dbca가 실패(`DBT-10325`)해, 도메인 없이 dbca를 다시 실행해 CDB `XE`·PDB `XEPDB1` 생성. `XEPDB1` 상태 저장(SAVE STATE).
+  - 스크립트 실행 순서: `00`(SYSTEM) → `01`·`02`·`21 POPUP.`(POPUP) → `10`(ZERO_RULE) → `03 ZERO_RULE`(POPUP) → `04`·`20`·`22`·`27`(ZERO_RULE). 이관 스크립트(06~26)는 01에 반영돼 있어 실행하지 않음.
+- 변경(저장소): `db/oracle/README.md`에 「로컬 XE 재구성」 절 추가(실행 순서, 설치 옵션, 빈 `DB_DOMAIN`으로 인한 dbca 실패와 재실행 방법).
+- 주요 파일: `db/oracle/README.md`.
+- 검증: 각 스크립트 출력에 ORA·SP2·PLS 오류 0. POPUP 테이블 19·시퀀스 12·인덱스 46, ZERO_RULE 테이블 53·시퀀스 12, 샘플 팝업 4·사용자 4(샘플 3 + `master`)·문항 3, 공통코드 `0089` 2·`0090` 3·`0101` 23건, 메뉴 페이지 `/rgst-pop`·`/popup-common-guide`, ZERO_RULE의 POPUP 객체 권한 88건. 실DB 테스트(롤백 전용) `PopupQuestionDatabaseTest` 5·`WpfPopupDatabaseTest.nextPopupAndResultRoundTripOnOracle` 1·`WpfDeliveredResultDatabaseTest` 1 통과(skip 0, JDK 17 `D:\Apps\Java\jdk-17.0.12`). 후속: 전체 서버를 로컬 XE(`ZERO_RULE`, `CUSTOM_POPUP_SCHEMA=POPUP`)로 `:app:bootRun -Pprofile=local` 기동 → `Started App`. HTTP 확인: `POST /p/api/wpf/auth/login`(E1001) 200·Bearer 발급, 토큰으로 `POST /p/api/wpf/popups` 200(`SAMPLE-TEXT-001` TEXT, 전달 건 생성), 토큰 없이 401, `X-Client-Version` 없이 426, `/p/api-doc` 200. 로그의 ORA 오류는 `PK_BATCH_NODE` 중복(ORA-00001)뿐으로 README에 적힌 로컬 공통 스키마 기존 현상. WPF 앱 실연동·관리자 웹 화면 확인은 미실행. 확인용 조회로 로컬 E1001에 OPEN 전달 건 1건이 남음.
+- 상태: 로컬 DB 복원 완료. 저장소 변경(README·이 기록) 커밋, 원격 미반영.
+
 ## 2026-12-04-08 — dev: 14_데모미디어EXE내장_삭제
 
 - 이유: 1.0.0 배포 용량 점검. 단일 EXE 91.9MB 중 데모 샘플 미디어(내장 `demo-video.mp4` 9.4MB·`demo-image.jpg` 0.12MB)가 약 9.9MB를 차지하고, 데모 코드는 압축 후 약 0.08MB, 나머지 약 82MB는 self-contained .NET·WPF 런타임. 모든 사용자 PC에 .NET 런타임을 설치·관리하는 방식보다 런타임 포함 배포 유지가 비용이 적어, 데모 기능은 유지하고 샘플 미디어만 배포물에서 제외.
